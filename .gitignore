@@ -5,3 +5,5 @@ platform_data/
 .truth/
 reports/*.json
 !reports/sample_*
+reports/rca_report.md
+reports/rca_report.json
