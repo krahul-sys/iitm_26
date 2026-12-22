@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+platform_data/
+.truth/
+reports/*.json
+!reports/sample_*

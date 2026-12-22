@@ -1,0 +1,4 @@
+# core agent: standard library only
+pytest>=7
+# optional LLM reviewer
+anthropic>=0.40
