@@ -55,6 +55,12 @@ class ReadOnlyDB:
         self.conn.execute("PRAGMA query_only = ON")
         self.conn.row_factory = sqlite3.Row
 
+    def close(self):
+        try:
+            self.conn.close()
+        except Exception:
+            pass
+
     def query(self, sql: str, params: tuple = ()) -> list[dict]:
         assert_read_only_sql(sql)
         return [dict(r) for r in self.conn.execute(sql, params).fetchall()]

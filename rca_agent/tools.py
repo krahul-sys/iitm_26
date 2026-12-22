@@ -66,6 +66,10 @@ class PlatformTools:
         self._lineage = None
         self.last_call = None
 
+    def close(self):
+        """Release the read-only DB handle (Windows cannot delete an open file)."""
+        self.db.close()
+
     # ------------------------------------------------------------------ plumbing
     def _call(self, tool, args, fn):
         with Timer() as t:

@@ -77,6 +77,9 @@ class RCAAgent:
         self.verbose = verbose
         self.trace = []   # agent reasoning steps (shown in report)
 
+    def close(self):
+        self.tools.close()
+
     def log(self, stage, msg):
         self.trace.append({"stage": stage, "step": msg})
         if self.verbose:

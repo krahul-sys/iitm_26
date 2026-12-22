@@ -21,10 +21,13 @@ from .simulator import SCENARIOS, generate
 
 def investigate(data, out, llm=False, verbose=True):
     agent = RCAAgent(data, verbose=verbose)
-    rep = agent.run()
-    if llm:
-        from .llm import review
-        rep["llm_review"] = review(agent, rep)
+    try:
+        rep = agent.run()
+        if llm:
+            from .llm import review
+            rep["llm_review"] = review(agent, rep)
+    finally:
+        agent.close()
     if out:
         save(rep, out)
     return rep
@@ -54,7 +57,7 @@ def main():
         rep = investigate(tmp, a.out, a.llm)
         print("\n" + markdown(rep))
         print(f"== ground truth (revealed after the run): {json.dumps({k: tr[k] for k in ('scenario', 'root_node', 'failure_class', 'trigger')})}")
-        shutil.rmtree(tmp)
+        shutil.rmtree(tmp, ignore_errors=True)
     elif a.cmd == "benchmark":
         res = defaultdict(Counter)
         conf = []
@@ -74,7 +77,7 @@ def main():
             conf.append((dg["confidence"], cls_ok))
             if not cls_ok:
                 print(f"  miss seed={seed} truth={tr['scenario']}@{tr['root_node']} got={dg['failure_class']}@{dg.get('location')} conf={dg['confidence']:.2f}")
-            shutil.rmtree(tmp)
+            shutil.rmtree(tmp, ignore_errors=True)
         print(f"\n{'scenario':<24}{'n':>4}{'class acc':>11}{'where acc':>11}{'read-only':>11}")
         tot = Counter()
         for sc, c in sorted(res.items()):
