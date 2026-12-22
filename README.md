@@ -1,6 +1,6 @@
 # Sherlock-RCA: an agentic root-cause analyst for data platforms
 
-**Shaastra × FedEx Hackathon 2027, Level 01: Incident Detection and Root Cause Diagnosis**
+**Team NightWatch · Shaastra × FedEx Hackathon 2027, Level 01: Incident Detection and Root Cause Diagnosis**
 
 Give it **one abnormal signal** from a live data platform. It works out **what** went wrong, **where** and **why**, and returns a root cause with a **causal chain**, a **confidence level** and **cited evidence**. It is **read-only** against every system it touches.
 
