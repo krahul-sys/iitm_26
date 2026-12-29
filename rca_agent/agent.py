@@ -172,6 +172,13 @@ class Agent:
                 continue
             src = line.source_of(table)
             faults.append(Fault(n, table, line.meta(table).get("job") or "", onsets[n], src, [table, *line.parents(table)]))
+        for n in line.in_order(case.anomalies):                  # a column that is suddenly empty, and none of these faults delivers that column
+            for a in case.anomalies[n]:
+                column = a.metric.partition("null_rate.")[2]
+                near = [f.table for f in faults if f.table in (n, *line.ancestors(n))]
+                if column and a.direction == "up" and line.meta(n).get("job") and n not in near and not any(f"null_rate.{column}" in self.tools.metric_names(t) for t in near):
+                    faults.append(Fault(n, n, line.meta(n)["job"], a.onset, line.source_of(n), [n, *line.parents(n)]))
+                    break
         healthy = {f.table: [p for p in line.parents(f.origin) if p not in onsets] for f in faults}
         rows = [case.seen[k] for k in case.seen if k[0] in onsets][:3] or [self.tools.lineage()]
         for f in faults:

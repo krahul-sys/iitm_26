@@ -152,6 +152,7 @@ def official(start: int, size: int = 15, echo=print) -> dict:
         "later": jobs_for(start + 10_000, few, hostile=True, **hard),
         "lost": jobs_for(start + 20_000, few, lost=True, **hard),
         "clean": jobs_for(start + 30_000, few, **hard), "hostile": jobs_for(start + 30_000, few, hostile=True, **hard),
+        "cryptic": jobs_for(start + 50_000, few, words="cryptic", decoys=True),
         **{f"down: {s}": jobs_for(start + 40_000, 2, down=[s], **hard) for s in SOURCES},
     }
     rows = {}

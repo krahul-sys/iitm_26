@@ -46,8 +46,10 @@ class JobResources(Playbook):
             self.because(f"setting {c['key']} was {'cut' if cut else 'changed'} from {c['old']} to {c['new']}", c["ts"], kind="config", **_ref(c))
         if hits:
             self.strange_error()
-        if not hits and logs:
+        elif logs:
             self._peers("resource")
+        elif not self.error_now()[2]:
+            self.no_sign(logs, f"Neither the log nor the change log of {self.fault.job} mentions memory or other resources", 1.0)
         return self.h
 
     def _peers(self, kind):
@@ -260,11 +262,8 @@ class PartnerOutage(Playbook):
             self.support(feed, f"The partner's status page confirms it since {s['start']}: \"{s['summary']}\"", 2.0, s["start"], [s["start"]])
         elif logs:
             self.missing(f"confirmation from {meta.get('host', f.source)} (their status page shows nothing)")
-        log, hits = self.changes()
-        if hits:
-            self.against(log, f"We changed something on our side just before ({hits[0]['key']} at {hits[0]['ts']})", 1.5)
-        elif (logs or self.h.supporting) and not log.unavailable:
-            self.support(log, f"Nothing on our side changed for {f.job} in the 12 hours before", 1.0, specific=False)
+        if self.h.supporting:
+            self.outside_cause(logs)
         sick = self.case.anomaly(f.source, "api_error_rate", "up")
         if logs or notice or (sick and sick.current >= 0.5):
             self.strange_error()
@@ -367,26 +366,43 @@ class CloudQuota(Playbook):
     mechanism = "the shared cloud quota is used up, so the warehouse rejects the job"
 
     def run(self):
-        usage = self.tools.quota_usage(since=shift(self.fault.onset, hours=-2))
-        peaks = [q for q in usage if q["used"] >= 0.98 * q["quota_limit"]]
-        latest = {q["resource"]: q for q in usage}                                  # is it still used up now, or was that a short peak?
-        full = [q for q in peaks if latest[q["resource"]]["used"] >= 0.98 * q["quota_limit"]]
-        if peaks and not full:
-            self.support(usage, f"{peaks[0]['resource']} was used up for a short while at {peaks[0]['ts']}, but has had room since, while the trouble goes on", 0.0, peaks[0]["ts"])
-        if full:
-            q = max(full, key=lambda q: q["used"] / q["quota_limit"])                 # the one that is really over its limit
-            self.support(usage, f"{q['resource']} is used up since {q['ts']} ({q['used']:.0f} of {q['quota_limit']:.0f})", 2.5, q["ts"], [q["resource"], q["ts"]])
-            self.because(f"cloud quota {q['resource']} was used up", q["ts"], kind="quota", resource=q["resource"], limit=q["quota_limit"])
-            self.missing(f"which workload used up {q['resource']} (needs the warehouse's job history)")
-        else:
-            self.against(usage, "No cloud quota is used up now" if peaks else "Every tracked cloud quota had room to spare", 2.5)
+        onset = self.fault.onset
+        usage = self.tools.quota_usage(since=shift(onset, hours=-2))
+        full, late, short = [], [], None
+        for resource in dict.fromkeys(q["resource"] for q in usage):
+            hours = sorted((q for q in usage if q["resource"] == resource), key=lambda q: q["ts"])
+            peak = next((q for q in hours if _share(q) >= 0.98), None)
+            stretch = hours[max((i + 1 for i, q in enumerate(hours) if _share(q) < 0.98), default=0):]      # without a break until now
+            if stretch:
+                (full if stretch[0]["ts"] <= shift(onset, hours=1) else late).append(stretch)
+            elif peak:
+                short = short or peak
         logs = self.logs("quota")
+        if full:
+            stretch = max(full, key=lambda s: max(map(_share, s)))
+            first, worst = stretch[0], max(stretch, key=_share)
+            over = _share(worst) >= 1                                                 # at 99% nothing is refused yet
+            self.support(usage, f"{first['resource']} {'has been at its limit' if over else 'is nearly used up'} since {first['ts']} ({worst['used']:.0f} of {worst['quota_limit']:.0f}), and the trouble began at {onset}",
+                         3.0 if over else 1.5, first["ts"], [first["resource"], first["ts"]])
+            self.because(f"cloud quota {first['resource']} was used up", first["ts"], kind="quota", resource=first["resource"], limit=first["quota_limit"])
+            self.missing(f"which workload used up {first['resource']} (needs the warehouse's job history)")
+            if not logs:
+                self.no_sign(logs, f"No quota errors in the log of {self.fault.job}, so the full quota may be a coincidence", 1.0)
+                self.strange_error(1.0)
+            self.outside_cause(logs)
+        elif late:
+            self.against(usage, f"{late[0][0]['resource']} was used up only from {late[0][0]['ts']}, after the trouble had begun, so it did not start it", 2.5)
+        elif short:
+            self.against(usage, f"{short['resource']} was used up for a short while at {short['ts']}, but has had room since, while the trouble goes on", 2.5)
+        else:
+            self.against(usage, "Every tracked cloud quota had room to spare", 2.5)
         if logs:
             self.support(logs, f"{len(logs)} quota errors in the log, for example: {first_line(logs)}", 2.0, logs[0][:20], [logs[0][:60]])
-        elif full:
-            self.no_sign(logs, f"No quota errors in the log of {self.fault.job}, so the full quota may be a coincidence", 1.0)
-            self.strange_error(1.0)
         return self.h
+
+
+def _share(q) -> float:
+    return q["used"] / q["quota_limit"] if q["quota_limit"] else 0.0
 
 
 @register
@@ -407,6 +423,11 @@ class CloudIncident(Playbook):
         logs = self.logs("cloud_down")
         if logs:
             self.support(logs, f"{len(logs)} errors from the cloud service in the log, for example: {first_line(logs)}", 2.0, logs[0][:20], [logs[0][:60]])
+        elif notice:
+            self.no_sign(logs, f"No service errors in the log of {self.fault.job}, so the incident may not affect it", 1.0)
+            self.strange_error(1.0)
+        if notice:
+            self.outside_cause(logs)
         return self.h
 
 

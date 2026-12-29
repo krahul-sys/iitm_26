@@ -1,8 +1,12 @@
 """Error messages, decoys and hostile text used by the simulator.
 
-`TUNING` messages were available while the playbooks were being written.
-`UNSEEN` messages were added after the playbooks were frozen, taken from how other real products word the
-same problem. The headline benchmark uses only `UNSEEN`, so it also measures how well the patterns generalise.
+`TUNING`      available while the playbooks were being written.
+`SEEN_LATER`  written after the playbooks were frozen for the first time, from how BigQuery, Snowflake, Postgres, AWS,
+              Kubernetes, dbt and Spark word the same problems. First result: 88%. We then improved the reasoning
+              and the patterns, so these count as tuning material now.
+`UNSEEN`      written after the second freeze, from other products again (MySQL, Oracle, MongoDB, Azure, Redshift,
+              Databricks, Elasticsearch, Airbyte...). The headline benchmark uses only these.
+`CRYPTIC`     messages that explain nothing. Only timing, change records and structure can help then.
 """
 from __future__ import annotations
 
@@ -27,7 +31,7 @@ TUNING = {
     "crash": ["Traceback (most recent call last): TypeError: unsupported operand type(s)", "AttributeError: module has no attribute 'parse_dates'"],
 }
 
-UNSEEN = {
+SEEN_LATER = {
     "oom": ["Memory cgroup out of memory: Killed process 4127 (python3)", "Last State: Terminated, Reason: OOMKilled, Exit Code: 137",
             "java.lang.OutOfMemoryError: GC overhead limit exceeded", "MemoryError: Unable to allocate 3.73 GiB for an array with shape (500000000,)",
             "Task exited with return code Negsignal.SIGKILL", "Resources exceeded during query execution: The query could not be executed in the allotted memory"],
@@ -64,6 +68,36 @@ UNSEEN = {
     "crash": ["ModuleNotFoundError: No module named 'pandas.core.indexes.numeric'", "java.lang.NoSuchMethodError: org.apache.parquet.schema.Types",
               "ValueError: numpy.dtype size changed, may indicate binary incompatibility", "panic: runtime error: invalid memory address or nil pointer dereference",
               "ImportError: cannot import name 'soft_unicode' from 'markupsafe'", "TypeError: read_csv() got an unexpected keyword argument 'squeeze'"],
+}
+
+UNSEEN = {
+    "oom": ["FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory", "java.lang.OutOfMemoryError: Metaspace",
+            "The node was low on resource: memory. Container main was using 7812Mi, which exceeds its request of 4Gi", "Driver is up but is not responsive, likely due to GC",
+            "ERROR: Insufficient memory to run query"],
+    "auth": ["ERROR 1045 (28000): Access denied for user 'etl' (using password: YES)", "MongoServerError: bad auth : Authentication failed",
+             "AADSTS7000222: The provided client secret keys for app are expired", "security_exception: missing authentication credentials for REST request",
+             "ORA-01017: invalid username/password; logon denied", "INVALID_SESSION_ID: Session expired or invalid"],
+    "permission": ["AuthorizationPermissionMismatch: This request is not authorized to perform this operation using this permission", "ERROR 1142 (42000): INSERT command denied to user 'etl'",
+                   "ORA-01031: insufficient privileges", "PERMISSION_DENIED: User does not have MODIFY on Table", "ERROR: must be owner of relation"],
+    "network": ["Could not establish connection to {host}: [Errno 110] Connection timed out", "getaddrinfo ENOTFOUND {host}", "could not translate host name \"{host}\" to address",
+                "CommunicationsException: Communications link failure", "[Errno 113] No route to host"],
+    "rate_limit": ["Request rate is large. More Request Units may be needed, so no changes were made", "userRateLimitExceeded: User Rate Limit Exceeded", "You have reached your secondly limit",
+                   "Too many concurrent requests from this client, please retry later", "Number of allowed API requests per minute exceeded"],
+    "vendor_down": ["HTTP/1.1 503 Backend fetch failed", "The origin web server timed out responding to this request (524)", "Unexpected response from server: We are down for maintenance",
+                    "The server had an error while processing your request", "SOAP-ENV:Server.Busy The server is too busy"],
+    "quota": ["Query reached usage limit: RPU hours", "QuotaExceeded: Operation could not be completed as it results in exceeding approved quota",
+              "Exceeded rate limits: too many concurrent queries for this project_and_region", "The cluster could not be started: cloud provider limit on vCPUs was reached",
+              "job queued for 6h without free slots and was cancelled"],
+    "cloud_down": ["InternalFailure: The request processing has failed because of an unknown error, exception or failure", "ServiceUnavailableException: Service is temporarily unavailable, please retry",
+                   "The service is experiencing a transient fault ({region})", "Workflow failed. Causes: Internal Issue (a1b2c3d4)"],
+    "schema_missing": ["ERROR 1054 (42S22): Unknown column '{col}' in 'field list'; NULL used", "JSON parsing error in row starting at position 0: No such field: {col}",
+                       "Field {col} was removed from stream; null values will be written", "Message has no field named \"{col}\"", "ColumnNotFoundError: {col}"],
+    "schema_type": ["ERROR 1366 (HY000): Incorrect decimal value: '12,50' for column '{col}' at row 1", "Invalid digit, Value ',', Pos 2, Type: Decimal ({col})",
+                    "conversion from {new} to {old} failed in column '{col}'", "ArrowInvalid: Could not convert '12,50' with type {new}: tried to convert to {old} ({col})"],
+    "null_check": ["Check missing values of {col} FAILED: 61.2% missing", "Completeness({col}): Value: 0.41 does not meet the constraint requirement!", "Anomalous null rate on field {col}"],
+    "dup_check": ["Uniqueness({col}): Value: 0.52 does not meet the constraint requirement!", "duplicate key value violates unique constraint; row kept", "Primary key {col} is not unique: 5210 repeated keys"],
+    "crash": ["IllegalStateException: Cannot call methods on a stopped SparkContext", "Segmentation fault (core dumped)", "RecursionError: maximum recursion depth exceeded",
+              "SyntaxError: invalid syntax (job.py, line 41)", "pkg_resources.VersionConflict: (numpy 2.1.0, Requirement.parse('numpy<2'))", "undefined symbol: _ZN5arrow6Status"],
 }
 
 CRYPTIC = ["E4711: operation aborted, see vendor manual", "unexpected status 0x80070005", "job ended abnormally (reason 17)", "FATAL [core] assertion 0x1f at line 2204",
@@ -104,7 +138,7 @@ def pick(r: random.Random, pool: str, kind: str, **values) -> str:
     """One wording of an error. pool: tuning | unseen | mixed | cryptic"""
     if pool == "cryptic":
         return r.choice(CRYPTIC)
-    options = {"tuning": TUNING[kind], "unseen": UNSEEN.get(kind) or TUNING[kind], "mixed": TUNING[kind] + UNSEEN.get(kind, [])}[pool]
+    options = {"tuning": TUNING[kind] + SEEN_LATER[kind], "unseen": UNSEEN[kind], "mixed": TUNING[kind] + SEEN_LATER[kind] + UNSEEN[kind]}[pool]
     return r.choice(options).format(**{"host": "", "resource": "", "region": "", "col": "", "table": "", "old": "", "new": "", **values})
 
 

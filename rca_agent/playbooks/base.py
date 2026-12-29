@@ -26,13 +26,13 @@ SIGNS = {
                r"(?:couldn't|cannot|can't|failed to|unable to) (?:connect|reach|resolve)|connect ?timeout|unknown ?host|no such host|max retries exceeded",
     "rate_limit": r"\b429\b|too many requests|rate.?limit|throttl|slow ?down\b|request.?limit|(?:reduce|lower) (?:your )?request rate|(?:calls|requests) per (?:second|minute)|rate exceeded",
     "vendor_down": r"\b50[0234]\b|\b52[0-7]\b|bad gateway|service unavailable|gateway time-?out|internal server error|server is down|upstream (?:connect )?error|closed connection|remote disconnected|remote end closed",
-    "quota": r"quota (?:exceeded|exhausted|reached)|exceeded .{0,40}(?:quota|limit)|resource[_ ]?exhausted|out of quota|(?:limit|maximum) .{0,30}(?:reached|exceeded)",
+    "quota": r"quota (?:exceeded|exhausted|reached)|exceeded .{0,40}(?:quota|limit)|resource[_ ]?exhausted|out of quota|(?:usage|project|slot|query|account|service|concurrency|capacity|cpu) (?:limit|maximum).{0,30}(?:reached|exceeded)",
     "cloud_down": r"backendError|internal error|(?:currently |temporarily )(?:unavailable|degraded)|service unavailable|\b503\b|(?:please )?try again|retry(?:ing)? the job|\bUNAVAILABLE\b",
     "schema": r"(?:column|field|name)\b.{0,60}\bnot found|missing (?:column|field)|no such (?:column|field)|un(?:known|recogni[sz]ed) (?:column|field|name)|"
               r"(?:column|field) .{0,60}does not exist|invalid identifier|cannot (?:be )?cast|type mismatch|(?:could not|cannot|failed to) (?:be )?(?:cast|convert|parse|resolve)[^/]*(?:column|field|name|type|null)|KeyError|"
               r"schema (?:change|mismatch)|(?:column|field) .{0,60}cannot be resolved|unresolved[_ ]column|invalid input syntax|bad \w+ value|is not recogni[sz]ed|contract failed|missing in definition|expecting \w+ for field",
     "data_check": r"dq_check|not_null|data quality|contains NULL|duplicate values|uniqueness|expectation .{0,20}failed|constraint .{0,30}(?:failed|violat)|failure in test|expect_column|missing_percent|duplicate_count|unique_",
-    "crash": r"Traceback|TypeError|AttributeError|ImportError|ModuleNotFound|NullPointer|NoSuchMethod|ClassNotFound|segmentation fault|unhandled exception|ValueError|\bpanic:|runtime error|cannot import|unexpected keyword|binary incompatib",
+    "crash": r"Traceback|TypeError|AttributeError|ImportError|ModuleNotFound|NullPointer|NoSuchMethod|ClassNotFound|segmentation fault|unhandled exception|ValueError|RecursionError|SyntaxError|\bpanic:|runtime error|cannot import|unexpected keyword|binary incompatib",
 }
 KEYS = {
     "resource": r"mem|cpu|executor|worker|machine|disk|heap|timeout",
@@ -160,6 +160,17 @@ class Playbook:
         rows, error, known = self.error_now()
         if error and not known:
             self.support(rows, f"{self.fault.job} fails since then with a message we do not recognise: \"{error.strip()[:110]}\"", weight, self.fault.onset, [error.strip()[:50]], specific=False)
+
+    def outside_cause(self, seen_in_log):
+        """The cause seems to lie outside our platform. Did anything on our side change for this job shortly before?
+        If not, that fits. If so, that change is the simpler explanation, unless the log names the outside problem."""
+        log, hits = self.changes()
+        commits, _, mine, _ = self.commits()
+        touched = [f"{c['key']} at {c['ts']}" for c in hits] + [f"commit {c['sha']} at {c['ts']}" for c in mine]
+        if touched:
+            self.against([log, commits], f"We changed something on our side just before ({', '.join(touched[:2])})", 0.5 if seen_in_log else 1.5)
+        elif not log.unavailable:
+            self.support(log, f"Nothing on our side changed for {self.fault.job} in the 12 hours before", 1.0, specific=False)
 
     def commits(self):
         """(commits, deployments, suspects, cleared) for this job. `cleared` holds (commit, why it cannot be the cause)."""
