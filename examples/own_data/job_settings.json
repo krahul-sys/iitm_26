@@ -1,0 +1,72 @@
+[
+ {
+  "job": "ingest_orders",
+  "executor_memory_gb": 8,
+  "max_concurrency": 24,
+  "retries": 3,
+  "page_size": 500,
+  "credential_ref": "secrets/ingest_orders/versions/3",
+  "schedule": "0 * * * *",
+  "target": "raw.orders"
+ },
+ {
+  "job": "ingest_payments",
+  "executor_memory_gb": 8,
+  "max_concurrency": 4,
+  "retries": 3,
+  "page_size": 500,
+  "credential_ref": "secrets/ingest_payments/versions/3",
+  "schedule": "0 * * * *",
+  "target": "raw.payments"
+ },
+ {
+  "job": "ingest_events",
+  "executor_memory_gb": 8,
+  "max_concurrency": 4,
+  "retries": 4,
+  "page_size": 500,
+  "credential_ref": "secrets/ingest_events/versions/3",
+  "schedule": "0 * * * *",
+  "target": "raw.events"
+ },
+ {
+  "job": "transform_stg_orders",
+  "executor_memory_gb": 8,
+  "max_concurrency": 4,
+  "retries": 3,
+  "page_size": 500,
+  "credential_ref": "secrets/transform_stg_orders/versions/3",
+  "schedule": "0 * * * *",
+  "target": "stg.orders"
+ },
+ {
+  "job": "transform_stg_payments",
+  "executor_memory_gb": 8,
+  "max_concurrency": 4,
+  "retries": 3,
+  "page_size": 500,
+  "credential_ref": "secrets/transform_stg_payments/versions/3",
+  "schedule": "0 * * * *",
+  "target": "stg.payments"
+ },
+ {
+  "job": "build_fct_revenue",
+  "executor_memory_gb": 8,
+  "max_concurrency": 4,
+  "retries": 3,
+  "page_size": 500,
+  "credential_ref": "secrets/build_fct_revenue/versions/3",
+  "schedule": "0 * * * *",
+  "target": "mart.fct_revenue"
+ },
+ {
+  "job": "build_fct_shipments",
+  "executor_memory_gb": 8,
+  "max_concurrency": 4,
+  "retries": 4,
+  "page_size": 500,
+  "credential_ref": "secrets/build_fct_shipments/versions/3",
+  "schedule": "0 * * * *",
+  "target": "mart.fct_shipments"
+ }
+]

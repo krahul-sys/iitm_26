@@ -1,0 +1,8 @@
+{
+ "rule": "ALRT-76885",
+ "fired": "2026-12-08T00:12:00+00:00",
+ "table": "mart.fct_revenue",
+ "check": "rows_loaded",
+ "value": 4340.6739,
+ "why": "54% of the 7-day median for this hour (allowed 60% to 160%)"
+}

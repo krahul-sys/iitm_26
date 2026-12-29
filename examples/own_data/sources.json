@@ -1,0 +1,128 @@
+{
+ "about": "Tells Sherlock-RCA where everything is and what the columns are called. See docs/BRING_YOUR_OWN_DATA.md",
+ "alert": {
+  "path": "alert.json",
+  "columns": {
+   "alert_id": "rule",
+   "ts": "fired",
+   "asset": "table",
+   "metric": "check",
+   "condition": "why"
+  },
+  "values": {
+   "metric": {
+    "rows_loaded": "row_count",
+    "lag_minutes": "freshness_min",
+    "duplicates": "duplicate_rate",
+    "errors": "error_count",
+    "runtime_seconds": "job_duration_s",
+    "api_error_rate": "api_error_rate",
+    "api_latency_ms": "api_latency_ms",
+    "backlog_messages": "backlog_messages",
+    "empty:amount": "null_rate.amount",
+    "empty:customer_id": "null_rate.customer_id",
+    "empty:order_id": "null_rate.order_id",
+    "empty:payment_id": "null_rate.payment_id",
+    "empty:event_id": "null_rate.event_id",
+    "empty:status": "null_rate.status",
+    "empty:revenue": "null_rate.revenue",
+    "empty:ship_status": "null_rate.ship_status",
+    "query_error_rate": "query_error_rate"
+   }
+  }
+ },
+ "lineage": {
+  "path": "lineage.json"
+ },
+ "metrics": {
+  "format": "csv",
+  "path": "table_checks.csv",
+  "columns": {
+   "ts": "measured_at",
+   "asset": "table_name",
+   "metric": "check",
+   "value": "result"
+  },
+  "values": {
+   "metric": {
+    "rows_loaded": "row_count",
+    "lag_minutes": "freshness_min",
+    "duplicates": "duplicate_rate",
+    "errors": "error_count",
+    "runtime_seconds": "job_duration_s",
+    "api_error_rate": "api_error_rate",
+    "api_latency_ms": "api_latency_ms",
+    "backlog_messages": "backlog_messages",
+    "empty:amount": "null_rate.amount",
+    "empty:customer_id": "null_rate.customer_id",
+    "empty:order_id": "null_rate.order_id",
+    "empty:payment_id": "null_rate.payment_id",
+    "empty:event_id": "null_rate.event_id",
+    "empty:status": "null_rate.status",
+    "empty:revenue": "null_rate.revenue",
+    "empty:ship_status": "null_rate.ship_status",
+    "query_error_rate": "query_error_rate"
+   }
+  }
+ },
+ "job_runs": {
+  "format": "jsonl",
+  "path": "dag_runs.jsonl",
+  "columns": {
+   "job": "dag",
+   "start_ts": "began",
+   "end_ts": "finished",
+   "status": "state",
+   "error": "exception"
+  },
+  "values": {
+   "status": {
+    "success": "SUCCESS",
+    "failed": "FAILED",
+    "upstream_partial": "PARTIAL"
+   }
+  }
+ },
+ "logs": {
+  "format": "text",
+  "path": "logs/{job}.log"
+ },
+ "changes": {
+  "format": "csv",
+  "path": "config_audit.csv",
+  "columns": {
+   "ts": "when",
+   "file": "path",
+   "key": "setting",
+   "old": "before",
+   "new": "after",
+   "author": "who"
+  }
+ },
+ "configs": {
+  "path": "job_settings.json"
+ },
+ "commits": {
+  "path": "commits.json"
+ },
+ "deployments": {
+  "format": "jsonl",
+  "path": "releases.jsonl"
+ },
+ "schemas": {
+  "format": "jsonl",
+  "path": "schema_versions.jsonl",
+  "columns": {
+   "asset": "table",
+   "ts": "valid_from"
+  }
+ },
+ "quota": {
+  "format": "sqlite",
+  "path": "cloud_quota.sqlite",
+  "query": "SELECT hour AS ts, name AS resource, used, allowed AS quota_limit FROM usage"
+ },
+ "status_feed": {
+  "path": "provider_status.json"
+ }
+}

@@ -1,0 +1,18 @@
+[
+ {
+  "provider": "Google Cloud",
+  "service": "Cloud Storage",
+  "region": "europe-west1",
+  "start": "2026-12-04T16:00:00Z",
+  "end": "2026-12-04T18:00:00Z",
+  "summary": "Elevated latency, resolved"
+ },
+ {
+  "provider": "Google Cloud",
+  "service": "Cloud Storage",
+  "region": "asia-south1",
+  "start": "2026-12-07T20:02:21Z",
+  "end": "2026-12-07T23:00:00Z",
+  "summary": "Elevated latency"
+ }
+]

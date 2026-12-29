@@ -204,13 +204,16 @@ def _model():
         return None
 
 
-def make_server(host="127.0.0.1", port=8765, out="runs", data=None) -> ThreadingHTTPServer:
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = os.name != "nt"                                  # on Windows this would let two consoles share one port
+
+
+def make_server(host="127.0.0.1", port=8765, out="runs", data=None) -> Server:
     handler = type("Handler", (Handler,), {"app": App(out, data)})
     for p in [port, *range(port + 1, port + 20), 0]:                       # the next free port, if this one is taken
         try:
-            server = ThreadingHTTPServer((host, p), handler)
-            server.daemon_threads = True
-            return server
+            return Server((host, p), handler)
         except OSError:
             if p == 0:
                 raise

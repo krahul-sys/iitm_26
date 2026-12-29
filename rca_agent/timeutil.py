@@ -1,6 +1,7 @@
 """Timestamps are ISO-8601 UTC strings (`2026-12-21T17:00:00Z`) everywhere, so they sort as text."""
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 
@@ -28,6 +29,9 @@ def hours_between(a: str, b: str) -> float:
     return (parse(b) - parse(a)).total_seconds() / 3600
 
 
+_ISO = re.compile(r"(\d{4}-\d\d-\d\d)(?:T(\d\d:\d\d(?::\d\d)?)(?:[.,]\d+)?([+-]\d\d(?::?\d\d)?)?)?")      # fractions of a second are dropped
+
+
 def normalise(value) -> str:
     """Accepts what other systems export: epoch seconds or milliseconds, ISO with or without an offset, or
     'YYYY-MM-DD HH:MM[:SS]'. Values without an offset are taken as UTC."""
@@ -37,9 +41,13 @@ def normalise(value) -> str:
     text = str(value).strip().replace(" ", "T", 1).replace("/", "-")
     if text.endswith(("Z", "z")):
         text = text[:-1] + "+00:00"
-    if "," in text:                       # Python logging writes 12:00:00,123
-        text = text.replace(",", ".", 1)
-    dt = datetime.fromisoformat(text)
+    m = _ISO.fullmatch(text)
+    if not m:
+        raise ValueError(f"not a time: {str(value)[:40]!r}")
+    day, clock, offset = m[1], m[2] or "00:00", m[3] or ""
+    if offset and ":" not in offset:      # +0530 or +05
+        offset = f"{offset[:3]}:{offset[3:] or '00'}"
+    dt = datetime.fromisoformat(f"{day}T{clock}{offset}")
     if dt.tzinfo is not None:
         dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
     return fmt(dt)

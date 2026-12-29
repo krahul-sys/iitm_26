@@ -1,0 +1,11 @@
+{"table": "src.orders_api", "valid_from": "2026-10-11T17:00:00Z", "columns": {"order_id": "STRING", "customer_id": "STRING", "amount": "NUMERIC", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1}
+{"table": "src.payments_api", "valid_from": "2026-10-11T17:00:00Z", "columns": {"payment_id": "STRING", "order_id": "STRING", "amount": "NUMERIC", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1}
+{"table": "src.events_stream", "valid_from": "2026-10-11T17:00:00Z", "columns": {"event_id": "STRING", "order_id": "STRING", "status": "STRING", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1}
+{"table": "raw.orders", "valid_from": "2026-10-21T17:00:00Z", "columns": {"order_id": "STRING", "customer_id": "STRING", "amount": "NUMERIC", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1}
+{"table": "raw.orders", "valid_from": "2026-12-07T21:41:50Z", "columns": {"order_id": "STRING", "customer_id": "STRING", "amount": "NUMERIC", "loaded_by": "STRING", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1.5}
+{"table": "raw.payments", "valid_from": "2026-10-21T17:00:00Z", "columns": {"payment_id": "STRING", "order_id": "STRING", "amount": "NUMERIC", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1}
+{"table": "raw.events", "valid_from": "2026-10-21T17:00:00Z", "columns": {"event_id": "STRING", "order_id": "STRING", "status": "STRING", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1}
+{"table": "stg.orders", "valid_from": "2026-10-21T17:00:00Z", "columns": {"order_id": "STRING", "customer_id": "STRING", "amount": "NUMERIC", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1}
+{"table": "stg.payments", "valid_from": "2026-10-21T17:00:00Z", "columns": {"payment_id": "STRING", "order_id": "STRING", "amount": "NUMERIC", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1}
+{"table": "mart.fct_revenue", "valid_from": "2026-10-21T17:00:00Z", "columns": {"order_id": "STRING", "revenue": "NUMERIC", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1}
+{"table": "mart.fct_shipments", "valid_from": "2026-10-21T17:00:00Z", "columns": {"order_id": "STRING", "ship_status": "STRING", "created_at": "TIMESTAMP", "updated_at": "TIMESTAMP"}, "version": 1}

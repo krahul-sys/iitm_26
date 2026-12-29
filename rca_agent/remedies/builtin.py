@@ -97,7 +97,7 @@ class RepairCredential(Remedy):
         back = Option(
             f"Go back to the old credential for 24 hours ({tidy(old)})", "restore", f"Point {f.job} at {tidy(old)} again so data flows now, and repair the new key without time pressure.",
             changes=[{"where": file, "what": f"{key}: {tidy(now)} → {tidy(old)}", "patch": setting_patch(file, key, now, old)}], impact=self.effects(f"one line in {file}, for 24 hours"), recovery=self.recovery(),
-            risks=[self.risk(f"The old key was retired on purpose{f' ({ticket['id']})' if ticket else ''}; using it again weakens security", "high", "high", "Limit it to 24 hours and tell Security before switching", why),
+            risks=[self.risk("The old key was retired on purpose" + (f" ({ticket['id']})" if ticket else "") + "; using it again weakens security", "high", "high", "Limit it to 24 hours and tell Security before switching", why),
                    self.risk("The old key may already be revoked", "medium", "low", "Try a test login first")] + self.common_risks(),
             validation=[self.check("before", f"Is {tidy(old)} still valid?", "a test login succeeds")] + self.trial_hour() + checks,
             rollback={"when": ["24 hours have passed, or Security objects"], "how": [f"Set {key} to {tidy(now)} again"], "minutes": 10}, minutes=MIN["config"] + reload,

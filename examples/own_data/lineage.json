@@ -1,0 +1,184 @@
+{
+ "nodes": [
+  {
+   "id": "src.orders_api",
+   "type": "source",
+   "kind": "api",
+   "system": "REST API (orders)",
+   "host": "orders.partner.example",
+   "tier": 3
+  },
+  {
+   "id": "src.payments_api",
+   "type": "source",
+   "kind": "api",
+   "system": "REST API (payments)",
+   "host": "payments.partner.example",
+   "tier": 3
+  },
+  {
+   "id": "src.events_stream",
+   "type": "source",
+   "kind": "stream",
+   "system": "Pub/Sub topic shipment-events",
+   "host": "shipment-events.partner.example",
+   "tier": 3
+  },
+  {
+   "id": "raw.orders",
+   "type": "table",
+   "system": "BigQuery",
+   "tier": 2,
+   "job": "ingest_orders",
+   "code": "ingestion/orders_ingest.py",
+   "owner": "team-orders",
+   "key_columns": [
+    "order_id",
+    "customer_id",
+    "amount"
+   ]
+  },
+  {
+   "id": "raw.payments",
+   "type": "table",
+   "system": "BigQuery",
+   "tier": 2,
+   "job": "ingest_payments",
+   "code": "ingestion/payments_ingest.py",
+   "owner": "team-payments",
+   "key_columns": [
+    "payment_id",
+    "order_id",
+    "amount"
+   ]
+  },
+  {
+   "id": "raw.events",
+   "type": "table",
+   "system": "BigQuery",
+   "tier": 2,
+   "job": "ingest_events",
+   "code": "ingestion/events_ingest.py",
+   "owner": "team-logistics",
+   "key_columns": [
+    "event_id",
+    "order_id",
+    "status"
+   ]
+  },
+  {
+   "id": "stg.orders",
+   "type": "table",
+   "system": "BigQuery",
+   "tier": 2,
+   "job": "transform_stg_orders",
+   "code": "transforms/stg_orders.sql",
+   "owner": "team-orders",
+   "key_columns": [
+    "order_id",
+    "customer_id",
+    "amount"
+   ]
+  },
+  {
+   "id": "stg.payments",
+   "type": "table",
+   "system": "BigQuery",
+   "tier": 2,
+   "job": "transform_stg_payments",
+   "code": "transforms/stg_payments.py",
+   "owner": "team-payments",
+   "key_columns": [
+    "payment_id",
+    "order_id",
+    "amount"
+   ]
+  },
+  {
+   "id": "mart.fct_revenue",
+   "type": "table",
+   "system": "BigQuery",
+   "tier": 1,
+   "job": "build_fct_revenue",
+   "code": "transforms/fct_revenue.sql",
+   "owner": "team-finance-data",
+   "key_columns": [
+    "order_id",
+    "revenue"
+   ]
+  },
+  {
+   "id": "mart.fct_shipments",
+   "type": "table",
+   "system": "BigQuery",
+   "tier": 2,
+   "job": "build_fct_shipments",
+   "code": "transforms/fct_shipments.py",
+   "owner": "team-logistics",
+   "key_columns": [
+    "order_id",
+    "ship_status"
+   ]
+  },
+  {
+   "id": "dash.exec_revenue",
+   "type": "dashboard",
+   "system": "Looker",
+   "tier": 1,
+   "owner": "team-finance-data"
+  },
+  {
+   "id": "dash.ops_shipments",
+   "type": "dashboard",
+   "system": "Looker",
+   "tier": 2,
+   "owner": "team-logistics"
+  }
+ ],
+ "edges": [
+  {
+   "from": "src.orders_api",
+   "to": "raw.orders"
+  },
+  {
+   "from": "src.payments_api",
+   "to": "raw.payments"
+  },
+  {
+   "from": "src.events_stream",
+   "to": "raw.events"
+  },
+  {
+   "from": "raw.orders",
+   "to": "stg.orders"
+  },
+  {
+   "from": "raw.payments",
+   "to": "stg.payments"
+  },
+  {
+   "from": "stg.orders",
+   "to": "mart.fct_revenue"
+  },
+  {
+   "from": "stg.payments",
+   "to": "mart.fct_revenue"
+  },
+  {
+   "from": "stg.orders",
+   "to": "mart.fct_shipments"
+  },
+  {
+   "from": "raw.events",
+   "to": "mart.fct_shipments"
+  },
+  {
+   "from": "mart.fct_revenue",
+   "to": "dash.exec_revenue"
+  },
+  {
+   "from": "mart.fct_shipments",
+   "to": "dash.ops_shipments"
+  }
+ ]
+}

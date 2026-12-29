@@ -18,6 +18,7 @@ import sqlite3
 import sys
 import threading
 import time
+from urllib.parse import quote
 
 # ------------------------------------------------------------------------------------ SQL guard
 _ALLOWED = re.compile(r"^\s*(?:select|with|explain)\b", re.I)
@@ -56,7 +57,7 @@ class ReadOnlyDB:
 
     def __init__(self, path: str, timeout_s: float = 5.0, max_rows: int = 20000):
         self.timeout_s, self.max_rows = timeout_s, max_rows
-        self.conn = sqlite3.connect(f"file:{os.path.abspath(path).replace(os.sep, '/')}?mode=ro", uri=True, check_same_thread=False)
+        self.conn = sqlite3.connect(f"file:{quote(os.path.abspath(path).replace(os.sep, '/'), safe='/:~')}?mode=ro", uri=True, check_same_thread=False)
         self.conn.execute("PRAGMA query_only = ON")
         self.conn.row_factory = sqlite3.Row
 
