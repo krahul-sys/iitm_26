@@ -3,7 +3,7 @@
 **One alert goes in. The root cause, a safe fix and a full approval package come out. Then the agent stops, because the decision belongs to a person.**
 
 Team NightWatch, Shaastra × FedEx Hackathon 2027 (IIT Madras). This repository covers both levels: detection and
-root-cause diagnosis (Level 01), then recommendation and approval package (Level 02). The Level 01 version is tagged `round-1`.
+root-cause diagnosis (Level 01), then recommendation and approval package (Level 02). The Level 01 version is kept in the branch `round-1`.
 
 ![The console after an investigation: the platform map with the cause marked in red, the explanations that were tested, the agent's log, and the barrier where a person decides](docs/images/console.png)
 
