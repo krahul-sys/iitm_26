@@ -46,7 +46,7 @@ def generate(out: str, scenario: str = "random", seed: int | None = None, layout
     truth.update(seed=seed, layout=layout, now=p.hours[-1].strftime("%Y-%m-%dT%H:%M:%SZ"))
     if decoys:
         for f in truth["faults"]:
-            p.plant_decoys(f["where"], next(i for i, h in enumerate(p.hours) if h.strftime("%Y-%m-%dT%H:%M:%SZ") == f["start"]))
+            p.plant_decoys(f["where"], faulty=[g["where"] for g in truth["faults"]], start=next(i for i, h in enumerate(p.hours) if h.strftime("%Y-%m-%dT%H:%M:%SZ") == f["start"]))
     if lose_change_records:
         cut = truth["faults"][0]["start"] if truth["faults"] else ""
         near = [f["trigger"] for f in truth["faults"]]

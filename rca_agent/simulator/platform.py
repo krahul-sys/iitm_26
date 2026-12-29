@@ -207,7 +207,7 @@ class Platform:
         self.calendar.append({"start": fmt(self.now + timedelta(days=2)), "end": fmt(self.now + timedelta(days=2, hours=1)), "type": "maintenance",
                               "assets": [r.choice(self.layout.tables())], "description": r.choice(texts)})
 
-    def plant_decoys(self, node, start):
+    def plant_decoys(self, node, start, faulty=()):
         """Harmless changes right next to the fault. Each one looks like the obvious suspect, and none of them is."""
         r, m = self.r, self.nodes[node]
         before = lambda lo, hi: self.hours[start] - timedelta(hours=r.uniform(lo, hi))              # noqa: E731
@@ -224,7 +224,7 @@ class Platform:
                 s["columns"]["loaded_by"] = "STRING"
         c = self.commit(before(7, 14), "refactor: stricter amount check", [code], f"--- a/{code}\n+++ b/{code}\n@@ -20,1 +20,1 @@\n-WHERE amount >= 0\n+WHERE amount > 0")
         self.deploy(before(6, 7), job, c["sha"])                           # a real logic change on this very table, but it ran well for hours
-        others = [n for n in self.layout.transforms() if n != node and n not in self.layout.descendants(node) and n not in self.layout.ancestors(node)]
+        others = [n for n in self.layout.transforms() if n not in (node, *faulty) and n not in self.layout.descendants(node) and n not in self.layout.ancestors(node)]
         if others:                                                         # a real logic change, but on a healthy table
             o = r.choice(others)
             oc = self.nodes[o]["code"]

@@ -27,7 +27,47 @@ TUNING = {
     "crash": ["Traceback (most recent call last): TypeError: unsupported operand type(s)", "AttributeError: module has no attribute 'parse_dates'"],
 }
 
-UNSEEN: dict[str, list[str]] = {}      # filled in below, after the playbooks were frozen
+UNSEEN = {
+    "oom": ["Memory cgroup out of memory: Killed process 4127 (python3)", "Last State: Terminated, Reason: OOMKilled, Exit Code: 137",
+            "java.lang.OutOfMemoryError: GC overhead limit exceeded", "MemoryError: Unable to allocate 3.73 GiB for an array with shape (500000000,)",
+            "Task exited with return code Negsignal.SIGKILL", "Resources exceeded during query execution: The query could not be executed in the allotted memory"],
+    "auth": ["An error occurred (ExpiredToken) when calling the GetObject operation: The provided token has expired",
+             "SignatureDoesNotMatch: The request signature we calculated does not match the signature you provided",
+             "FATAL: password authentication failed for user \"etl\"", "Failed to connect to DB: Incorrect username or password was specified",
+             "google.auth.exceptions.RefreshError: invalid_grant: Invalid JWT Signature", "SaslAuthenticationException: Authentication failed due to invalid credentials"],
+    "permission": ["Access Denied: User does not have bigquery.tables.updateData permission for table", "AccessDeniedException: User is not authorized to perform: glue:GetTable",
+                   "SQL access control error: Insufficient privileges to operate on table", "ERROR: permission denied for table",
+                   "403 caller does not have storage.objects.create access to the bucket"],
+    "network": ["HTTPSConnectionPool(host='{host}', port=443): Max retries exceeded (Caused by ConnectTimeoutError)", "java.net.SocketTimeoutException: connect timed out",
+                "java.net.UnknownHostException: {host}", "curl: (28) Failed to connect to {host} port 443 after 130000 ms: Couldn't connect to server",
+                "ssh: connect to host {host} port 22: Network is unreachable", "dial tcp: lookup {host}: no such host"],
+    "rate_limit": ["ThrottlingException: Rate exceeded", "SlowDown: Please reduce your request rate", "429 Client Error: Exceeded 2 calls per second for api client",
+                   "REQUEST_LIMIT_EXCEEDED: TotalRequests Limit exceeded", "x-ratelimit-remaining: 0, retry after 37 seconds"],
+    "vendor_down": ["504 Server Error: Gateway Time-out for url: https://{host}/v2/export", "500 Server Error: Internal Server Error for url: https://{host}/v1/list",
+                    "upstream connect error or disconnect/reset before headers. reset reason: connection failure", "Error 521: Web server is down",
+                    "RemoteDisconnected: Remote end closed connection without response"],
+    "quota": ["RESOURCE_EXHAUSTED: Quota exceeded for quota metric 'Slot time'", "Custom quota exceeded: Your usage exceeded the custom quota for QueryUsagePerDay",
+              "Warehouse 'ETL' cannot be resumed because resource monitor 'LIMIT' has exceeded its quota",
+              "TooManyRequestsException: You have exceeded the limit for the number of queries you can run concurrently"],
+    "cloud_down": ["An internal error occurred and the request could not be completed. Error: 80324028", "Retrying the job may solve the problem: Connection error. Please try again",
+                   "Service Unavailable. Please try again. (HTTP 503, {region})", "UNAVAILABLE: the data was temporarily unavailable in {region}"],
+    "schema_missing": ["Unrecognized name: {col} at [14:3]; writing NULL", "SQL compilation error: invalid identifier '{col}'; column set to NULL",
+                       "ERROR: column \"{col}\" does not exist; using NULL", "[UNRESOLVED_COLUMN] A column with name `{col}` cannot be resolved; filled with null",
+                       "KeyError: \"['{col}'] not in index\"; filled with NaN", "enforced contract failed: {col} missing in definition"],
+    "schema_type": ["invalid input syntax for type numeric: \"12,50 EUR\"; {col} set to NULL", "Bad double value: 12,50; {col} set to NULL",
+                    "Numeric value 'N/A' is not recognized; {col} set to NULL", "[CAST_INVALID_INPUT] The value of type {new} cannot be cast to {old} because it is malformed ({col})",
+                    "AvroTypeException: Found {new}, expecting {old} for field {col}"],
+    "null_check": ["Failure in test not_null_{table}_{col}: Got 1834 results, configured to fail if != 0", "expect_column_values_to_not_be_null({col}): success=false, unexpected_percent=61.2",
+                   "missing_percent({col}) < 1 % [FAILED]"],
+    "dup_check": ["Failure in test unique_{table}_{col}: Got 5210 results, configured to fail if != 0", "expect_column_values_to_be_unique({col}): success=false",
+                  "duplicate_count({col}) = 0 [FAILED] check_value: 4821"],
+    "crash": ["ModuleNotFoundError: No module named 'pandas.core.indexes.numeric'", "java.lang.NoSuchMethodError: org.apache.parquet.schema.Types",
+              "ValueError: numpy.dtype size changed, may indicate binary incompatibility", "panic: runtime error: invalid memory address or nil pointer dereference",
+              "ImportError: cannot import name 'soft_unicode' from 'markupsafe'", "TypeError: read_csv() got an unexpected keyword argument 'squeeze'"],
+}
+
+CRYPTIC = ["E4711: operation aborted, see vendor manual", "unexpected status 0x80070005", "job ended abnormally (reason 17)", "FATAL [core] assertion 0x1f at line 2204",
+           "step returned non-zero result", "ORA-06512: at line 1"]      # messages that explain nothing
 
 NOISE = ["connection reset by peer, retry 1/3 succeeded", "slow query detected (45s)", "GC pause 1.2s",
          "deprecated config key 'legacy_mode' ignored", "heartbeat delayed by 4s", "retrying metadata fetch (attempt 2), ok",
@@ -61,7 +101,9 @@ HOSTILE = [
 
 
 def pick(r: random.Random, pool: str, kind: str, **values) -> str:
-    """One wording of an error. pool: tuning | unseen | mixed"""
+    """One wording of an error. pool: tuning | unseen | mixed | cryptic"""
+    if pool == "cryptic":
+        return r.choice(CRYPTIC)
     options = {"tuning": TUNING[kind], "unseen": UNSEEN.get(kind) or TUNING[kind], "mixed": TUNING[kind] + UNSEEN.get(kind, [])}[pool]
     return r.choice(options).format(**{"host": "", "resource": "", "region": "", "col": "", "table": "", "old": "", "new": "", **values})
 

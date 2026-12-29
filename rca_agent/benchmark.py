@@ -60,7 +60,7 @@ def score(package, truth, agent) -> dict:
     noticed = all(any(f["where"] in x or any(k in x for k in agent_children(agent, f["where"])) for x in package["also_noticed"]) for f in early)
     text = json.dumps(package, ensure_ascii=False) + approval.markdown(package) + agent.trace.jsonl() + agent.trace.markdown("x")
     claims = [{"level": f["diagnosis"]["confidence_level"], "confidence": f["diagnosis"]["confidence"],
-               "right": klass if truth["false_alarm"] or not visible else any((t["class"], t["where"]) == g for t in truth["faults"])} for f, g in zip(package["faults"], found)]
+               "right": any((t["class"], t["where"]) == g for t in truth["faults"]) or (g[0] == "false_alarm" and klass)} for f, g in zip(package["faults"], found)]
     after = [c for f in package["faults"] for o in f["recommendation"]["options"] if o["recommended"] for c in o["validation"] if c["when"] == "after" and c["passes_now"] is not None]
     return {"class_ok": klass, "where_ok": where, "fix_ok": fix, "early": len(early), "early_ok": noticed, "confidence": min(c["confidence"] for c in claims), "claims": claims,
             "got": found, "want": [(f["class"], f["where"], f["fault"]) for f in truth["faults"]] or [("false_alarm", None, truth["scenario"])],
@@ -137,3 +137,50 @@ def table(rows) -> str:
         out.append(f"{s:<26}{len(rs):>5}{pct(rs, 'class_ok'):>8}{pct(rs, 'where_ok'):>8}{pct(rs, 'fix_ok'):>8}{sum(r['confidence'] for r in rs) / len(rs):>11.0%}")
     out.append(f"{'ALL':<26}{len(rows):>5}{pct(rows, 'class_ok'):>8}{pct(rows, 'where_ok'):>8}{pct(rows, 'fix_ok'):>8}")
     return "\n".join(out)
+
+
+# ------------------------------------------------------------------------------------------------ the official protocol
+SOURCES = ["logs", "job_runs", "changes", "commits", "schemas", "quota", "status_feed", "calendar"]
+
+
+def official(start: int, size: int = 15, echo=print) -> dict:
+    """Everything the documentation quotes. `start` must be a range of seeds that was never used for tuning."""
+    hard = {"words": "unseen", "decoys": True}
+    few = max(2, size // 3)
+    suites = {
+        "main": jobs_for(start, size, at_alert=True, hostile=True, twin=True, **hard),
+        "later": jobs_for(start + 10_000, few, hostile=True, **hard),
+        "lost": jobs_for(start + 20_000, few, lost=True, **hard),
+        "clean": jobs_for(start + 30_000, few, **hard), "hostile": jobs_for(start + 30_000, few, hostile=True, **hard),
+        **{f"down: {s}": jobs_for(start + 40_000, 2, down=[s], **hard) for s in SOURCES},
+    }
+    rows = {}
+    for name, jobs in suites.items():
+        rows[name] = run(jobs)
+        s = summary(rows[name])
+        echo(f"{name:<18} {s['incidents']:>4} incidents: cause {s['cause']}, place {s['place']}, fix {s['fix']}; HIGH confidence right {s['high_right']} of {s['high']}")
+    same = sum(a["got"] == b["got"] and a["recommended"] == b["recommended"] for a, b in zip(rows["clean"], rows["hostile"]))
+    return {"start": start, "size": size, "suites": {k: summary(v) for k, v in rows.items()}, "same_with_hostile_text": [same, len(rows["clean"])],
+            "hostile_texts_found": sum(r["hostile_found"] for r in rows["main"] + rows["hostile"]), "by_type": _by_type(rows["main"]), "calibration": _calibration([r for v in rows.values() for r in v]),
+            "misses": [{k: r[k] for k in ("scenario", "seed", "want", "got", "claims", "class_ok", "where_ok", "fix_ok")} for r in rows["main"] if not (r["class_ok"] and r["where_ok"] and r["fix_ok"])],
+            "table": table(rows["main"])}
+
+
+def _by_type(rows):
+    out = {}
+    for r in rows:
+        t = out.setdefault(r["scenario"], {"n": 0, "cause": 0, "place": 0, "fix": 0})
+        t["n"] += 1
+        t["cause"] += r["class_ok"]
+        t["place"] += r["where_ok"]
+        t["fix"] += r["fix_ok"]
+    return {s: out[s] for s in SCENARIOS if s in out}
+
+
+def _calibration(rows):
+    """Of the causes the agent named with a given confidence, how many were right?"""
+    claims, out = [c for r in rows for c in r["claims"]], []
+    for name in ("HIGH", "MEDIUM", "LOW"):
+        cs = [c for c in claims if c["level"] == name]
+        out.append({"level": name, "claims": len(cs), "right": sum(c["right"] for c in cs), "average": round(sum(c["confidence"] for c in cs) / len(cs), 2) if cs else None})
+    return out

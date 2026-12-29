@@ -17,19 +17,22 @@ REGISTRY: list[type["Playbook"]] = []
 # How different products word the same problem.
 SIGNS = {
     "oom": r"out ?of ?memory|OutOfMemory|exceeded (?:the )?memory|memory limit|heap space|cannot allocate memory|\boom\b|oomkilled|"
-           r"exit(?:ed)?(?: with)?(?: code| status)? 137|MemoryError|resources exceeded",
+           r"exit(?:ed)?(?: with)?(?: code| status)?:? 137|MemoryError|resources exceeded|SIGKILL|allotted memory|memory (?:pressure|quota)|unable to allocate",
     "auth": r"\b401\b|unauthori[sz]ed|invalid[_ ]grant|authentication (?:failed|error)|(?:invalid|expired|rejected|unknown) (?:credentials?|api key|key|token|password)|"
-            r"(?:credentials?|token|key) (?:was |were |is |are |has |have )?(?:rejected|expired|invalid|revoked|not recogni[sz]ed)|login failed",
-    "permission": r"access[_ ]denied|permission[_ ]denied|does not have .{0,40}permission|missing required role|not authori[sz]ed|forbidden(?!.*quota)|insufficient (?:privileges?|permissions?)",
-    "network": r"timed? ?out|connection refused|could not connect|no route to host|unreachable|name or service not known|could not resolve|ECONNREFUSED|ETIMEDOUT|handshake fail",
-    "rate_limit": r"\b429\b|too many requests|rate.?limit|throttl|slow ?down\b",
-    "vendor_down": r"\b50[0234]\b|bad gateway|service unavailable|gateway time-?out|internal server error",
-    "quota": r"quota (?:exceeded|exhausted|reached)|exceeded .{0,30}quota|resource[_ ]?exhausted|out of quota",
-    "cloud_down": r"backendError|internal error|(?:service|region) is (?:currently |temporarily )?(?:unavailable|degraded)|\b503\b|try again later|retry the job",
+            r"(?:credentials?|token|key) (?:was |were |is |are |has |have )?(?:rejected|expired|invalid|revoked|not recogni[sz]ed)|login (?:failed|denied)|expired ?token|"
+            r"signature.{0,40}(?:does ?n[o']t match|mismatch|invalid)|invalid.{0,12}signature|(?:incorrect|wrong|bad) (?:username|user name|password|credentials?)|(?:password|authentication).{0,20}fail|invalid credentials",
+    "permission": r"access[_ ]denied|permission[_ ]denied|does not have .{0,60}(?:permission|access|privilege)|missing required role|not (?:authori[sz]ed|allowed) to|forbidden(?!.*quota)|insufficient (?:privileges?|permissions?|scopes?)|no (?:permission|privileges?) (?:to|on|for)",
+    "network": r"timed? ?out|connection refused|could not connect|no route to host|unreachable|name or service not known|could not resolve|ECONNREFUSED|ETIMEDOUT|handshake fail|"
+               r"(?:couldn't|cannot|can't|failed to|unable to) (?:connect|reach|resolve)|connect ?timeout|unknown ?host|no such host|max retries exceeded",
+    "rate_limit": r"\b429\b|too many requests|rate.?limit|throttl|slow ?down\b|request.?limit|(?:reduce|lower) (?:your )?request rate|(?:calls|requests) per (?:second|minute)|rate exceeded",
+    "vendor_down": r"\b50[0234]\b|\b52[0-7]\b|bad gateway|service unavailable|gateway time-?out|internal server error|server is down|upstream (?:connect )?error|closed connection|remote disconnected|remote end closed",
+    "quota": r"quota (?:exceeded|exhausted|reached)|exceeded .{0,40}(?:quota|limit)|resource[_ ]?exhausted|out of quota|(?:limit|maximum) .{0,30}(?:reached|exceeded)",
+    "cloud_down": r"backendError|internal error|(?:currently |temporarily )(?:unavailable|degraded)|service unavailable|\b503\b|(?:please )?try again|retry(?:ing)? the job|\bUNAVAILABLE\b",
     "schema": r"(?:column|field|name)\b.{0,60}\bnot found|missing (?:column|field)|no such (?:column|field)|un(?:known|recogni[sz]ed) (?:column|field|name)|"
-              r"(?:column|field) .{0,60}does not exist|invalid identifier|cannot cast|type mismatch|(?:could not|cannot|failed to) (?:cast|convert|parse|resolve)|KeyError|schema (?:change|mismatch)",
-    "data_check": r"dq_check|not_null|data quality|contains NULL|duplicate values|uniqueness|expectation .{0,20}failed|constraint .{0,30}(?:failed|violat)",
-    "crash": r"Traceback|TypeError|AttributeError|ImportError|ModuleNotFound|NullPointer|NoSuchMethod|ClassNotFound|segmentation fault|unhandled exception",
+              r"(?:column|field) .{0,60}does not exist|invalid identifier|cannot (?:be )?cast|type mismatch|(?:could not|cannot|failed to) (?:be )?(?:cast|convert|parse|resolve)[^/]*(?:column|field|name|type|null)|KeyError|"
+              r"schema (?:change|mismatch)|(?:column|field) .{0,60}cannot be resolved|unresolved[_ ]column|invalid input syntax|bad \w+ value|is not recogni[sz]ed|contract failed|missing in definition|expecting \w+ for field",
+    "data_check": r"dq_check|not_null|data quality|contains NULL|duplicate values|uniqueness|expectation .{0,20}failed|constraint .{0,30}(?:failed|violat)|failure in test|expect_column|missing_percent|duplicate_count|unique_",
+    "crash": r"Traceback|TypeError|AttributeError|ImportError|ModuleNotFound|NullPointer|NoSuchMethod|ClassNotFound|segmentation fault|unhandled exception|ValueError|\bpanic:|runtime error|cannot import|unexpected keyword|binary incompatib",
 }
 KEYS = {
     "resource": r"mem|cpu|executor|worker|machine|disk|heap|timeout",
@@ -128,9 +131,35 @@ class Playbook:
         return self.tools.search_logs(self.fault.job, "|".join(SIGNS[s] for s in signs), since=shift(self.fault.onset, hours=-1))
 
     def good_runs_since(self, ts) -> int:
-        """How many runs succeeded between this change and the start of the trouble?"""
+        """How many hours of normal results came between this change and the start of the trouble?"""
         runs = self.tools.job_runs(self.fault.job, since=shift(self.fault.onset, hours=-36))
-        return sum(ts < r["start_ts"] < self.fault.onset and r["status"] == "SUCCESS" for r in runs)
+        good = sum(ts < r["start_ts"] < self.fault.onset and r["status"] == "SUCCESS" for r in runs)
+        values = next((rows for (asset, metric), rows in self.case.seen.items() if asset == self.fault.table and metric == "row_count"), [])
+        return max(good, sum(ts < t < self.fault.onset for t, _ in values))      # everything before the onset was normal
+
+    def error_now(self):
+        """(lookup, the message the job fails with since the trouble began, do we recognise its wording?)"""
+        runs, since = self.runs(), shift(self.fault.onset, hours=-1)
+        failing = [r for r in runs if r["status"] != "SUCCESS" and r["start_ts"] >= since and r.get("error")]
+        source, text = runs, failing[0]["error"] if failing else None
+        if runs.unavailable or (text is None and not runs):
+            source = self.tools.search_logs(self.fault.job, r"\b(?:ERROR|FATAL|CRITICAL)\b", since=since)
+            text = str(source[0])[20:] if source else None
+        return source, text, text is None or any(re.search(rx, text, re.I) for rx in SIGNS.values())
+
+    def no_sign(self, logs, text, weight):
+        """The log shows no sign of this cause. That says little if the job fails with a message we cannot read."""
+        _, error, known = self.error_now()
+        if error and not known:
+            self.against(logs, f"{text}, but it does fail with a message we do not recognise", 0.5)
+        else:
+            self.against(logs, text, weight)
+
+    def strange_error(self, weight=1.5):
+        """The job began to fail, with an unfamiliar message, right when the trouble began. Counts only next to a matching trigger."""
+        rows, error, known = self.error_now()
+        if error and not known:
+            self.support(rows, f"{self.fault.job} fails since then with a message we do not recognise: \"{error.strip()[:110]}\"", weight, self.fault.onset, [error.strip()[:50]], specific=False)
 
     def commits(self):
         """(commits, deployments, suspects, cleared) for this job. `cleared` holds (commit, why it cannot be the cause)."""

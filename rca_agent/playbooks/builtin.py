@@ -33,7 +33,7 @@ class JobResources(Playbook):
                      failed[0]["start_ts"], [failed[0]["start_ts"], "FAILED"])
         if re.search(SIGNS["oom"], failed[0]["error"] or "", re.I):
             self.support(runs, f"The error says it ran out of memory: \"{failed[0]['error'][:120]}\"", 2.0, failed[0]["start_ts"], [failed[0]["error"][:60]])
-        else:
+        elif self.error_now()[2]:
             self.against(runs, f"The error is not about resources: \"{(failed[0]['error'] or 'no message')[:100]}\"", 1.5)
         logs = self.logs("oom")
         if logs:
@@ -44,6 +44,8 @@ class JobResources(Playbook):
             cut = old is not None and new is not None and new < old
             self.support(log, f"{c['key']} was changed from {c['old']} to {c['new']} at {c['ts']} ({c['file']}{_ticket(c)})", 2.5 if cut else 0.8, c["ts"], [c["key"], c["ts"]])
             self.because(f"setting {c['key']} was {'cut' if cut else 'changed'} from {c['old']} to {c['new']}", c["ts"], kind="config", **_ref(c))
+        if hits:
+            self.strange_error()
         if not hits and logs:
             self._peers("resource")
         return self.h
@@ -156,7 +158,7 @@ class AccessDenied(Playbook):
             self.support(logs, f"{len(logs)} access errors in the log since the trouble began ({len(before)} before), for example: {first_line(logs)}",
                          3.0 if not before else 1.0, logs[0][:20], [logs[0][:60]])
         else:
-            self.against(logs, f"No access errors in the log of {self.fault.job}", 3.0)
+            self.no_sign(logs, f"No access errors in the log of {self.fault.job}", 3.0)
         runs = self.runs()
         failed = [r for r in runs if r["status"] == "FAILED" and re.search(f"{SIGNS['auth']}|{SIGNS['permission']}", r["error"] or "", re.I)]
         if failed:
@@ -167,6 +169,8 @@ class AccessDenied(Playbook):
             self.support(log, f"{'Permission' if iam else 'Credential'} {c['key']} was changed from {tidy(c['old'])} to {tidy(c['new'])} at {c['ts']} ({c['file']}{_ticket(c)})", 2.5, c["ts"], [c["ts"]])
             self.because(f"permission {c['key'].split(':')[0]} of {self.fault.job} was {c['new']}" if iam else f"credential of {self.fault.job} was switched from {tidy(c['old'])} to {tidy(c['new'])}",
                          c["ts"], kind="permission" if iam else "credential", **_ref(c))
+        if hits:
+            self.strange_error()
         if logs and not hits:
             self._peers("access")
             self.missing("the cloud provider's access audit log (an expired or revoked key does not show up in our change log)")
@@ -183,7 +187,7 @@ class Connectivity(Playbook):
         if logs:
             self.support(logs, f"{len(logs)} connection errors in the log, for example: {first_line(logs)}", 2.5, logs[0][:20], [logs[0][:60]])
         else:
-            self.against(logs, f"No connection errors in the log of {self.fault.job}", 2.5)
+            self.no_sign(logs, f"No connection errors in the log of {self.fault.job}", 2.5)
         runs = self.runs()
         failed = [r for r in runs if r["status"] == "FAILED" and re.search(SIGNS["network"], r["error"] or "", re.I)]
         if failed:
@@ -192,6 +196,8 @@ class Connectivity(Playbook):
         for c in hits:
             self.support(log, f"Network rule {c['key']} was changed from {c['old']} to {c['new']} at {c['ts']} ({c['file']}{_ticket(c)})", 2.5, c["ts"], [c["ts"]])
             self.because(f"network rule {c['key']} was {c['new']}", c["ts"], kind="config", **_ref(c))
+        if hits:
+            self.strange_error()
         if logs and not hits:
             self.missing("firewall and network change history outside our change log")
         return self.h
@@ -210,7 +216,7 @@ class RateLimit(Playbook):
         if logs:
             self.support(logs, f"{len(logs)} \"too many requests\" replies in the log, for example: {first_line(logs)}", 2.5, logs[0][:20], [logs[0][:60]])
         else:
-            self.against(logs, f"No rate-limit replies in the log of {self.fault.job}", 2.5)
+            self.no_sign(logs, f"No rate-limit replies in the log of {self.fault.job}", 2.5)
         runs = self.runs()
         partial = [r for r in runs if r["status"] == "PARTIAL"]
         if partial:
@@ -221,6 +227,8 @@ class RateLimit(Playbook):
             up = old is not None and new is not None and new > old
             self.support(log, f"{c['key']} was changed from {c['old']} to {c['new']} at {c['ts']} ({c['file']}{_ticket(c)})", 2.0 if up else 0.5, c["ts"], [c["key"], c["ts"]])
             self.because(f"setting {c['key']} was {'raised' if up else 'changed'} from {c['old']} to {c['new']}", c["ts"], kind="config", **_ref(c))
+        if hits:
+            self.strange_error()
         if logs and not hits:
             self._peers("rate")
             self.missing("the partner's side of the story (they may have lowered our limit)")
@@ -243,7 +251,7 @@ class PartnerOutage(Playbook):
         if logs:
             self.support(logs, f"{len(logs)} server errors from the partner in the log, for example: {first_line(logs)}", 2.5, logs[0][:20], [logs[0][:60]])
         else:
-            self.against(logs, f"No server errors from the partner in the log of {f.job}", 2.5)
+            self.no_sign(logs, f"No server errors from the partner in the log of {f.job}", 2.5)
         meta = line.meta(f.source)
         feed = self.tools.status_feed(since=shift(f.onset, hours=-6))
         notice = [s for s in feed if meta.get("host") in (s.get("provider"), s.get("service")) or s.get("service") == meta.get("system")]
@@ -255,10 +263,12 @@ class PartnerOutage(Playbook):
         log, hits = self.changes()
         if hits:
             self.against(log, f"We changed something on our side just before ({hits[0]['key']} at {hits[0]['ts']})", 1.5)
-        elif logs and not log.unavailable:
-            self.support(log, f"Nothing on our side changed for {f.job} in the 12 hours before", 1.0)
-        if logs:
-            self.because(f"partner {meta.get('host', f.source)} is failing", (notice[0]["start"] if notice else logs[0][:20]), kind="wait", on=f.source, provider=meta.get("host"), confirmed=bool(notice))
+        elif (logs or self.h.supporting) and not log.unavailable:
+            self.support(log, f"Nothing on our side changed for {f.job} in the 12 hours before", 1.0, specific=False)
+        sick = self.case.anomaly(f.source, "api_error_rate", "up")
+        if logs or notice or (sick and sick.current >= 0.5):
+            self.strange_error()
+            self.because(f"partner {meta.get('host', f.source)} is failing", (notice[0]["start"] if notice else logs[0][:20] if logs else sick.onset), kind="wait", on=f.source, provider=meta.get("host"), confirmed=bool(notice))
         return self.h
 
 
@@ -311,6 +321,9 @@ class _Deployed(Playbook):
         failed = [r for r in runs if r["status"] == "FAILED"]
         if failed and re.search(SIGNS["crash"], failed[0]["error"] or "", re.I):
             self.support(runs, f"{f.job} now crashes: \"{failed[0]['error'][:110]}\"", 1.5, failed[0]["start_ts"], [failed[0]["error"][:50]])
+        elif failed and not self.error_now()[2]:
+            if mine:
+                self.strange_error(1.0)
         elif failed:
             self.against(runs, f"{f.job} stops with an error that is not about its code: \"{(failed[0]['error'] or 'no message')[:100]}\"", 2.5)
         elif not any(r["start_ts"] >= f.onset for r in runs) and not runs.unavailable:
@@ -361,7 +374,7 @@ class CloudQuota(Playbook):
         if peaks and not full:
             self.support(usage, f"{peaks[0]['resource']} was used up for a short while at {peaks[0]['ts']}, but has had room since, while the trouble goes on", 0.0, peaks[0]["ts"])
         if full:
-            q = full[0]
+            q = max(full, key=lambda q: q["used"] / q["quota_limit"])                 # the one that is really over its limit
             self.support(usage, f"{q['resource']} is used up since {q['ts']} ({q['used']:.0f} of {q['quota_limit']:.0f})", 2.5, q["ts"], [q["resource"], q["ts"]])
             self.because(f"cloud quota {q['resource']} was used up", q["ts"], kind="quota", resource=q["resource"], limit=q["quota_limit"])
             self.missing(f"which workload used up {q['resource']} (needs the warehouse's job history)")
@@ -371,7 +384,8 @@ class CloudQuota(Playbook):
         if logs:
             self.support(logs, f"{len(logs)} quota errors in the log, for example: {first_line(logs)}", 2.0, logs[0][:20], [logs[0][:60]])
         elif full:
-            self.against(logs, f"No quota errors in the log of {self.fault.job}, so the full quota may be a coincidence", 1.0)
+            self.no_sign(logs, f"No quota errors in the log of {self.fault.job}, so the full quota may be a coincidence", 1.0)
+            self.strange_error(1.0)
         return self.h
 
 
