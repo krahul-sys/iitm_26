@@ -1,333 +1,346 @@
-"""
-RCA agent: Observe -> Detect -> Investigate -> Diagnose.
+"""The agent: observe and detect -> investigate -> diagnose -> recommend -> prepare the approval package -> stop.
 
-The agent only receives an alert and a set of read-only tools. It:
-  1. OBSERVE/DETECT  validates the alert against the metric's own seasonal baseline, checks the planned-change
-                     calendar, decides incident vs false alarm, classifies domain + severity (blast radius).
-  2. INVESTIGATE     walks lineage upstream, scans every dependency for anomalies + failed runs, localises the
-                     origin (first anomalous node whose parents are healthy), builds a timeline, then runs every
-                     failure-class playbook to gather evidence for/against its hypothesis.
-  3. DIAGNOSE        Bayesian scoring (prior from past incidents x likelihood from evidence) -> root cause,
-                     causal chain, confidence, cited evidence, rejected alternatives, and what evidence is missing.
+It gets one alert and a set of read-only lookups. It decides for itself what to look at next: which assets to
+trace, where trouble starts, which explanations to test and whether it knows enough to recommend a change.
+It ends at the human approval gate. Nothing in this package can carry out what it recommends.
 """
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter
-from dataclasses import dataclass, field
 
-from . import detect
+from . import approval, detect, impact, remedies
+from .case import Case, Fault, Lineage
+from .config import DIAGNOSE
+from .connectors import Connector, connect
+from .evidence import Ledger
 from .playbooks import REGISTRY, Hypothesis
-from .playbooks.base import shift, t
-from .readonly import AuditTrail, fingerprint
-from .tools import Ledger, PlatformTools
+from .readonly import RuntimeGuard, fingerprint
+from .timeutil import hour_of, shift
+from .tools import BudgetExceeded, Toolbox
+from .trace import Trace
 
-TEMPERATURE = 0.7
-UNKNOWN_PRIOR = 0.06
-
-
-@dataclass
-class Context:
-    alert: dict
-    nodes: dict
-    edges: list
-    onset: str = ""
-    origin: str = ""
-    origin_table: str = ""
-    origin_job: str = ""
-    suspects: list = field(default_factory=list)
-    anomalies: dict = field(default_factory=dict)
-    failures: dict = field(default_factory=dict)
-
-    def meta(self, n):
-        return self.nodes.get(n, {})
-
-    def parents(self, n):
-        return [e["from"] for e in self.edges if e["to"] == n]
-
-    def source_of(self, n):
-        return next((p for p in self.parents(n) if self.meta(p).get("type") == "source"), None)
-
-    def path(self, a, b):
-        """lineage path a -> ... -> b (BFS downstream)"""
-        prev, q = {a: None}, [a]
-        while q:
-            cur = q.pop(0)
-            if cur == b:
-                break
-            for e in self.edges:
-                if e["from"] == cur and e["to"] not in prev:
-                    prev[e["to"]] = cur
-                    q.append(e["to"])
-        if b not in prev:
-            return [a, b]
-        out, cur = [], b
-        while cur is not None:
-            out.append(cur)
-            cur = prev[cur]
-        return out[::-1]
+DOMAINS = {"freshness_min": "Pipeline availability", "row_count": "Missing or extra data", "null_rate": "Data quality or schema",
+           "duplicate_rate": "Data correctness", "api_error_rate": "API or dependency", "error_count": "Pipeline availability"}
 
 
-class RCAAgent:
-    def __init__(self, platform_dir: str, verbose: bool = True):
-        self.dir = platform_dir
-        self.audit = AuditTrail()
-        self.tools = PlatformTools(platform_dir, self.audit)
-        self.ledger = Ledger()
-        self.verbose = verbose
-        self.trace = []   # agent reasoning steps (shown in report)
+class Agent:
+    def __init__(self, source: Connector | str, as_of: str | None = None, on_event=None, echo: bool = False, reviewer=None, rework: dict | None = None):
+        """as_of   pretend it is this time and ignore anything newer (default: the newest data there is)
+        reviewer   optional language model that checks the diagnosis (see llm.py)
+        rework     an engineer's request to look again, from `approval.rework_request`"""
+        self.source = connect(source) if isinstance(source, str) else source
+        self.trace = Trace(on_event, echo)
+        self.tools = Toolbox(self.source, self.trace, as_of)
+        self.ledger = Ledger(self.trace)
+        self.reviewer = reviewer
+        self.guard = RuntimeGuard()
+        self.rework = rework
+        self.errors: list[str] = []                            # playbooks that crashed; tests insist this stays empty
 
     def close(self):
-        self.tools.close()
+        self.source.close()
 
-    def log(self, stage, msg):
-        self.trace.append({"stage": stage, "step": msg})
-        if self.verbose:
-            print(f"  [{stage:<11}] {msg}")
-
-    def E(self, summary, weight=0.0, ts=None, hyp=None):
-        return self.ledger.add(self.tools.last_call, self.audit.calls[-1]["tool"], self.audit.calls[-1]["tool"], summary,
-                               "supports" if weight > 0 else ("contradicts" if weight < 0 else "context"), weight, hyp, ts)
-
-    # ======================================================================= 1. OBSERVE / DETECT
-    def triage(self, ctx: Context) -> dict:
-        a = ctx.alert
-        self.log("observe", f"alert {a['alert_id']} on {a['asset']}.{a['metric']} = {a['value']} ({a['condition']})")
-        series = self.tools.metric_series(a["asset"], a["metric"])
-        an = detect.scan(a["asset"], a["metric"], series)
-        e_sig = self.E(f"Alert signal check: {an.describe()}", ts=an.onset)
-        self.log("detect", e_sig.summary)
-        down = self.tools.downstream(a["asset"])
-        tiers = [ctx.meta(n).get("tier", 3) for n in [a["asset"]] + down]
-        e_blast = self.E(f"Blast radius: {a['asset']} feeds {down or 'nothing'}; highest criticality tier {min(tiers)}")
-        cal = self.tools.planned_events()
-        planned = [c for c in cal if a["asset"] in c["assets"] and c["start"] <= a["ts"] <= c["end"]]
-        verdict, reason, conf = "incident", "", 0.0
-        ev_ids = [e_sig.id, e_blast.id]
-        if planned:
-            e = self.E(f"Planned {planned[0]['type']} covers {a['asset']} {planned[0]['start']}..{planned[0]['end']}: {planned[0]['description']}", ts=planned[0]["start"])
-            ev_ids.append(e.id)
-            # make sure nothing else is broken before calling it benign
-            runs = self.tools.job_runs(ctx.meta(a["asset"]).get("job") or "", since=shift(a["ts"], hours=-6))
-            bad = [r for r in runs if r["status"] != "SUCCESS"]
-            e2 = self.E(f"{len(runs) - len(bad)}/{len(runs)} recent runs of {ctx.meta(a['asset']).get('job')} succeeded")
-            ev_ids.append(e2.id)
-            if not bad and (an.direction == "up" or a["metric"] == "row_count"):
-                verdict, reason, conf = "false_alarm", "anomaly fully explained by a planned, in-progress change", 0.9
-        if verdict == "incident" and not an.anomalous:
-            verdict, reason, conf = "false_alarm", "signal is within its seasonal baseline (threshold mis-tuned)", 0.85
-        if verdict == "incident" and an.anomalous and an.recovered and an.run_len <= 2:
-            ups = self.tools.upstream(a["asset"])
-            noisy = []
-            for n in ups:
-                for m in ("row_count", "freshness_min", "error_count"):
-                    if m in self.tools.list_metrics(n):
-                        u = detect.scan(n, m, self.tools.metric_series(n, m))
-                        if u.anomalous and u.persistent:
-                            noisy.append(u.describe())
-            e = self.E(f"Signal recovered after {an.run_len}h; persistent upstream anomalies: {len(noisy)}")
-            ev_ids.append(e.id)
-            if not noisy:
-                verdict, reason, conf = "false_alarm", f"transient {an.run_len}h blip, already recovered, no upstream anomaly", 0.8
-        dom = {"freshness_min": "Pipeline availability", "row_count": "Data completeness / volume", "null_rate": "Data quality / schema",
-               "duplicate_rate": "Data correctness", "api_error_rate": "API / dependency"}.get(detect.family(a["metric"]), "Platform")
-        if verdict == "false_alarm":
-            sev = "SEV4 (no action)"
-        else:
-            mag = abs(math.log(max(an.ratio or 1, 1e-3))) if an.ratio not in (None, float("inf")) else 3
-            if min(tiers) == 1 and (mag > 0.7 or a["metric"] == "freshness_min"):
-                sev = "SEV1 (tier-1 business asset impacted)"
-            elif min(tiers) <= 2 and an.persistent:
-                sev = "SEV2 (production pipeline degraded)"
+    # ================================================================================= run
+    def run(self) -> dict:
+        """Investigate one alert and return the approval package. Status is always AWAITING_APPROVAL."""
+        before = fingerprint(self.source.paths())
+        with self.guard:                                       # from here on this thread can only read
+            case = self.observe()
+            triage = self.detect(case)
+            faults, elsewhere = [], []
+            if triage["verdict"] == "incident":
+                starts = self.investigate(case)
+                faults = self.work_out(case, starts)
+                elsewhere = self.early_signs(case, starts)
             else:
-                sev = "SEV3 (limited impact)"
-        self.log("detect", f"verdict={verdict.upper()} domain={dom} severity={sev} {('- ' + reason) if reason else ''}")
-        return {"verdict": verdict, "reason": reason, "verdict_confidence": conf or 0.9, "initial_domain": dom, "severity": sev,
-                "signal": an.__dict__, "evidence": ev_ids, "impacted_downstream": down}
+                elsewhere = self.look_elsewhere(case) + self.early_signs(case, [])
+                self._stage("recommend", "4. Recommend")
+                faults.append(remedies.for_false_alarm(case, triage, elsewhere))
+            timeline = self.timeline(case, faults)
+        proof = {"before": before, "after": fingerprint(self.source.paths())}
+        self._stage("approve", "5. Prepare the approval package")
+        package = approval.build(self, case, triage, faults, timeline, elsewhere, proof)
+        self.trace.add("gate", "approve", "Package ready. Status: AWAITING HUMAN APPROVAL. The agent stops here; it has not changed anything and cannot.",
+                       package=package["package_id"])
+        return package
 
-    # ======================================================================= 2. INVESTIGATE
-    def investigate(self, ctx: Context):
-        a = ctx.alert
-        ups = self.tools.upstream(a["asset"])
-        scope = [a["asset"]] + ups
-        self.log("investigate", f"tracing dependencies: {len(ups)} upstream assets of {a['asset']}")
-        onsets = {}
-        for n in scope:
-            meta = self.tools.node(n)
-            found = []
-            for m in self.tools.list_metrics(n):
-                an = detect.scan(n, m, self.tools.metric_series(n, m, since=shift(a["ts"], days=-7)))
-                if an.anomalous and (an.persistent or (an.run_len >= 2 and not an.recovered)):
-                    found.append(an)
-            if meta.get("job"):
-                runs = self.tools.job_runs(meta["job"], since=shift(a["ts"], hours=-36))
-                bad = [r for r in runs if r["status"] in ("FAILED", "PARTIAL")]
-                # ignore isolated old failures that recovered
-                if bad and bad[-1]["start_ts"] >= shift(a["ts"], hours=-3):
-                    ctx.failures[meta["job"]] = bad
-                    self.E(f"{meta['job']}: {len(bad)} non-successful runs since {bad[0]['start_ts']} ({bad[0]['status']}: {bad[0]['error']})", ts=bad[0]["start_ts"])
-            if found:
-                ctx.anomalies[n] = found
-                for f in found:
-                    self.E(f"Anomaly: {f.describe()}", ts=f.onset)
-                on = min(f.onset for f in found)
-                if meta.get("job") in ctx.failures:
-                    on = min(on, ctx.failures[meta["job"]][0]["start_ts"][:13] + ":00:00Z")
-                onsets[n] = on
-            elif meta.get("job") in ctx.failures:
-                onsets[n] = ctx.failures[meta["job"]][0]["start_ts"][:13] + ":00:00Z"
-        if not onsets:
-            onsets[a["asset"]] = a["ts"][:13] + ":00:00Z"
-        # localisation: anomalous nodes whose own ancestors are not anomalous earlier
-        def ancestors(n):
-            out, st = set(), [n]
-            while st:
-                for p in ctx.parents(st.pop()):
-                    if p not in out:
-                        out.add(p); st.append(p)
-            return out
-        roots = [n for n in onsets if not any(p in onsets and onsets[p] <= shift(onsets[n], hours=1) for p in ancestors(n))]
-        roots.sort(key=lambda n: (onsets[n], -len(ancestors(n)) * -1))
-        ctx.origin = roots[0]
-        ctx.onset = onsets[ctx.origin]
-        tbl = ctx.origin
-        if ctx.meta(tbl).get("type") == "source":
-            tbl = next((c for c in ctx.path(ctx.origin, a["asset"])[1:] if ctx.meta(c).get("job")), a["asset"])
-        if not ctx.meta(tbl).get("job"):
-            tbl = next((p for p in ctx.parents(tbl) if ctx.meta(p).get("job")), tbl)
-        ctx.origin_table, ctx.origin_job = tbl, ctx.meta(tbl).get("job") or ""
-        ctx.suspects = [tbl] + [p for p in ctx.parents(tbl) if ctx.meta(p).get("type") != "dashboard"]
-        e = self.E(f"Earliest anomalous point in lineage: {ctx.origin} at {ctx.onset} (healthy parents: "
-                   f"{[p for p in ctx.parents(ctx.origin) if p not in onsets] or 'n/a'}); anomalous assets: {sorted(onsets)}", ts=ctx.onset)
-        self.log("investigate", e.summary)
-        self.onsets = onsets
-        # hypotheses
-        hyps = []
+    def _stage(self, key, title):
+        self.tools.stage = key
+        self.trace.add("stage", key, title)
+
+    def _think(self, text, **data):
+        self.trace.add("thought", self.tools.stage, text, **data)
+
+    # ================================================================================= 1. observe and detect
+    def observe(self) -> Case:
+        self._stage("detect", "1. Observe and detect")
+        alert = self.tools.alert()[0]
+        for k, v in {"alert_id": "ALERT", "value": None, "condition": "raised", "source": "monitor"}.items():
+            alert.setdefault(k, v)
+        self._think(f"Alert {alert['alert_id']} on {alert['asset']}.{alert['metric']}: {alert['condition']}. First question: is it real?")
+        if not self.tools.as_of:
+            series = self.tools.metric_series(alert["asset"], alert["metric"])
+            self.tools.as_of = max(series[-1][0] if series else alert["ts"], alert["ts"])
+        case = Case(alert, Lineage(self.tools.lineage()[0]), self.tools.as_of, self.tools, self.ledger, self.trace)
+        if self.rework:
+            case.look_back_h = self.rework.get("look_back_h")
+            self._think(f"{self.rework['by']} sent the last package back: \"{self.rework['comment']}\". Looking again" +
+                        (f", without assuming {', '.join(self.rework['rule_out']).replace('_', ' ')}" if self.rework.get("rule_out") else "") +
+                        (f", and {case.look_back_h} hours back instead of {DIAGNOSE['change_window_before_h']}" if case.look_back_h else "") + ".")
+        # Reading recent changes first also teaches the masker the names of people, so they are hidden everywhere else.
+        recent = shift(case.as_of, hours=-48)
+        self.tools.changes(since=recent), self.tools.commits(since=recent), self.tools.deployments(since=recent)
+        return case
+
+    def detect(self, case: Case, waited: int = 0) -> dict:
+        a, line = case.alert, case.lineage
+        rows = self.tools.metric_series(a["asset"], a["metric"], since=shift(case.as_of, days=-28))
+        sig = detect.scan(a["asset"], a["metric"], rows)
+        clue = self.ledger.add("detect", rows, f"Compared with the same hour on the same kind of day: {sig.describe()}", ts=sig.onset)
+        detect.survey(case, [a["asset"], *line.ancestors(a["asset"])])
+        others = sorted(n for n in case.anomalies if n != a["asset"] or len(case.anomalies[n]) > 1 or case.anomalies[n][0].metric != a["metric"])
+        broken = sorted(case.failures)
+        budding = [e for e in case.early_signs if e.asset != a["asset"]]       # one odd value upstream: may be the start of something
+        clues = [clue.id]
+        verdict, reason, sure = "incident", "", None
+
+        events = self.tools.planned_events()
+        planned = [e for e in events if a["asset"] in e.get("assets", []) and e["start"] <= a["ts"] <= e["end"]]
+        if planned:
+            e = planned[0]
+            clues.append(self.ledger.add("detect", events, f"Planned work covers {a['asset']} from {e['start']} to {e['end']}: {e['description']}", ts=e["start"], quotes=[e["start"]]).id)
+            fits = sig.direction == "up" if e["type"] == "backfill" else True
+            if fits and not others and not broken and not budding:
+                verdict, reason, sure = "false_alarm", f"the planned {e['type']} fully explains it, and nothing else is wrong", 0.92
+            else:
+                self._think(f"Planned work alone does not explain this: {'the value went ' + str(sig.direction) if not fits else 'there is trouble upstream too'}. Treating it as real.")
+        if verdict == "incident" and not others and not broken:
+            if (sig.fresh or budding) and waited < 2 and self.tools.next_value(a["asset"], a["metric"]):
+                odd = budding[0].describe() if budding else "one odd value so far, and nothing else is wrong"
+                self._think(f"Too early to tell: {odd}. Waiting for the next hourly value before deciding.")
+                case.as_of = self.tools.as_of = shift(case.as_of, hours=1)
+                case.anomalies.clear(), case.failures.clear(), case.onsets.clear(), case.seen.clear(), case.early_signs.clear()
+                self.trace.add("thought", "detect", f"New data arrived for {hour_of(case.as_of)}. Checking again.", clock=case.as_of)
+                return self.detect(case, waited + 1)
+            if not sig.anomalous:
+                verdict, reason, sure = "false_alarm", "the value is normal for this hour and this kind of day; the monitor compares with the wrong days", 0.92
+            elif sig.recovered and sig.points <= 2:
+                verdict, reason, sure = "false_alarm", f"a single dip or spike of {sig.points} hour{'s' if sig.points > 1 else ''} that recovered by itself, with nothing wrong upstream", 0.85
+
+        down = line.descendants(a["asset"])
+        tiers = {n: line.meta(n).get("tier", 3) for n in [a["asset"], *down]}
+        top = min(tiers.values())
+        big = sig.ratio is None or sig.ratio < 0.5 or sig.ratio > 2
+        if verdict == "false_alarm":
+            severity, why = "SEV4", "no action needed on the data"
+        elif top == 1 and big:
+            severity, why = "SEV1", f"a business-critical asset ({next(n for n, t in tiers.items() if t == 1)}) is badly affected"
+        elif top <= 2:
+            severity, why = "SEV2", "a production pipeline is degraded"
+        else:
+            severity, why = "SEV3", "limited impact"
+        domain = DOMAINS.get(detect.family(a["metric"]), "Platform")
+        text = {"incident": "This is a REAL INCIDENT", "false_alarm": "This is a FALSE ALARM"}[verdict]
+        self.trace.add("decision", "detect", f"{text}{': ' + reason if reason else ''}. Severity {severity} ({why}). First guess at the domain: {domain}.",
+                       verdict=verdict, severity=severity)
+        return {"verdict": verdict, "reason": reason, "confidence": sure, "severity": severity, "severity_reason": why, "domain": domain,
+                "signal": sig.describe(), "onset": sig.onset, "feeds": down, "evidence": clues, "waited_hours": waited}
+
+    # ================================================================================= 2. investigate
+    def investigate(self, case: Case) -> list[Fault]:
+        """Find where trouble starts: abnormal assets with nothing abnormal before them upstream."""
+        self._stage("investigate", "2. Investigate")
+        line, alerted = case.lineage, case.alert["asset"]
+        up = line.ancestors(alerted)
+        self._think(f"{alerted} depends on {len(up)} upstream assets. Checking each of them, and looking for the first one that went wrong.")
+        for n in line.in_order(case.anomalies):
+            for a in case.anomalies[n]:
+                self.ledger.add("investigate", case.seen[n, a.metric], a.describe(), ts=a.onset, quotes=[a.onset])
+        onsets = case.onsets or {alerted: hour_of(case.alert["ts"])}
+        roots = [n for n in onsets if not any(p in onsets and onsets[p] <= shift(onsets[n], hours=1) for p in line.ancestors(n))]
+        faults = []
+        for n in sorted(roots, key=lambda n: (onsets[n], n)):
+            table = n
+            if line.is_(n, "source"):
+                fed = [c for c in line.children(n) if line.meta(c).get("job")]
+                table = next((c for c in fed if c in onsets), fed[0] if fed else n)
+            elif not line.meta(n).get("job"):
+                table = next((p for p in line.parents(n) if line.meta(p).get("job")), n)
+            if table in [f.table for f in faults]:
+                continue
+            src = line.source_of(table)
+            faults.append(Fault(n, table, line.meta(table).get("job") or "", onsets[n], src, [table, *line.parents(table)]))
+        healthy = {f.table: [p for p in line.parents(f.origin) if p not in onsets] for f in faults}
+        rows = [case.seen[k] for k in case.seen if k[0] in onsets][:3] or [self.tools.lineage()]
+        for f in faults:
+            self.ledger.add("investigate", rows, f"Trouble starts at {f.origin} at {f.onset}" + (f"; what feeds it ({', '.join(healthy[f.table])}) is healthy" if healthy[f.table] else ""), ts=f.onset)
+        if len(faults) > 1:
+            self._think(f"Trouble starts in {len(faults)} independent places: {', '.join(f.origin for f in faults)}. Working out each one separately.")
+        else:
+            self._think(f"The first thing to go wrong was {faults[0].origin}, at {faults[0].onset}. Everything else follows from it.")
+        return faults[:4]
+
+    def work_out(self, case: Case, starts: list[Fault]) -> list[dict]:
+        """Test every explanation for every fault, then diagnose each one and recommend what to do about it."""
+        cases = [(f"F{i}", fault, self.test_explanations(case, fault, f"F{i}")) for i, fault in enumerate(starts, 1)]
+        self._stage("diagnose", "3. Diagnose")
+        judged = []
+        for fid, fault, found in cases:
+            diagnosis, best = self.diagnose(case, fault, found, fid)
+            if self.reviewer:
+                self.reviewer.review(self, case, fault, diagnosis, found, fid)
+            judged.append((fid, fault, diagnosis, best))
+        self._stage("recommend", "4. Recommend")
+        out = []
+        for fid, fault, diagnosis, best in judged:
+            harm = impact.assess(case, fault, diagnosis)
+            out.append({"fault_id": fid, "diagnosis": diagnosis, "impact": harm, "recommendation": remedies.recommend(case, fault, diagnosis, best, harm, fid)})
+        return out
+
+    def test_explanations(self, case: Case, fault: Fault, fid: str) -> list[Hypothesis]:
+        self._think(f"Testing {len(REGISTRY)} possible explanations for {fault.table}.", fault=fid)
+        found = []
         for cls in REGISTRY:
-            pb = cls(self.tools, self.ledger, ctx)
+            pb = cls(case, fault)
             try:
                 h = pb.run()
-            except Exception as ex:   # a broken playbook must not kill the investigation
-                h = Hypothesis(cls.name, cls.failure_class, cls.domain, llr=-5, missing=[f"playbook error: {ex}"])
-            hyps.append(h)
-            self.log("investigate", f"hypothesis {h.playbook:<22} LLR={h.llr:+.1f} evidence={h.evidence}")
-        return hyps
+            except BudgetExceeded:
+                h = pb.h
+                h.missing.append("the investigation budget ran out before every check was done")
+            except Exception as e:                                      # one broken playbook must not stop the investigation
+                self.errors.append(f"{cls.name}: {type(e).__name__}: {e}")
+                h = Hypothesis(cls.name, cls.failure_class, cls.label, fault.table, missing=[f"playbook error: {type(e).__name__}: {e}"])
+            if self.rework and cls.name in self.rework.get("rule_out", []):
+                h.clues.append(self.ledger.add("investigate", self.tools.alert(), f"{self.rework['by']} ruled this out: \"{self.rework['comment']}\"", -12.0, cls.name, system="engineer"))
+            found.append(h)
+            self.trace.add("hypothesis", "investigate", f"{h.playbook.replace('_', ' ')}: score {h.score:+.1f} from {len(h.supporting)} clues for and {len(h.against)} against",
+                           name=h.playbook, score=round(h.score, 2), fault=fid)
+        return found
 
-    def timeline(self, ctx: Context):
-        lo = shift(ctx.onset, hours=-12)
-        ev = []
-        for c in self.tools.config_changes(since=lo):
-            ev.append((c["ts"], "config", f"{c['file']} {c['key']}: {c['old']} -> {c['new']} ({c['author']})"))
-        for c in self.tools.commits(since=lo):
-            ev.append((c["ts"], "commit", f"{c['sha']} {c['files'][0]}: {c['message']} ({c['author']})"))
-        for d in self.tools.deployments(since=lo):
-            ev.append((d["ts"], "deploy", d["description"]))
-        for n in ctx.suspects + [ctx.source_of(ctx.origin_table)]:
-            if n:
-                for s in self.tools.schema_history(n):
-                    if s["ts"] >= lo:
-                        ev.append((s["ts"], "schema", f"{n} schema v{s['version']}"))
-        for job, bad in ctx.failures.items():
-            ev.append((bad[0]["start_ts"], "job_failure", f"{job} first {bad[0]['status']}: {(bad[0]['error'] or '')[:90]}"))
-        for n, ans in ctx.anomalies.items():
-            for x in ans:
-                ev.append((x.onset, "anomaly", x.describe()[:140]))
-        ev.append((ctx.alert["ts"], "alert", f"{ctx.alert['alert_id']} fired on {ctx.alert['asset']}.{ctx.alert['metric']}"))
-        return [{"ts": a, "kind": b, "event": c} for a, b, c in sorted(ev)]
+    # ================================================================================= 3. diagnose
+    def diagnose(self, case: Case, fault: Fault, found: list[Hypothesis], fid: str):
+        cfg = DIAGNOSE
+        history = Counter(i["class"] for i in self.tools.past_incidents() if i.get("confirmed", True))
+        per_class = Counter(h.failure_class for h in found)
+        weight = {c: min(history[c] + 1, cfg["prior_ratio_cap"]) for c in per_class}
+        total = sum(weight.values())
+        logs = {id(h): math.log((1 - cfg["unexplained_prior"]) * weight[h.failure_class] / total / per_class[h.failure_class]) + cfg["temperature"] * h.score for h in found}
+        unknown = math.log(cfg["unexplained_prior"])
+        top = max(*logs.values(), unknown)
+        z = sum(math.exp(v - top) for v in logs.values()) + math.exp(unknown - top)
+        for h in found:
+            h.probability = math.exp(logs[id(h)] - top) / z
+        p_unknown = math.exp(unknown - top) / z
+        found.sort(key=lambda h: -h.probability)
+        best, runner_up = found[0], found[1]
 
-    # ======================================================================= 3. DIAGNOSE
-    def diagnose(self, ctx, hyps):
-        kb = self.tools.past_incidents()
-        cnt = Counter(i["class"] for i in kb)
-        classes = {h.failure_class for h in hyps}
-        tot = sum(cnt[c] + 1 for c in classes)
-        scores = {}
-        for h in hyps:
-            prior = (cnt[h.failure_class] + 1) / tot * (1 - UNKNOWN_PRIOR)
-            scores[h.playbook] = math.log(prior) + TEMPERATURE * h.llr
-        scores["unknown"] = math.log(UNKNOWN_PRIOR)
-        mx = max(scores.values())
-        z = sum(math.exp(s - mx) for s in scores.values())
-        for h in hyps:
-            h.posterior = math.exp(scores[h.playbook] - mx) / z
-        p_unknown = math.exp(scores["unknown"] - mx) / z
-        hyps.sort(key=lambda h: -h.posterior)
-        best = hyps[0]
-        conf = min(best.posterior, 0.97)
-        if not best.trigger:
-            conf *= 0.8
-            best.missing.append("no triggering change event found; root cause is inferred from symptoms only")
-        level = "HIGH" if conf >= 0.8 else "MEDIUM" if conf >= 0.55 else "LOW"
-        unexplained = p_unknown >= best.posterior or level == "LOW"
-        similar = [i for i in kb if i["class"] == best.failure_class][:2]
-        location = best.location or ctx.origin
-        path = ctx.path(location, ctx.alert["asset"])
-        chain = []
-        if best.trigger:
-            chain.append(f"[{best.trigger_ts or '?'}] TRIGGER: {best.trigger}")
-        chain.append(f"[{ctx.onset}] FAULT at {location}: {best.mechanism.split('->')[0].strip()}")
-        for n in path[1:]:
-            ans = ctx.anomalies.get(n)
-            desc = ans[0].describe() if ans else ("stale / failing" if ctx.meta(n).get("job") in ctx.failures else "no direct metric deviation observed")
-            chain.append(f"[{ans[0].onset if ans else '-'}] PROPAGATES to {n}: {desc[:150]}")
-        chain.append(f"[{ctx.alert['ts']}] SYMPTOM: alert {ctx.alert['alert_id']} on {ctx.alert['asset']}.{ctx.alert['metric']}")
-        statement = (f"{best.domain} failure at {location}: {best.trigger or 'cause inferred from symptoms'}. "
-                     f"Mechanism: {best.mechanism}.")
+        conf, limits = min(best.probability, cfg["max_confidence"]), []
+
+        def cap(value, why):
+            nonlocal conf
+            if conf > value:
+                conf = value
+                limits.append(why)
+        if len(best.systems) < 2:
+            cap(cfg["single_system_cap"], "all clues come from a single system")
+        if not any(e.specific for e in best.supporting):
+            cap(cfg["medium"] - 0.01, "there are only general symptoms, nothing that points to this cause in particular")
+        if not best.trigger_ts:
+            cap(cfg["no_trigger_cap"], "no record of what set it off was found")
+        if self.tools.unavailable:
+            conf -= cfg["missing_source_penalty"] * len(self.tools.unavailable)
+            limits.append(f"could not read: {', '.join(self.tools.unavailable)}")
+            best.missing += [f"{s} ({why})" for s, why in self.tools.unavailable.items() if not any(m.startswith(s) for m in best.missing)]
+        conf = max(conf, 0.05)
+        level = "HIGH" if conf >= cfg["high"] else "MEDIUM" if conf >= cfg["medium"] else "LOW"
+        unexplained = level == "LOW" or p_unknown >= best.probability
         if unexplained:
-            location = ctx.origin_table or ctx.origin
-            statement = (f"UNEXPLAINED anomaly localised to {location} (onset {ctx.onset}). No failure-class playbook found "
-                         f"sufficient evidence; best partial match is {best.playbook} at {best.posterior:.0%}. Human triage needed.")
-            best.missing.append("no change event, error signature or quota signal explains the deviation; "
-                                "need partition-level row reconciliation, upstream system logs and scheduler/clock metrics")
-            chain = [f"[{ctx.onset}] FAULT at {location}: cause NOT established"] + [c for c in chain if "PROPAGATES" in c or "SYMPTOM" in c]
-        weak = None
-        if level != "HIGH":
-            weak = (f"Evidence is not conclusive (confidence {conf:.0%}). Missing: " +
-                    "; ".join(best.missing or ["corroborating change event"]) +
-                    f". Runner-up: {hyps[1].playbook} ({hyps[1].posterior:.0%}).")
-        self.log("diagnose", f"ROOT CAUSE = {best.playbook} @ {location}  confidence={conf:.0%} ({level})")
-        return {
-            "root_cause": statement, "failure_class": "unknown" if unexplained else best.failure_class, "failure_domain": "Unknown (no playbook match)" if unexplained else best.domain, "location": location,
-            "trigger": best.trigger, "trigger_ts": best.trigger_ts, "onset": ctx.onset, "confidence": round(conf, 3),
-            "confidence_level": level, "causal_chain": chain, "evidence": [e for e in best.evidence if self.ledger.items[e].weight > 0],
-            "contradicting_evidence": [e for e in best.evidence if self.ledger.items[e].weight < 0],
-            "missing_evidence": best.missing, "weak_evidence_statement": weak,
-            "alternatives": [{"hypothesis": h.playbook, "class": h.failure_class, "posterior": round(h.posterior, 3), "llr": round(h.llr, 2),
-                              "why_rejected": "; ".join(self.ledger.items[e].summary for e in h.evidence if self.ledger.items[e].weight < 0)[:220]
-                              or "weaker supporting evidence"} for h in hyps[1:5]],
-            "p_unexplained": round(p_unknown, 3), "similar_past_incidents": similar, "recommended_actions": best.remediation,
+            level, conf = "LOW", min(conf, cfg["medium"] - 0.01)
+            best.missing += ["no change record, error message or used-up limit explains what happened", "a row-by-row comparison of the affected hours", "clock, time-zone and scheduler logs"]
+        where = fault.table if unexplained else best.location or fault.table
+        cause = (f"Not explained yet. Something at {where} went wrong at {fault.onset}, but no explanation has enough evidence behind it "
+                 f"(closest: {best.playbook.replace('_', ' ')}). An engineer needs to look before anything is changed.") if unexplained else (
+                 f"{best.trigger[0].upper() + best.trigger[1:] if best.trigger else best.label + ', trigger unknown'}. As a result, {best.mechanism}.")
+        cites = [e.id for e in best.supporting]
+        check = self.ledger.verify(cites, self.tools.audit)
+        why = f"{len(best.supporting)} clues from {len(best.systems)} independent system{'s' if len(best.systems) != 1 else ''} ({', '.join(sorted(best.systems))})" if best.supporting else "no supporting clues"
+        diagnosis = {
+            "root_cause": cause, "failure_class": "unknown" if unexplained else best.failure_class, "label": "Unexplained" if unexplained else best.label,
+            "playbook": None if unexplained else best.playbook, "location": where, "onset": fault.onset,
+            "trigger": None if unexplained else best.trigger, "trigger_ts": None if unexplained else best.trigger_ts,
+            "confidence": round(conf, 2), "confidence_level": level, "confidence_basis": why, "confidence_limits": limits,
+            "causal_chain": self.chain(case, fault, best, where, unexplained),
+            "evidence": cites, "contradicting_evidence": [e.id for e in best.against], "citation_check": check,
+            "missing_evidence": best.missing,
+            "alternatives": [{"explanation": h.playbook.replace("_", " "), "failure_class": h.failure_class, "probability": round(h.probability, 3),
+                              "why_not": (h.against[0].text if h.against else "fewer and weaker clues"), "evidence": [e.id for e in h.against[:2]]} for h in (found if unexplained else found[1:])[:4]],
+            "probability_unexplained": round(p_unknown, 3),
+            "similar_incidents": [] if unexplained else [i["id"] + ": " + i["summary"] for i in self.tools.past_incidents() if i["class"] == best.failure_class and i.get("confirmed", True)][:2],
         }
+        self.trace.add("decision", "diagnose", f"{'NOT EXPLAINED' if unexplained else 'ROOT CAUSE'}: {cause} Confidence {conf:.0%} ({level}): {why}.",
+                       fault=fid, confidence=round(conf, 2), level=level,
+                       ranking=[{"name": h.playbook, "p": round(h.probability, 3)} for h in found[:5]] + [{"name": "unexplained", "p": round(p_unknown, 3)}])
+        if not unexplained:
+            self._think(f"The next best explanation was {runner_up.playbook.replace('_', ' ')} ({runner_up.probability:.1%}): "
+                        f"{runner_up.against[0].text if runner_up.against else 'fewer clues'}.")
+        return diagnosis, None if unexplained else best
 
-    # ======================================================================= run
-    def run(self) -> dict:
-        fp_before = fingerprint(self.dir)
-        alert = self.tools.get_alert()
-        lin = self.tools._json("lineage.json")
-        ctx = Context(alert=alert, nodes={n["id"]: n for n in lin["nodes"]}, edges=lin["edges"])
-        tri = self.triage(ctx)
-        report = {"alert": alert, "triage": tri}
-        if tri["verdict"] == "incident":
-            hyps = self.investigate(ctx)
-            report["timeline"] = self.timeline(ctx)
-            report["diagnosis"] = self.diagnose(ctx, hyps)
-            report["origin_detected"] = ctx.origin
+    def chain(self, case, fault, best, where, unexplained) -> list[dict]:
+        """From the trigger to the alert, one step at a time."""
+        out, a = [], case.alert
+        if unexplained:
+            out.append({"step": "Fault", "ts": fault.onset, "text": f"{where} went wrong; the cause is not established"})
         else:
-            report["diagnosis"] = {"root_cause": f"False alarm: {tri['reason']}", "failure_class": "false_alarm",
-                                   "failure_domain": "n/a", "location": None, "confidence": tri["verdict_confidence"],
-                                   "confidence_level": "HIGH" if tri["verdict_confidence"] >= 0.8 else "MEDIUM",
-                                   "evidence": tri["evidence"], "causal_chain": [], "missing_evidence": [],
-                                   "recommended_actions": ["Suppress / retune alert for planned events", "No data remediation needed"]}
-            report["timeline"] = []
-        fp_after = fingerprint(self.dir)
-        report["read_only_audit"] = {"tool_calls": len(self.audit.calls), "write_operations": 0, "blocked_attempts": self.audit.blocked,
-                                     "fingerprint_before": fp_before[:16], "fingerprint_after": fp_after[:16],
-                                     "platform_unchanged": fp_before == fp_after,
-                                     "tools_used": dict(Counter(c["tool"] for c in self.audit.calls))}
-        report["evidence_ledger"] = self.ledger.to_list()
-        report["agent_trace"] = self.trace
-        # every cited evidence id must exist in the ledger and point to a real tool call
-        ids = set(self.ledger.items)
-        calls = {c["call_id"] for c in self.audit.calls}
-        cited = report["diagnosis"].get("evidence", [])
-        report["citation_check"] = {"cited": len(cited), "all_resolved": all(e in ids and self.ledger.items[e].call_id in calls for e in cited)}
-        return report
+            if best.trigger:
+                out.append({"step": "Trigger", "ts": best.trigger_ts or "time unknown", "text": best.trigger})
+            out.append({"step": "Fault", "ts": fault.onset, "text": f"{where}: {best.mechanism}"})
+        for n in case.lineage.path(where, a["asset"])[0 if unexplained else 1:]:
+            found = case.anomalies.get(n)
+            if found and not (unexplained and n == where):
+                first = min(found, key=lambda x: (x.onset, x.metric != "row_count", -x.score))
+                out.append({"step": "Spread", "ts": first.onset, "text": first.describe()})
+        out.append({"step": "Alert", "ts": a["ts"], "text": f"{a['alert_id']} on {a['asset']}.{a['metric']}: {a['condition']}"})
+        return out
+
+    # ================================================================================= around it
+    def early_signs(self, case: Case, starts) -> list[str]:
+        """Single odd values that the known faults do not explain. Too early to diagnose, too important to hide."""
+        explained = {n for f in starts for n in [f.table, *case.lineage.descendants(f.table)]}
+        first = [a for a in case.early_signs if a.asset not in explained and not any(b.asset in case.lineage.ancestors(a.asset) for b in case.early_signs)]
+        notes = [f"A second problem may be starting: {a.describe()}. It is a single value so far; look again when the next one arrives" for a in first]
+        for text in notes:
+            self._think(text + ".")
+        return notes
+
+    def look_elsewhere(self, case: Case) -> list[str]:
+        """The alert is false. Before closing it, make sure nothing else on the platform is broken."""
+        self._think("Before closing this, a quick look at the rest of the platform, in case the monitor fired for the wrong reason.")
+        known = set(k[0] for k in case.seen)
+        rest = [n for n in case.lineage.nodes if n not in known and case.lineage.is_(n, "table")]
+        before = set(case.anomalies)
+        detect.survey(case, rest)
+        found = [max(case.anomalies[n], key=lambda a: a.score).describe() for n in case.lineage.in_order(set(case.anomalies) - before)]
+        self._think(f"Also noticed: {'; '.join(found)}. This needs its own investigation." if found else "Nothing else is wrong.")
+        return found
+
+    def timeline(self, case: Case, faults) -> list[dict]:
+        onsets = [f["diagnosis"]["onset"] for f in faults if f["diagnosis"].get("onset")]
+        lo = shift(min(onsets), hours=-12) if onsets else shift(case.alert["ts"], hours=-6)
+        out = [{"ts": case.alert["ts"], "kind": "alert", "text": f"{case.alert['alert_id']} fired on {case.alert['asset']}.{case.alert['metric']}"}]
+        out += [{"ts": c["ts"], "kind": "change", "text": f"{c['file']}: {c['key']} {c['old']} -> {c['new']}"} for c in self.tools.changes(since=lo)]
+        out += [{"ts": c["ts"], "kind": "commit", "text": f"{c['sha']} {c['message'].splitlines()[0]} ({', '.join(c['files'])})"} for c in self.tools.commits(since=lo)]
+        out += [{"ts": d["ts"], "kind": "deploy", "text": d.get("description") or d["service"]} for d in self.tools.deployments(since=lo)]
+        out += [{"ts": s["start"], "kind": "status page", "text": f"{s['provider']}: {s['summary']}"} for s in self.tools.status_feed(since=lo) if s["start"] >= lo]
+        for f in faults:
+            for asset in {f["diagnosis"].get("location")} - {None}:
+                out += [{"ts": v["ts"], "kind": "schema", "text": f"{asset} schema version {v.get('version', '?')}"} for v in self.tools.schema_history(asset) if v["ts"] >= lo]
+        out += [{"ts": bad[0]["start_ts"], "kind": "job", "text": f"{job}: first {bad[0]['status'].lower()} run"} for job, bad in case.failures.items()]
+        out += [{"ts": a.onset, "kind": "signal", "text": a.describe()} for found in case.anomalies.values() for a in found]
+        seen, unique = set(), []
+        for e in sorted(out, key=lambda e: (e["ts"], e["kind"])):
+            if (e["ts"], e["text"]) not in seen and re.match(r"\d{4}-", e["ts"]):
+                seen.add((e["ts"], e["text"]))
+                unique.append(e)
+        return unique

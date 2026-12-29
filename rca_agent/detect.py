@@ -1,13 +1,17 @@
-"""Signal analysis: seasonal robust anomaly detection (same-hour baseline + MAD)."""
+"""Anomaly detection against a seasonal baseline.
+
+A value is compared with the same hour on earlier days of the same kind (weekdays with weekdays, weekends
+with weekends), using the median and the median absolute deviation. Days inside the evaluation window are
+never part of the baseline, so an ongoing incident cannot make itself look normal.
+"""
 from __future__ import annotations
 
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import timedelta
 
-# absolute noise floors per metric family (prevents tiny-MAD false positives)
-FLOORS = {"row_count": 50.0, "freshness_min": 30.0, "null_rate": 0.02, "duplicate_rate": 0.02, "job_duration_s": 120.0,
-          "error_count": 1.5, "api_latency_ms": 80.0, "api_error_rate": 0.05, "query_error_rate": 0.02}
-Z_THRESH = 4.0
+from .config import DETECT
+from .timeutil import fmt, hour_of, parse, shift
 
 
 def family(metric: str) -> str:
@@ -18,67 +22,158 @@ def family(metric: str) -> str:
 class Anomaly:
     asset: str
     metric: str
-    anomalous: bool
+    anomalous: bool = False
     onset: str | None = None
-    direction: str | None = None   # up | down
-    ratio: float | None = None     # current / baseline
-    baseline: float | None = None
-    current: float | None = None
-    persistent: bool = False
+    direction: str | None = None        # up | down
+    ratio: float | None = None          # current / normal
+    baseline: float = 0.0               # normal value at the latest point
+    current: float = 0.0
+    persistent: bool = False            # still going on, at least two points
+    fresh: bool = False                 # exactly one point, and it is the latest one
     recovered: bool = False
-    run_len: int = 0
-    max_z: float = 0.0
+    points: int = 0
+    score: float = 0.0                  # largest |z|
+    expected: dict = field(default_factory=dict, repr=False)   # ts -> normal value, for impact estimates
 
-    def describe(self):
+    def describe(self) -> str:
+        name, show = f"{self.asset}.{self.metric}", _percent if self.metric.startswith(RATES) else _num
         if not self.anomalous:
-            return f"{self.asset}.{self.metric} normal (latest {self.current:.4g} vs baseline {self.baseline:.4g})"
-        state = "ongoing" if self.persistent else ("recovered" if self.recovered else "intermittent")
-        return (f"{self.asset}.{self.metric} {self.direction} {self.ratio:.2f}x baseline since {self.onset} "
-                f"({self.run_len}h, {state}; latest {self.current:.4g} vs baseline {self.baseline:.4g}, max|z|={self.max_z:.1f})")
+            return f"{name} is normal ({show(self.current)}, usually about {show(self.baseline)} at this hour)"
+        state = "still going on" if self.persistent or self.fresh else "recovered" if self.recovered else "on and off"
+        size = f"{self.ratio:.2f}x normal" if self.ratio is not None and self.ratio < 20 else "far above normal"
+        return f"{name} is {self.direction}, {size} since {self.onset} ({show(self.current)} now, usually about {show(self.baseline)}; {state})"
 
 
-def scan(asset: str, metric: str, series: list[tuple[str, float]], lookback: int = 48) -> Anomaly:
-    vals = [v for _, v in series]
-    n = len(vals)
-    if n < 30:
-        return Anomaly(asset, metric, False, current=vals[-1] if vals else 0, baseline=vals[-1] if vals else 0)
-    floor = FLOORS.get(family(metric), 0.01)
-    flags, zs, bases = [], [], []
-    for i in range(max(24, n - lookback), n):
-        ref = [vals[i - 24 * k] for k in range(1, 7) if i - 24 * k >= 0 and i - 24 * k < n - lookback]
-        if len(ref) < 2:
-            ref = vals[max(0, i - 72):max(1, n - lookback)]
-        m = statistics.median(ref)
-        mad = statistics.median([abs(x - m) for x in ref]) * 1.4826
-        denom = max(mad, 0.1 * abs(m), floor)
-        z = (vals[i] - m) / denom
-        flags.append(abs(z) > Z_THRESH)
-        zs.append(z)
-        bases.append(m)
-    # most recent run of anomalous points (allowing a 1-point gap)
-    last = len(flags) - 1
+RATES = ("null_rate", "duplicate_rate", "api_error_rate", "query_error_rate")
+
+
+def _percent(v: float) -> str:
+    return f"{v:.0%}" if v >= 0.1 else f"{v:.1%}"
+
+
+def _num(v: float) -> str:
+    return f"{v:,.0f}" if abs(v) >= 100 else f"{v:.1f}" if abs(v) >= 10 else f"{v:.3g}"
+
+
+class Baseline:
+    """Normal level and spread for each hour of the day and kind of day, learned from history before `cutoff`."""
+
+    def __init__(self, metric: str, history: list[tuple[str, float]]):
+        self.floor = DETECT["floors"].get(family(metric), DETECT["default_floor"])
+        self._slots: dict = {}
+        self._any_day: dict = {}
+        self._all = [v for _, v in history] or [0.0]
+        for ts, v in history:
+            dt = parse(ts)
+            self._slots.setdefault((dt.hour, dt.weekday() >= 5), []).append(v)
+            self._any_day.setdefault(dt.hour, []).append(v)
+        self._memo: dict = {}
+
+    def at(self, ts: str) -> tuple[float, float]:
+        """(normal value, spread) for this time."""
+        dt = parse(ts)
+        key = (dt.hour, dt.weekday() >= 5)
+        if key not in self._memo:
+            need = DETECT["min_reference_points"]
+            ref = self._slots.get(key, [])
+            ref = ref if len(ref) >= need else self._any_day.get(dt.hour, [])
+            ref = ref if len(ref) >= need else self._all
+            mid = statistics.median(ref)
+            mad = statistics.median(abs(v - mid) for v in ref) * 1.4826
+            self._memo[key] = (mid, max(mad, DETECT["relative_floor"] * abs(mid), self.floor))
+        return self._memo[key]
+
+
+def scan(asset: str, metric: str, series, window_h: int | None = None) -> Anomaly:
+    """Find the most recent anomaly in a series of (timestamp, value)."""
+    out = Anomaly(asset, metric)
+    if not series:
+        return out
+    window_h = window_h or DETECT["evaluation_hours"]
+    end = parse(series[-1][0])
+    cut = next((i for i, (ts, _) in enumerate(series) if (end - parse(ts)).total_seconds() < window_h * 3600), 0)
+    if cut < 24:                                            # short history: keep at least half of it as baseline
+        cut = max(1, len(series) // 2)
+    base = Baseline(metric, series[:cut])
+    recent = series[cut:]
+    zs = []
+    for ts, v in recent:
+        mid, spread = base.at(ts)
+        out.expected[ts] = mid
+        zs.append((v - mid) / spread)
+    out.current, out.baseline = recent[-1][1], out.expected[recent[-1][0]]
+    out.score = max(abs(z) for z in zs)
+    hit = [abs(z) > DETECT["z_threshold"] for z in zs]
     runs, i = [], 0
-    while i < len(flags):
-        if flags[i]:
+    while i < len(hit):                                     # group anomalous points, allowing a one-point gap
+        if hit[i]:
             j = i
-            while j + 1 < len(flags) and (flags[j + 1] or (j + 2 < len(flags) and flags[j + 2])):
+            while j + 1 < len(hit) and (hit[j + 1] or (j + 2 < len(hit) and hit[j + 2])):
                 j += 1
             runs.append((i, j))
-            i = j + 1
-        else:
-            i += 1
-    off = n - len(flags)
-    cur, base = vals[-1], bases[-1]
+            i = j
+        i += 1
     if not runs:
-        return Anomaly(asset, metric, False, current=cur, baseline=base, max_z=max(abs(z) for z in zs))
-    s, e = max(runs, key=lambda r: (r[1] - r[0] + 1, r[1]))
-    if runs[-1][1] == last:
-        s, e = runs[-1]
-    persistent = e == last and (e - s + 1) >= 2
-    recovered = e < last - 1
-    z_peak = max(zs[s:e + 1], key=abs)
-    b = bases[s] if bases[s] else 1e-9
-    ref_val = vals[off + e] if not persistent else cur
-    return Anomaly(asset, metric, True, onset=series[off + s][0], direction="up" if z_peak > 0 else "down",
-                   ratio=(ref_val / b) if b else float("inf"), baseline=b, current=cur, persistent=persistent,
-                   recovered=recovered, run_len=e - s + 1, max_z=abs(z_peak))
+        return out
+    last = len(hit) - 1
+    s, e = runs[-1] if runs[-1][1] == last else max(runs, key=lambda r: (r[1] - r[0], r[1]))
+    peak = max(zs[s:e + 1], key=abs)
+    out.anomalous, out.onset, out.points = True, recent[s][0], e - s + 1
+    out.direction = "up" if peak > 0 else "down"
+    out.persistent, out.fresh, out.recovered = e == last and e > s, e == last and e == s, e < last
+    if e != last:                                           # over: describe it at its end, not now
+        out.current, out.baseline = recent[e][1], out.expected[recent[e][0]]
+    out.ratio = out.current / out.baseline if out.baseline else None
+    return out
+
+
+def expected_total(anomaly: Anomaly, series) -> tuple[float, float, int]:
+    """(actual, expected, hours) summed from the start of the anomaly, for estimating lost or extra rows."""
+    rows = [(v, anomaly.expected[ts]) for ts, v in series if anomaly.onset and ts >= anomaly.onset and ts in anomaly.expected]
+    return sum(v for v, _ in rows), sum(x for _, x in rows), len(rows)
+
+
+def next_hours(series, metric: str, start: str, hours: int) -> float:
+    """What a healthy platform would record over the next `hours`, from the seasonal baseline."""
+    cut = max(1, len(series) - DETECT["evaluation_hours"])
+    base = Baseline(metric, series[:cut])
+    t0 = parse(start)
+    return sum(base.at(fmt(t0 + timedelta(hours=h + 1)))[0] for h in range(hours))
+
+
+def survey(case, assets) -> None:
+    """Check every metric and the job runs of these assets, and note on the case what is abnormal."""
+    tools, line, maybe = case.tools, case.lineage, []
+    for n in assets:
+        for m in tools.metric_names(n):
+            rows = tools.metric_series(n, m, since=shift(case.as_of, days=-28))
+            case.seen[n, m] = rows
+            a = scan(n, m, rows)
+            if a.persistent:
+                case.anomalies.setdefault(n, []).append(a)
+            elif a.fresh:
+                maybe.append((n, a))
+        job = line.meta(n).get("job")
+        if job:
+            runs = tools.job_runs(job, since=shift(case.as_of, hours=-36))
+            k = len(runs)
+            while k and runs[k - 1]["status"] != "SUCCESS":        # still failing now; failures that recovered do not count
+                k -= 1
+            bad = runs[k:]
+            if bad:
+                case.failures[job] = bad
+                case.ledger.add(tools.stage, runs, f"{job}: the last {len(bad)} runs did not succeed, starting {bad[0]['start_ts']} "
+                                                   f"(\"{(bad[0]['error'] or bad[0]['status'])[:110]}\")", ts=bad[0]["start_ts"], quotes=[bad[0]["start_ts"]])
+    for n, a in maybe:                                             # one odd value counts only if something before it is wrong too
+        near = [n, *line.ancestors(n)]
+        if n in case.anomalies or any(p in case.anomalies or line.meta(p).get("job") in case.failures for p in near):
+            case.anomalies.setdefault(n, []).append(a)
+        else:
+            case.early_signs.append(a)
+    for n in assets:
+        first = [a.onset for a in case.anomalies.get(n, [])]
+        job = line.meta(n).get("job")
+        if job in case.failures:
+            first.append(hour_of(case.failures[job][0]["start_ts"]))
+        if first:
+            case.onsets[n] = min(first)

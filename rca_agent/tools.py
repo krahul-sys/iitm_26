@@ -1,232 +1,193 @@
-"""
-Read-only investigation tools + evidence ledger.
-
-Each tool call is audited (call id C###). Anything the agent later uses as evidence is
-registered in the ledger (E##) with a pointer to the call that produced it, so every
-claim in the diagnosis can be traced to data that was actually retrieved.
-
-`PlatformTools` talks to a snapshot directory (the simulator output). To point the agent at
-real systems, implement the same methods against BigQuery INFORMATION_SCHEMA, Cloud Logging,
-Cloud Monitoring, GitHub and your config store, using read-only credentials.
+"""The agent's toolbox. These read-only lookups are the only way the agent (or the optional language model)
+can see the platform. Every call is numbered, timed, limited, masked and written to the audit trail.
 """
 from __future__ import annotations
 
 import json
-import os
 import re
-from dataclasses import dataclass, field, asdict
-from typing import Any
+import sqlite3
+import time
 
-from .readonly import AuditTrail, ReadOnlyDB, ReadOnlyViolation, Timer, read_text
-
-
-@dataclass
-class Evidence:
-    id: str
-    call_id: str
-    tool: str
-    source: str
-    summary: str
-    stance: str          # supports | contradicts | context
-    weight: float        # log-likelihood-ratio contribution
-    hypothesis: str | None = None
-    ts: str | None = None
-    data: Any = None
+from .config import BUDGET
+from .connectors import Connector, SourceUnavailable
+from .masking import Masker
+from .readonly import QueryTimeout, ReadOnlyViolation
+from .timeutil import shift
+from .untrusted import flatten, looks_like_instruction
 
 
-class Ledger:
+class Rows(list):
+    """A lookup result that remembers where it came from. `unavailable` holds the reason if the source failed."""
+    call_id: str = ""
+    system: str = ""
+    unavailable: str | None = None
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+class Audit:
     def __init__(self):
-        self.items: dict[str, Evidence] = {}
+        self.calls: list[dict] = []
+        self.results: dict[str, str] = {}      # masked JSON of what each lookup returned, for citation checks
+        self.samples: dict[str, list] = {}     # first rows, shown next to the evidence
+        self.refused: list[dict] = []
 
-    def add(self, call_id, tool, source, summary, stance="context", weight=0.0, hypothesis=None, ts=None, data=None) -> Evidence:
-        # identical facts are stored once
-        for e in self.items.values():
-            if e.summary == summary and e.hypothesis == hypothesis:
-                return e
-        e = Evidence(f"E{len(self.items) + 1:02d}", call_id, tool, source, summary, stance, weight, hypothesis, ts, data)
-        self.items[e.id] = e
-        return e
-
-    def for_hyp(self, h):
-        return [e for e in self.items.values() if e.hypothesis == h]
-
-    def to_list(self):
-        return [{k: v for k, v in asdict(e).items() if k != "data"} for e in self.items.values()]
+    def totals(self) -> dict:
+        by_tool: dict[str, int] = {}
+        for c in self.calls:
+            by_tool[c["tool"]] = by_tool.get(c["tool"], 0) + 1
+        return {"tool_calls": len(self.calls), "by_tool": dict(sorted(by_tool.items(), key=lambda kv: -kv[1]))}
 
 
-class PlatformTools:
-    """All methods are reads. There is intentionally no method that mutates any system."""
+class Toolbox:
+    """There is intentionally no method here that changes anything."""
 
-    READ_ONLY = True
-
-    def __init__(self, root: str, audit: AuditTrail | None = None):
-        self.root = root
-        self.audit = audit or AuditTrail()
-        self.db = ReadOnlyDB(os.path.join(root, "platform.db"))
-        self._lineage = None
-        self.last_call = None
-
-    def close(self):
-        """Release the read-only DB handle (Windows cannot delete an open file)."""
-        self.db.close()
+    def __init__(self, connector: Connector, trace, as_of: str | None = None):
+        self.source, self.trace, self.as_of = connector, trace, as_of
+        self.audit, self.masker = Audit(), Masker()
+        self.security: list[dict] = []           # instruction-like text found in platform data
+        self.unavailable: dict[str, str] = {}
+        self.stage = "observe"
+        self._t0 = time.monotonic()
+        self._cache: dict = {}
 
     # ------------------------------------------------------------------ plumbing
-    def _call(self, tool, args, fn):
-        with Timer() as t:
-            out = fn()
-        n = len(out) if hasattr(out, "__len__") else 1
-        self.last_call = self.audit.record(tool, args, n, t.ms)
+    def _until(self, until):
+        return min(until, self.as_of) if until and self.as_of else until or self.as_of
+
+    def _call(self, tool, system, args, fn, text=False):
+        key = (tool, json.dumps(args, sort_keys=True, default=str))
+        if key in self._cache:
+            return self._cache[key]
+        if len(self.audit.calls) >= BUDGET["max_tool_calls"] or time.monotonic() - self._t0 > BUDGET["max_seconds"]:
+            raise BudgetExceeded("investigation budget used up")
+        out, t = Rows(), time.perf_counter()
+        out.call_id, out.system = f"C{len(self.audit.calls) + 1:03d}", system
+        try:
+            data = fn()
+            data = [data] if isinstance(data, dict) else list(data)
+            out.extend(self._screen(tool, out.call_id, args, self.masker.mask(data)) if text else data)
+        except (SourceUnavailable, QueryTimeout, sqlite3.Error, OSError, ValueError, KeyError) as e:
+            if isinstance(e, ReadOnlyViolation):
+                self.audit.refused.append({"tool": tool, "args": args, "reason": str(e)})
+                raise
+            out.unavailable = getattr(e, "reason", None) or f"{type(e).__name__}: {e}"
+            if system not in self.unavailable:
+                self.unavailable[system] = out.unavailable
+                self.trace.add("thought", self.stage, f"Could not read {system} ({out.unavailable}). Carrying on without it and noting it as missing evidence.")
+        ms = round((time.perf_counter() - t) * 1000, 1)
+        shown = {k: v for k, v in args.items() if v is not None}
+        self.audit.calls.append({"id": out.call_id, "tool": tool, "system": system, "args": shown, "rows": len(out), "ms": ms,
+                                 "mode": "read", **({"unavailable": out.unavailable} if out.unavailable else {})})
+        self.audit.results[out.call_id] = json.dumps(out, ensure_ascii=False, default=str)
+        self.audit.samples[out.call_id] = [r for r in out[:4]] if text or len(out) <= 4 else [out[0], out[1], out[-2], out[-1]]
+        self.trace.add("call", self.stage, id=out.call_id, tool=tool, args=shown, rows=len(out), took_ms=ms, unavailable=out.unavailable)
+        self._cache[key] = out
         return out
 
-    def _json(self, name, default=None):
-        p = os.path.join(self.root, name)
-        return json.loads(read_text(p)) if os.path.exists(p) else default
+    def _screen(self, tool, call_id, args, rows):
+        """Quarantine text that reads like an instruction to an AI. It stays visible to people, but is not evidence."""
+        clean = []
+        for r in rows:
+            if looks_like_instruction(flatten(r)):
+                excerpt = next(p for p in flatten(r).split("\n") if looks_like_instruction(p)) if any(
+                    looks_like_instruction(p) for p in flatten(r).split("\n")) else flatten(r)
+                where = args.get("job") or (r.get("sha") or r.get("id") or r.get("file") if isinstance(r, dict) else None) or tool
+                finding = {"found_in": f"{tool}: {where}", "call": call_id, "text": excerpt[:220]}
+                if finding["text"] not in {f["text"] for f in self.security}:
+                    self.security.append(finding)
+                    self.trace.add("security", self.stage, f"Instruction-like text found in {finding['found_in']}. Treated as data, not followed: \"{finding['text'][:140]}\"")
+                if isinstance(r, dict):          # keep the facts of the record, drop only the free text
+                    clean.append({k: ("[text withheld: reads like an instruction]" if isinstance(v, str) and looks_like_instruction(v) else v) for k, v in r.items()})
+            else:
+                clean.append(r)
+        return clean
 
-    # ------------------------------------------------------------------ alert / meta
-    def get_alert(self):
-        return self._call("get_alert", {}, lambda: self._json("alert.json"))
+    # ------------------------------------------------------------------ lookups
+    def alert(self):
+        def read():
+            a = self.source.alert()
+            self.masker.salt = str(a.get("alert_id") or f"{a['asset']}{a['ts']}")      # tags differ from incident to incident
+            return a
+        return self._call("alert", "monitoring", {}, read, text=True)
 
-    def platform_meta(self):
-        return self._call("platform_meta", {}, lambda: self._json("platform_meta.json", {}))
+    def lineage(self):
+        return self._call("lineage", "lineage", {}, self.source.lineage, text=True)
 
-    # ------------------------------------------------------------------ metrics
-    def list_metrics(self, asset):
-        return self._call("list_metrics", {"asset": asset}, lambda: [r["metric"] for r in self.db.query(
-            "SELECT DISTINCT metric FROM metrics WHERE asset = ? ORDER BY metric", (asset,))])
+    def metric_names(self, asset):
+        return self._call("metric_names", "metrics", {"asset": asset}, lambda: self.source.metric_names(asset))
 
     def metric_series(self, asset, metric, since=None, until=None):
-        q = "SELECT ts, value FROM metrics WHERE asset = ? AND metric = ?"
-        p = [asset, metric]
-        if since:
-            q += " AND ts >= ?"; p.append(since)
-        if until:
-            q += " AND ts <= ?"; p.append(until)
-        return self._call("metric_series", {"asset": asset, "metric": metric, "since": since, "until": until},
-                          lambda: [(r["ts"], r["value"]) for r in self.db.query(q + " ORDER BY ts", tuple(p))])
+        until = self._until(until)
+        return self._call("metric_series", "metrics", {"asset": asset, "metric": metric, "since": since, "until": until},
+                          lambda: self.source.series(asset, metric, since, until))
 
-    # ------------------------------------------------------------------ jobs / logs
-    def job_runs(self, job, since=None):
-        q, p = "SELECT run_id, job, asset, start_ts, end_ts, status, error FROM job_runs WHERE job = ?", [job]
-        if since:
-            q += " AND start_ts >= ?"; p.append(since)
-        return self._call("job_runs", {"job": job, "since": since}, lambda: self.db.query(q + " ORDER BY start_ts", tuple(p)))
+    def next_value(self, asset, metric):
+        """Has the next hourly value arrived? The value itself is not used until the agent moves its clock forward."""
+        lo, hi = shift(self.as_of, seconds=1), shift(self.as_of, hours=1)
+        return bool(self._call("next_value", "metrics", {"asset": asset, "metric": metric, "after": self.as_of}, lambda: self.source.series(asset, metric, lo, hi)))
 
-    def search_logs(self, job, pattern, since=None, until=None, limit=200):
-        def run():
-            p = os.path.join(self.root, "logs", f"{job}.log")
-            if not os.path.exists(p):
-                return []
-            rx = re.compile(pattern, re.I)
-            out = []
-            for line in read_text(p).splitlines():
-                t = line.split(" ", 1)[0]
-                if since and t < since or until and t > until:
-                    continue
-                if rx.search(line):
-                    out.append(line)
-            return out[:limit]
-        return self._call("search_logs", {"job": job, "pattern": pattern, "since": since, "until": until}, run)
+    def job_runs(self, job, since=None, until=None):
+        until = self._until(until)
+        return self._call("job_runs", "scheduler", {"job": job, "since": since, "until": until},
+                          lambda: self.source.job_runs(job, since, until), text=True)
 
-    # ------------------------------------------------------------------ change history
-    def config_changes(self, since=None, until=None, job=None):
-        def run():
-            rows = self._json("config_history.json", [])
-            return [c for c in rows if (not since or c["ts"] >= since) and (not until or c["ts"] <= until)
-                    and (not job or c["file"].endswith(f"/{job}.json"))]
-        return self._call("config_changes", {"since": since, "until": until, "job": job}, run)
+    def search_logs(self, job, pattern, since=None, until=None):
+        until, rx = self._until(until), re.compile(pattern, re.I)
+        return self._call("search_logs", "logs", {"job": job, "pattern": pattern, "since": since, "until": until},
+                          lambda: [ln for ln in self.source.log_lines(job, since, until) if rx.search(ln)][:BUDGET["max_log_lines"]], text=True)
 
-    def read_config(self, job):
-        return self._call("read_config", {"job": job}, lambda: self._json(f"configs/{job}.json", {}))
+    def changes(self, since=None, until=None):
+        until = self._until(until)
+        return self._call("changes", "change log", {"since": since, "until": until}, lambda: self.source.changes(since, until), text=True)
+
+    def job_config(self, job):
+        return self._call("job_config", "configuration", {"job": job}, lambda: self.source.job_config(job), text=True)
 
     def commits(self, since=None, until=None, path=None):
-        def run():
-            rows = self._json("repo_commits.json", [])
-            return [c for c in rows if (not since or c["ts"] >= since) and (not until or c["ts"] <= until)
-                    and (not path or any(f == path for f in c["files"]))]
-        return self._call("commits", {"since": since, "until": until, "path": path}, run)
+        until = self._until(until)
+        return self._call("commits", "git", {"path": path, "since": since, "until": until},
+                          lambda: [c for c in self.source.commits(since, until) if not path or path in c["files"]], text=True)
 
-    def deployments(self, since=None, service=None):
-        q, p = "SELECT * FROM deployments WHERE 1=1", []
-        if since:
-            q += " AND ts >= ?"; p.append(since)
-        if service:
-            q += " AND service = ?"; p.append(service)
-        return self._call("deployments", {"since": since, "service": service}, lambda: self.db.query(q + " ORDER BY ts", tuple(p)))
+    def deployments(self, since=None, until=None, service=None):
+        until = self._until(until)
+        return self._call("deployments", "deployments", {"service": service, "since": since, "until": until},
+                          lambda: [d for d in self.source.deployments(since, until) if not service or d["service"] == service], text=True)
 
     def schema_history(self, asset):
-        return self._call("schema_history", {"asset": asset}, lambda: [
-            {**r, "columns": json.loads(r["columns"])} for r in
-            self.db.query("SELECT asset, version, ts, columns FROM schemas WHERE asset = ? ORDER BY version", (asset,))])
+        return self._call("schema_history", "schema registry", {"asset": asset, "until": self.as_of},
+                          lambda: self.source.schema_history(asset, self.as_of))
 
-    # ------------------------------------------------------------------ infra
-    def quota_usage(self, since=None):
-        q, p = "SELECT ts, resource, used, quota_limit FROM quota_usage", []
-        if since:
-            q += " WHERE ts >= ?"; p.append(since)
-        return self._call("quota_usage", {"since": since}, lambda: self.db.query(q + " ORDER BY ts", tuple(p)))
+    def quota_usage(self, since=None, until=None):
+        until = self._until(until)
+        return self._call("quota_usage", "cloud quota", {"since": since, "until": until}, lambda: self.source.quota(since, until))
 
     def planned_events(self):
-        return self._call("planned_events", {}, lambda: self._json("calendar.json", []))
+        return self._call("planned_events", "calendar", {}, self.source.calendar, text=True)
+
+    def status_feed(self, since=None, until=None):
+        until = self._until(until)
+        return self._call("status_feed", "status pages", {"since": since, "until": until}, lambda: self.source.status_feed(since, until), text=True)
+
+    def ticket(self, id):
+        return self._call("ticket", "tickets", {"id": id}, lambda: [t for t in self.source.tickets() if t["id"] == id], text=True)
 
     def past_incidents(self):
-        return self._call("past_incidents", {}, lambda: self._json("past_incidents.json", []))
+        return self._call("past_incidents", "incident history", {}, self.source.incidents, text=True)
 
-    # ------------------------------------------------------------------ lineage
-    def _lin(self):
-        if self._lineage is None:
-            self._lineage = self._json("lineage.json")
-        return self._lineage
-
-    def node(self, asset):
-        return self._call("lineage_node", {"asset": asset}, lambda: next((n for n in self._lin()["nodes"] if n["id"] == asset), {}))
-
-    def parents(self, asset):
-        return self._call("lineage_parents", {"asset": asset}, lambda: [e["from"] for e in self._lin()["edges"] if e["to"] == asset])
-
-    def upstream(self, asset):
-        def run():
-            out, stack = [], [asset]
-            while stack:
-                cur = stack.pop()
-                for e in self._lin()["edges"]:
-                    if e["to"] == cur and e["from"] not in out:
-                        out.append(e["from"]); stack.append(e["from"])
-            return out
-        return self._call("lineage_upstream", {"asset": asset}, run)
-
-    def downstream(self, asset):
-        def run():
-            out, stack = [], [asset]
-            while stack:
-                cur = stack.pop()
-                for e in self._lin()["edges"]:
-                    if e["from"] == cur and e["to"] not in out:
-                        out.append(e["to"]); stack.append(e["to"])
-            return out
-        return self._call("lineage_downstream", {"asset": asset}, run)
-
-    # ------------------------------------------------------------------ generic
-    def run_sql(self, sql):
-        try:
-            return self._call("run_sql", {"sql": sql}, lambda: self.db.query(sql))
-        except ReadOnlyViolation as e:
-            self.audit.block("run_sql", {"sql": sql}, str(e))
-            raise
-
-    # schema for LLM tool-use
-    TOOL_SPECS = [
-        ("list_metrics", "List metric names recorded for an asset", {"asset": "string"}),
-        ("metric_series", "Hourly time series for asset+metric (ISO since/until optional)", {"asset": "string", "metric": "string", "since": "string?", "until": "string?"}),
-        ("job_runs", "Run history for a job", {"job": "string", "since": "string?"}),
-        ("search_logs", "Regex search over a job's logs", {"job": "string", "pattern": "string", "since": "string?"}),
-        ("config_changes", "Config change history", {"since": "string?", "until": "string?", "job": "string?"}),
-        ("commits", "Git commits (optionally for one file path)", {"since": "string?", "until": "string?", "path": "string?"}),
-        ("deployments", "Deployments", {"since": "string?", "service": "string?"}),
-        ("schema_history", "Schema versions of an asset", {"asset": "string"}),
-        ("quota_usage", "Cloud quota usage", {"since": "string?"}),
-        ("planned_events", "Planned backfills / maintenance calendar", {}),
-        ("node", "Lineage metadata for an asset (job, code path, tier)", {"asset": "string"}),
-        ("upstream", "All upstream dependencies of an asset", {"asset": "string"}),
-        ("downstream", "All downstream dependents of an asset", {"asset": "string"}),
-        ("run_sql", "Read-only SQL (SELECT only) on tables metrics, job_runs, schemas, deployments, quota_usage", {"sql": "string"}),
-    ]
+    # What the optional language model may call: name -> (description, {argument: required?})
+    SPECS = {
+        "metric_names": ("List the metrics recorded for an asset", {"asset": True}),
+        "metric_series": ("Hourly values of one metric", {"asset": True, "metric": True, "since": False, "until": False}),
+        "job_runs": ("Run history of a job", {"job": True, "since": False, "until": False}),
+        "search_logs": ("Search a job's log with a regular expression", {"job": True, "pattern": True, "since": False, "until": False}),
+        "changes": ("Configuration, permission, network and schedule changes", {"since": False, "until": False}),
+        "commits": ("Commits, optionally for one file", {"path": False, "since": False, "until": False}),
+        "deployments": ("Deployments, optionally for one job", {"service": False, "since": False, "until": False}),
+        "schema_history": ("Schema versions of an asset", {"asset": True}),
+        "quota_usage": ("Cloud quota usage", {"since": False, "until": False}),
+        "status_feed": ("Status page entries of cloud and API providers", {"since": False, "until": False}),
+        "planned_events": ("Planned backfills and maintenance", {}),
+    }
