@@ -42,7 +42,7 @@ def build(agent, case, triage, faults, timeline, elsewhere, proof) -> dict:
         "status": "AWAITING_APPROVAL", "changes_applied": False,
         "prepared_by": {"agent": "Sherlock-RCA", "version": config.VERSION, "settings_hash": config.fingerprint(), "mode": "rules only" if not agent.reviewer else "rules + language model review" if review["verdicts"] else "rules only (the language model gave no usable answer)"},
         "headline": "", "summary": [],
-        "incident": {"alert": a, "verdict": triage["verdict"], "verdict_reason": triage["reason"], "severity": triage["severity"], "severity_reason": triage["severity_reason"],
+        "incident": {"alert": a, "verdict": triage["verdict"], "verdict_reason": triage["reason"], "alert_is_false": triage["alert_is_false"], "severity": triage["severity"], "severity_reason": triage["severity_reason"],
                      "domain": triage["domain"], "signal": triage["signal"], "data_as_of": case.as_of, "waited_hours": triage["waited_hours"], "evidence": triage["evidence"]},
         "faults": [{k: v for k, v in f.items() if k != "elsewhere"} for f in faults],
         "also_noticed": elsewhere, "timeline": timeline,
@@ -82,16 +82,24 @@ def _words(p) -> tuple[str, list[str]]:
         return (f"False alarm on {a['asset']}", [f"The alert on {a['asset']}.{a['metric']} is a false alarm: {inc['verdict_reason']}.", f"Recommended: {o['title'][0].lower()}{o['title'][1:]}.",
                                                  "No data is wrong and nothing needs repair." + (f" Separately, this needs a look: {'; '.join(p['also_noticed'])}." if p["also_noticed"] else "")])
     first, several = p["faults"][0], len(p["faults"]) > 1
+    behind, apart = [f for f in p["faults"] if f["diagnosis"]["behind_alert"]], [f for f in p["faults"] if not f["diagnosis"]["behind_alert"]]
+    name = lambda f: f"({f['fault_id']}) at {f['diagnosis']['location']}, {f['diagnosis']['trigger'] or 'cause not established'}"                     # noqa: E731
     d, o, harm = first["diagnosis"], first["recommendation"]["options"][0], first["impact"]
     worst = next((t for t in sorted(harm["tables"], key=lambda t: (t.get("tier") or 9)) if t.get("rows_expected")), None)
-    size = f"{worst['asset']} has {worst['share']:.0%} of its normal rows since {_clock(worst['since'])}" if worst and worst.get("share") is not None else f"{a['asset']}.{a['metric']} is abnormal since {_clock(d['onset'])}"
+    size = f"{worst['asset']} has {worst['share']:.0%} of its normal rows since {_clock(worst['since'])}" if worst and worst.get("share") is not None else (
+        f"{a['asset']}.{a['metric']} is abnormal since {_clock(d['onset'])}" if d["behind_alert"] else f"{d['location']} is abnormal since {_clock(d['onset'])}")
     boards = f", and {', '.join(harm['dashboards'])} {'shows' if len(harm['dashboards']) == 1 else 'show'} wrong numbers" if harm["dashboards"] else ""
     if d["failure_class"] == "unknown":
         cause = f"The trouble starts at {d['location']}, but the evidence does not say why."
-    elif several:
-        cause = f"There are {len(p['faults'])} independent causes: " + "; ".join(f"({f['fault_id']}) at {f['diagnosis']['location']}, {f['diagnosis']['trigger'] or 'cause not established'}" for f in p["faults"]) + f". {'Both' if len(p['faults']) == 2 else 'All'} have to be fixed."
+    elif len(behind) > 1 or (several and not behind):
+        some = behind or apart
+        cause = f"There are {len(some)} independent causes: " + "; ".join(map(name, some)) + f". {'Both' if len(some) == 2 else 'All'} have to be fixed."
     else:
         cause = f"The cause is at {d['location']}: {d['trigger'] or d['root_cause']} ({d['confidence']:.0%} confident)."
+    if inc["alert_is_false"]:
+        size = f"The alert on {a['asset']} is a false alarm, but the agent found real trouble elsewhere: {size[0].lower() + size[1:] if size.startswith('The ') else size}"
+    elif behind and apart:
+        cause += f" The agent also found trouble that did not cause this alert: {'; '.join(map(name, apart))}."
     act = "; ".join(f"{f['recommendation']['options'][0]['title']}" + (f" ({f['fault_id']})" if several else "") for f in p["faults"])
     longest = max(f["recommendation"]["options"][0]["minutes"] for f in p["faults"])
     return (f"{inc['severity']}: {d['label'] if d['failure_class'] != 'unknown' else 'Unexplained incident'} at {d['location']}",

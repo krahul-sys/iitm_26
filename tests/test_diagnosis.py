@@ -55,6 +55,22 @@ def test_two_faults_are_reported_separately(platform, investigate):
     assert {f["diagnosis"]["location"] for f in package["faults"]} == set(truth["where"]) and len(package["faults"]) == 2
 
 
+def test_a_false_alert_does_not_hide_a_real_fault(platform, investigate):
+    """The monitor complained about a normal Saturday, while another table really was broken."""
+    folder, truth = platform("column_renamed", 6030003, words="unseen", decoys=True)
+    package, _ = investigate(folder)
+    d = package["faults"][0]["diagnosis"]
+    assert package["incident"]["alert_is_false"] and package["incident"]["verdict"] == "incident" and "false alarm" in package["summary"][0]
+    assert (d["failure_class"], d["location"], d["behind_alert"]) == ("schema", truth["where"][0], False) and d["causal_chain"][-1]["step"] == "Found"
+
+
+def test_trouble_that_did_not_cause_the_alert_is_reported_too(platform, investigate):
+    folder, truth = platform("two_faults", 6000011, words="unseen", decoys=True)
+    package, _ = investigate(folder)
+    assert {f["diagnosis"]["location"]: f["diagnosis"]["behind_alert"] for f in package["faults"]} == {"raw.payments": True, "raw.tariffs": False}
+    assert "did not cause this alert" in package["summary"][1]
+
+
 def test_early_alert_waits_for_more_data(platform, investigate):
     """Asked at the very first odd value, the agent waits for the next one instead of guessing."""
     folder, _ = platform("transient_blip", 6)

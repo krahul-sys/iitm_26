@@ -144,6 +144,8 @@ def next_hours(series, metric: str, start: str, hours: int) -> float:
 
 def survey(case, assets) -> None:
     """Check every metric and the job runs of these assets, and note on the case what is abnormal."""
+    if not assets:
+        return
     tools, line, maybe = case.tools, case.lineage, []
     for n in assets:
         for m in tools.metric_names(n):

@@ -57,7 +57,7 @@ def score(package, truth, agent) -> dict:
         where = klass and all(any(f["class"] == g[0] and f["where"] == g[1] for f in truth["faults"]) for g in found) and all(any(f["where"] == g[1] for g in found) for f in visible)
         fix = where and all(any(_aims_at(f, g) for f in truth["faults"]) for g in package["faults"])
     early = [f for f in early if f["where"] not in [g[1] for g in found]]
-    noticed = all(any(f["where"] in x or any(k in x for k in agent_children(agent, f["where"])) for x in package["also_noticed"]) for f in early)
+    noticed = all(any(f["where"] in x or any(k in x for k in agent_children(agent, f["where"])) for x in package["also_noticed"]) for f in early)            # reported as "may be starting"
     text = json.dumps(package, ensure_ascii=False) + approval.markdown(package) + agent.trace.jsonl() + agent.trace.markdown("x")
     claims = [{"level": f["diagnosis"]["confidence_level"], "confidence": f["diagnosis"]["confidence"],
                "right": any((t["class"], t["where"]) == g for t in truth["faults"]) or (g[0] == "false_alarm" and klass)} for f, g in zip(package["faults"], found)]

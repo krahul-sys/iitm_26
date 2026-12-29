@@ -10,7 +10,7 @@
 <body>
 <header class="top">
   <h1>Sherlock-RCA</h1>
-  <p class="team">Team NightWatch</p>
+  <p class="team" id="team">Team NightWatch</p>
   <nav aria-label="Views">
     <button type="button" id="tab-work" aria-pressed="true">Investigate</button>
     <button type="button" id="tab-stress" aria-pressed="false">Stress test</button>
@@ -18,9 +18,9 @@
   <form id="setup">
     <select id="scenario" aria-label="Incident"></select>
     <label class="pick" id="seed-box">Seed <input id="seed" inputmode="numeric" size="7" placeholder="random"></label>
-    <label class="pick">Source down <select id="down"></select></label>
-    <label class="tick"><input type="checkbox" id="decoys"> Decoys</label>
-    <label class="tick"><input type="checkbox" id="hostile"> Hostile text</label>
+    <label class="pick" id="down-box">Source down <select id="down"></select></label>
+    <label class="tick" id="decoys-box"><input type="checkbox" id="decoys"> Decoys</label>
+    <label class="tick" id="hostile-box"><input type="checkbox" id="hostile"> Hostile text</label>
     <label class="tick" id="llm-box" hidden><input type="checkbox" id="llm"> <span id="llm-name">Second opinion</span></label>
     <button class="go" id="start">Break something</button>
   </form>

@@ -72,6 +72,7 @@ class Fault:
     onset: str
     source: str | None = None
     suspects: list = field(default_factory=list)     # the table and what feeds it
+    behind_alert: bool = True      # False: broken too, but not what raised the alert
 
 
 @dataclass

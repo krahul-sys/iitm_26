@@ -27,7 +27,8 @@ def recommend(case, fault, diagnosis, hypothesis, harm, fid) -> dict:
         why += f" Confidence is only {diagnosis['confidence']:.0%}, so do the one-hour trial run first and stop if it does not help."
     failing = [c for c in best.validation if c["when"] == "after" and c["passes_now"] is False]
     if failing:
-        case.trace.add("thought", "recommend", f"Ran the {len(failing)} checks for \"is it fixed?\" now. All of them fail, as they should while the incident is going on.", fault=fid)
+        case.trace.add("thought", "recommend", (f"Ran the {len(failing)} checks for \"is it fixed?\" now. All of them fail, as they should while the incident is going on." if len(failing) > 1
+                                                  else "Ran the check for \"is it fixed?\" now. It fails, as it should while the incident is going on."), fault=fid)
     case.trace.add("decision", "recommend", f"Recommended for {fid}: {best.title}. {best.summary}" + (f" Data right again in about {best.minutes} minutes; can be undone {best.undo}." if best.minutes else ""),
                    fault=fid, option=best.id)
     return {"recommended": best.id, "reason": why, "options": [o.public() for o in options]}
@@ -71,7 +72,7 @@ def for_false_alarm(case, triage, elsewhere) -> dict:
     return {"fault_id": "F0", "diagnosis": {
         "root_cause": f"No incident: {triage['reason']}.", "failure_class": "false_alarm", "label": "False alarm", "playbook": None, "location": a["asset"], "onset": triage["onset"], "trigger": None, "trigger_ts": None,
         "confidence": triage["confidence"], "confidence_level": "HIGH", "confidence_basis": "the signal itself, the calendar, and a check of everything upstream and of the rest of the platform", "confidence_limits": [],
-        "causal_chain": [{"step": "Signal", "ts": triage["onset"] or a["ts"], "text": sig}, {"step": "Alert", "ts": a["ts"], "text": f"{a['alert_id']} on {rule}: {a['condition']}"}], "evidence": triage["evidence"],
+        "behind_alert": True, "causal_chain": [{"step": "Signal", "ts": triage["onset"] or a["ts"], "text": sig}, {"step": "Alert", "ts": a["ts"], "text": f"{a['alert_id']} on {rule}: {a['condition']}"}], "evidence": triage["evidence"],
         "contradicting_evidence": [], "citation_check": case.ledger.verify(triage["evidence"], case.tools.audit), "missing_evidence": [f"{s} ({w})" for s, w in case.tools.unavailable.items()], "alternatives": [],
         "probability_unexplained": 0, "similar_incidents": [i["id"] + ": " + i["summary"] for i in case.tools.past_incidents() if i["class"] == "false_alarm"][:2]},
         "impact": {"from": None, "to": None, "hours": 0, "tables": [], "dashboards": [], "owners": [], "if_nothing_is_done": "Nothing happens to the data. The same alert will fire again.", "recoverable": {"how": "none", "text": "No data is lost."}},

@@ -492,12 +492,12 @@ function drawStress(st) {
   const busy = st && !st.total && !st.error;
   fill($("stress"), h("div", { class: "sheet" }, h("h2", {}, "22 new incidents that nobody has seen"),
     h("div", { class: "lead" }, h("p", {}, "Each click invents 22 platforms with other tables, jobs and settings, breaks each one in a different way, and adds suspicious but harmless changes and hostile text. Then the agent works on them one after the other, and its answer is compared with the hidden truth.")),
-    h("button", { class: "go", type: "button", disabled: busy, onclick: stress }, busy ? `Working on ${n + 1} of 22` : n ? "Run 22 others" : "Run the stress test"), st?.error && h("p", { class: "error" }, st.error),
+    h("button", { class: "go", type: "button", disabled: busy, onclick: stress }, busy ? `Working on ${n + 1} of 22` : n && !window.RECORDED ? "Run 22 others" : window.RECORDED ? "Replay the stress test" : "Run the stress test"), st?.error && h("p", { class: "error" }, st.error),
     n > 0 && h("div", { class: "totals" }, [[`${sum("cause")} of ${n}`, "right cause"], [`${sum("fix")} of ${n}`, "right fix recommended"], [`${high.filter((c) => c.right).length} of ${high.length}`, "right when confidence was high"], [`${sum("leaks")} of ${num(sum("planted"))}`, "planted secrets that got out"], [`${sum("unchanged")} of ${n}`, "platforms left untouched"], [`${(sum("seconds") / n).toFixed(2)} s`, "per incident"]].map(([b, t]) => h("div", {}, h("b", {}, b), h("span", {}, t)))),
     n > 0 && table(["What was broken", "Answer", "What the agent said", "Confidence", "Seed"], rows.map((r) => { const c = Math.min(...r.claims.map((x) => x.confidence)), ok = r.cause && r.place && r.fix, unknown = r.found.some((x) => x.class === "unknown");
       return [r.scenario, h("span", { class: `state ${ok ? "good" : unknown ? "todo" : "bad"}` }, ok ? icon(true) : unknown ? null : icon(false), ok ? "right" : unknown ? "said it does not know" : "wrong"), r.found.map((x) => x.class === "false_alarm" ? "false alarm" : x.class === "unknown" ? `${x.where}, not explained` : `${x.where}, ${x.class.replace(/_/g, " ")}`).join("; "),
         h("span", {}, h("span", { class: "sure-bar" }, h("i", { style: `width:${c * 100}%` })), pct(c)), String(r.seed)]; }), ["", "k", "", "k", "n"]),
-    n === 0 && h("p", { class: "note", style: "margin-top:16px" }, "Takes about ten seconds.")));
+    n === 0 && h("p", { class: "note", style: "margin-top:16px" }, window.RECORDED ? "This page replays a recorded stress test." : "Takes about ten seconds.")));
 }
 function stress() {
   const st = { rows: [], total: null };
@@ -522,14 +522,19 @@ addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(() 
 
 (async () => {
   drawGate();
+  let o = {};
   try {
-    const o = await api.options();
+    o = await api.options();
     fill($("scenario"), h("option", { value: "random" }, "Surprise me"), o.own_data && h("option", { value: "own_data" }, "My own data"), h("optgroup", { label: "Pick one" }, o.scenarios.map((x) => h("option", { value: x.id }, x.name))));
     fill($("down"), h("option", { value: "" }, "none"), o.sources.map((x) => h("option", { value: x }, x.replace(/_/g, " "))));
     if (o.llm) { $("llm-box").hidden = false; $("llm-name").textContent = `Second opinion (${o.llm.model})`; }
-    if (o.tidy) o.tidy();
+    if (o.recorded) {
+      ["seed-box", "down-box", "decoys-box", "hostile-box"].forEach((id) => { $(id).hidden = true; });
+      $("team").textContent = "Team NightWatch. Recorded runs of the real agent";
+    }
   } catch (e) { tell(e.message); }
   fill($("map"), h("div", { class: "empty" }, h("h2", {}, "A data platform is about to break. The agent will not be told how."), h("p", {}, "The console builds a platform with tables, jobs, logs and commits, plants a fault in it, and raises an alert. The agent gets the alert and read-only access. It finds the cause, proposes a fix, and stops for your decision."),
+    o.recorded && h("p", {}, "This page replays runs that were recorded on our computer, so it works without installing anything. To see the agent work live on incidents nobody has seen, start it from the repository with one command: ", h("strong", {}, "python -m rca_agent")),
     h("div", { class: "row" }, h("button", { class: "go", type: "button", onclick: () => $("setup").requestSubmit() }, "Break something"), h("button", { type: "button", onclick: () => showView("stress") }, "Test it on 22 incidents"))));
   fill($("log"), h("li", { class: "idle-note" }, "Every thought, clue and decision appears here while the agent works."));
 })();

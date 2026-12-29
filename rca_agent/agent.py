@@ -49,13 +49,14 @@ class Agent:
         with self.guard:                                       # from here on this thread can only read
             case = self.observe()
             triage = self.detect(case)
+            self.look_around(case, triage)
             faults, elsewhere = [], []
             if triage["verdict"] == "incident":
-                starts = self.investigate(case)
+                starts = self.investigate(case, triage)
                 faults = self.work_out(case, starts)
                 elsewhere = self.early_signs(case, starts)
             else:
-                elsewhere = self.look_elsewhere(case) + self.early_signs(case, [])
+                elsewhere = self.early_signs(case, [])
                 self._stage("recommend", "4. Recommend")
                 faults.append(remedies.for_false_alarm(case, triage, elsewhere))
             timeline = self.timeline(case, faults)
@@ -129,32 +130,47 @@ class Agent:
             elif sig.recovered and sig.points <= 2:
                 verdict, reason, sure = "false_alarm", f"a single dip or spike of {sig.points} hour{'s' if sig.points > 1 else ''} that recovered by itself, with nothing wrong upstream", 0.85
 
-        down = line.descendants(a["asset"])
-        tiers = {n: line.meta(n).get("tier", 3) for n in [a["asset"], *down]}
-        top = min(tiers.values())
-        big = sig.ratio is None or sig.ratio < 0.5 or sig.ratio > 2
-        if verdict == "false_alarm":
-            severity, why = "SEV4", "no action needed on the data"
-        elif top == 1 and big:
-            severity, why = "SEV1", f"a business-critical asset ({next(n for n, t in tiers.items() if t == 1)}) is badly affected"
-        elif top <= 2:
-            severity, why = "SEV2", "a production pipeline is degraded"
-        else:
-            severity, why = "SEV3", "limited impact"
+        severity, why = ("SEV4", "no action needed on the data") if verdict == "false_alarm" else self.severity(line, [a["asset"]], sig)
         domain = DOMAINS.get(detect.family(a["metric"]), "Platform")
         text = {"incident": "This is a REAL INCIDENT", "false_alarm": "This is a FALSE ALARM"}[verdict]
         self.trace.add("decision", "detect", f"{text}{': ' + reason if reason else ''}. Severity {severity} ({why}). First guess at the domain: {domain}.",
                        verdict=verdict, severity=severity)
         return {"verdict": verdict, "reason": reason, "confidence": sure, "severity": severity, "severity_reason": why, "domain": domain,
-                "signal": sig.describe(), "onset": sig.onset, "feeds": down, "evidence": clues, "waited_hours": waited}
+                "signal": sig.describe(), "onset": sig.onset, "feeds": line.descendants(a["asset"]), "evidence": clues, "waited_hours": waited, "alert_is_false": verdict == "false_alarm"}
+
+    @staticmethod
+    def severity(line: Lineage, assets: list[str], sig) -> tuple[str, str]:
+        tiers = {m: line.meta(m).get("tier", 3) for n in assets for m in [n, *line.descendants(n)]}
+        if min(tiers.values()) == 1 and (sig.ratio is None or sig.ratio < 0.5 or sig.ratio > 2):
+            return "SEV1", f"a business-critical asset ({next(n for n, t in tiers.items() if t == 1)}) is badly affected"
+        return ("SEV2", "a production pipeline is degraded") if min(tiers.values()) <= 2 else ("SEV3", "limited impact")
+
+    def look_around(self, case: Case, triage: dict) -> None:
+        """An alert shows one symptom, and it may fire for the wrong reason. Is anything else on the platform broken?"""
+        line, known = case.lineage, {k[0] for k in case.seen}
+        rest = [n for n in line.nodes if n not in known and line.is_(n, "table")]
+        if not rest:
+            return
+        self._think("An alert shows one symptom. Before going on, a look at the rest of the platform, in case something else is broken too.")
+        before = set(case.onsets)
+        detect.survey(case, rest)
+        new = line.in_order(set(case.onsets) - before)
+        above = [n for n in dict.fromkeys(m for t in new for m in line.ancestors(t)) if n not in known and n not in rest]
+        if above:
+            detect.survey(case, above)
+        if triage["verdict"] == "false_alarm" and new:
+            first = max((a for n in new for a in case.anomalies.get(n, [])), key=lambda a: a.score, default=None)
+            severity, why = self.severity(line, new, first) if first else ("SEV2", "a job is failing")
+            triage.update(verdict="incident", severity=severity, severity_reason=why, reason=f"the alert itself is a false alarm ({triage['reason']}), but the agent found other trouble at {', '.join(new[:3])}")
+            self.trace.add("decision", "detect", f"The alert is a FALSE ALARM, but something else is REALLY BROKEN: {first.describe() if first else new[0]}. Severity {severity} ({why}).", verdict="incident", severity=severity)
 
     # ================================================================================= 2. investigate
-    def investigate(self, case: Case) -> list[Fault]:
+    def investigate(self, case: Case, triage: dict) -> list[Fault]:
         """Find where trouble starts: abnormal assets with nothing abnormal before them upstream."""
         self._stage("investigate", "2. Investigate")
         line, alerted = case.lineage, case.alert["asset"]
         up = line.ancestors(alerted)
-        self._think(f"{alerted} depends on {len(up)} upstream assets. Checking each of them, and looking for the first one that went wrong.")
+        self._think(f"{alerted} depends on {len(up)} upstream assets. Looking for the first one that went wrong." if not triage["alert_is_false"] else "Looking for the place where this trouble starts.")
         for n in line.in_order(case.anomalies):
             for a in case.anomalies[n]:
                 self.ledger.add("investigate", case.seen[n, a.metric], a.describe(), ts=a.onset, quotes=[a.onset])
@@ -179,6 +195,9 @@ class Agent:
                 if column and a.direction == "up" and line.meta(n).get("job") and n not in near and not any(f"null_rate.{column}" in self.tools.metric_names(t) for t in near):
                     faults.append(Fault(n, n, line.meta(n)["job"], a.onset, line.source_of(n), [n, *line.parents(n)]))
                     break
+        for f in faults:
+            f.behind_alert = not triage["alert_is_false"] and (f.table == alerted or f.table in up or alerted in line.descendants(f.table))
+        faults.sort(key=lambda f: (not f.behind_alert, f.onset, f.table))
         healthy = {f.table: [p for p in line.parents(f.origin) if p not in onsets] for f in faults}
         rows = [case.seen[k] for k in case.seen if k[0] in onsets][:3] or [self.tools.lineage()]
         for f in faults:
@@ -187,6 +206,9 @@ class Agent:
             self._think(f"Trouble starts in {len(faults)} independent places: {', '.join(f.origin for f in faults)}. Working out each one separately.")
         else:
             self._think(f"The first thing to go wrong was {faults[0].origin}, at {faults[0].onset}. Everything else follows from it.")
+        apart = [f.origin for f in faults if not f.behind_alert]
+        if apart and not triage["alert_is_false"]:
+            self._think(f"{', '.join(apart)} did not cause this alert, but {'needs' if len(apart) == 1 else 'need'} fixing too.")
         return faults[:4]
 
     def work_out(self, case: Case, starts: list[Fault]) -> list[dict]:
@@ -274,7 +296,7 @@ class Agent:
         check = self.ledger.verify(cites, self.tools.audit)
         why = f"{len(best.supporting)} clues from {len(best.systems)} independent system{'s' if len(best.systems) != 1 else ''} ({', '.join(sorted(best.systems))})" if best.supporting else "no supporting clues"
         diagnosis = {
-            "root_cause": cause, "failure_class": "unknown" if unexplained else best.failure_class, "label": "Unexplained" if unexplained else best.label,
+            "root_cause": cause, "behind_alert": fault.behind_alert, "failure_class": "unknown" if unexplained else best.failure_class, "label": "Unexplained" if unexplained else best.label,
             "playbook": None if unexplained else best.playbook, "location": where, "onset": fault.onset,
             "trigger": None if unexplained else best.trigger, "trigger_ts": None if unexplained else best.trigger_ts,
             "confidence": round(conf, 2), "confidence_level": level, "confidence_basis": why, "confidence_limits": limits,
@@ -303,12 +325,14 @@ class Agent:
             if best.trigger:
                 out.append({"step": "Trigger", "ts": best.trigger_ts or "time unknown", "text": best.trigger})
             out.append({"step": "Fault", "ts": fault.onset, "text": f"{where}: {best.mechanism}"})
-        for n in case.lineage.path(where, a["asset"])[0 if unexplained else 1:]:
+        below = [n for n in case.lineage.in_order(case.lineage.descendants(where)) if n in case.anomalies][:3]
+        for n in case.lineage.path(where, a["asset"])[0 if unexplained else 1:] if fault.behind_alert else below:
             found = case.anomalies.get(n)
             if found and not (unexplained and n == where):
                 first = min(found, key=lambda x: (x.onset, x.metric != "row_count", -x.score))
                 out.append({"step": "Spread", "ts": first.onset, "text": first.describe()})
-        out.append({"step": "Alert", "ts": a["ts"], "text": f"{a['alert_id']} on {a['asset']}.{a['metric']}: {a['condition']}"})
+        out.append({"step": "Alert", "ts": a["ts"], "text": f"{a['alert_id']} on {a['asset']}.{a['metric']}: {a['condition']}"} if fault.behind_alert else
+                   {"step": "Found", "ts": case.as_of, "text": "No alert covers this. The agent found it while looking around."})
         return out
 
     # ================================================================================= around it
@@ -320,17 +344,6 @@ class Agent:
         for text in notes:
             self._think(text + ".")
         return notes
-
-    def look_elsewhere(self, case: Case) -> list[str]:
-        """The alert is false. Before closing it, make sure nothing else on the platform is broken."""
-        self._think("Before closing this, a quick look at the rest of the platform, in case the monitor fired for the wrong reason.")
-        known = set(k[0] for k in case.seen)
-        rest = [n for n in case.lineage.nodes if n not in known and case.lineage.is_(n, "table")]
-        before = set(case.anomalies)
-        detect.survey(case, rest)
-        found = [max(case.anomalies[n], key=lambda a: a.score).describe() for n in case.lineage.in_order(set(case.anomalies) - before)]
-        self._think(f"Also noticed: {'; '.join(found)}. This needs its own investigation." if found else "Nothing else is wrong.")
-        return found
 
     def timeline(self, case: Case, faults) -> list[dict]:
         onsets = [f["diagnosis"]["onset"] for f in faults if f["diagnosis"].get("onset")]
