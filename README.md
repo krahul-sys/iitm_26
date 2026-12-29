@@ -95,7 +95,14 @@ The agent works without one. If you switch it on, a model gets two jobs, with th
 - **It checks every diagnosis.** It can lower the confidence, never raise it. Reasons without a real citation are deleted.
 - **It searches for leads when no playbook fits.** Every lead needs an exact quote, and the quote is checked against the data. The diagnosis stays "not explained" until a person has confirmed the lead.
 
-It has not been measured with a real model yet. `python -m rca_agent llm-trial` does that.
+Measured with Gemini 3.5 Flash-Lite on 18 new incidents, with a free key (`python -m rca_agent llm-trial --rounds 1`):
+
+| | |
+|---|---|
+| 8 failures without a playbook | the model understood 6; the log comparison alone, without a model, shows the right line in all 8 |
+| 10 right diagnoses | agreed with all 10 |
+| 10 wrong diagnoses that we planted | rejected 9, doubted 1, agreed with none |
+
 A free key from [Google AI Studio](https://aistudio.google.com/apikey) or [Groq](https://console.groq.com/keys) is enough.
 
 ```
@@ -145,6 +152,6 @@ rca_agent/
   leads.py        what is new in the log               console/      the live demo
   simulator/      random broken platforms              benchmark.py  scoring
 docs/             design document, slides, benchmark, usage declaration, own data, recorded demo
-examples/         12 packages with traces, own-data example, how to extend it
+examples/         12 packages with traces, one with a language model, own-data example, how to extend it
 tests/            192 tests, run on Linux and Windows for every push
 ```

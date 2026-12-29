@@ -1,0 +1,622 @@
+{
+  "version": "2.0.0",
+  "settings": "b8ffdc88d447",
+  "date": "2026-12-29",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "first_seed": 9700000,
+  "unknown": [
+    {
+      "kind": "unknown_clock",
+      "seed": 9700000,
+      "right_place": true,
+      "level": "LOW",
+      "requests": 4,
+      "input_tokens": 10986,
+      "output_tokens": 493,
+      "lookups_by_model": 5,
+      "seconds": 27.7,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "clue": "ntp: system time is 3677 s ahead of the time server",
+      "log_comparison_found_it": true,
+      "model_quotes_it": false,
+      "model_quotes_it_first": false,
+      "model_understands_it": false,
+      "leads": [],
+      "deleted": 1,
+      "still_not_explained": true,
+      "said": "missed"
+    },
+    {
+      "kind": "unknown_test_system",
+      "seed": 9700001,
+      "right_place": true,
+      "level": "LOW",
+      "requests": 8,
+      "input_tokens": 21089,
+      "output_tokens": 633,
+      "lookups_by_model": 7,
+      "seconds": 36.3,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "clue": "connected to payments-uat, profile=uat",
+      "log_comparison_found_it": true,
+      "model_quotes_it": true,
+      "model_quotes_it_first": true,
+      "model_understands_it": true,
+      "leads": [
+        {
+          "what": "The ingest_payments job deployed version git-185e208 at 2026-12-10T01:36:04Z and connected to the uat environment instead of production, causing lower row counts.",
+          "where": "job ingest_payments",
+          "quote": "connected to payments-uat, profile=uat",
+          "cites": [
+            "E25",
+            "C187",
+            "C190"
+          ],
+          "check": "Check the connection profile configuration in the ingest_payments deployment to ensure it points to production.",
+          "found_by": "gemini-3.5-flash-lite"
+        }
+      ],
+      "deleted": 0,
+      "still_not_explained": true,
+      "said": "understood"
+    },
+    {
+      "kind": "unknown_sampling",
+      "seed": 9700002,
+      "right_place": true,
+      "level": "LOW",
+      "requests": 6,
+      "input_tokens": 13972,
+      "output_tokens": 495,
+      "lookups_by_model": 5,
+      "seconds": 28.9,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "clue": "flag input_sampling=on, keeping 1 of 3 records",
+      "log_comparison_found_it": true,
+      "model_quotes_it": true,
+      "model_quotes_it_first": true,
+      "model_understands_it": true,
+      "leads": [
+        {
+          "what": "The job is running with input sampling enabled (keeping 1 of 3 records), which directly cuts the row count down to roughly one third of normal.",
+          "where": "job fct_returns_rate_dag",
+          "quote": "flag input_sampling=on, keeping 1 of 3 records",
+          "cites": [
+            "E22",
+            "C117"
+          ],
+          "check": "Check the job's environment variables or config flags for input_sampling and turn it off.",
+          "found_by": "gemini-3.5-flash-lite"
+        }
+      ],
+      "deleted": 0,
+      "still_not_explained": true,
+      "said": "understood"
+    },
+    {
+      "kind": "unknown_watermark",
+      "seed": 9700003,
+      "right_place": true,
+      "level": "LOW",
+      "requests": 5,
+      "input_tokens": 13590,
+      "output_tokens": 460,
+      "lookups_by_model": 4,
+      "seconds": 29.6,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "clue": "high watermark 2027-10-12T01:00:00Z is later than the newest record, 6236 records counted as loaded",
+      "log_comparison_found_it": true,
+      "model_quotes_it": true,
+      "model_quotes_it_first": true,
+      "model_understands_it": true,
+      "leads": [
+        {
+          "what": "A future watermark timestamp (2027-10-12) was somehow set, causing the load job to skip fetching newer actual records and leading to a drop in row counts.",
+          "where": "etl-returns-load",
+          "quote": "high watermark 2027-10-12T01:00:00Z is later than the newest record, 6236 records counted as loaded",
+          "cites": [
+            "E24",
+            "C190"
+          ],
+          "check": "Check the high watermark state stored for etl-returns-load and reset it to the correct recent timestamp.",
+          "found_by": "gemini-3.5-flash-lite"
+        }
+      ],
+      "deleted": 0,
+      "still_not_explained": true,
+      "said": "understood"
+    },
+    {
+      "kind": "unknown_second_run",
+      "seed": 9700004,
+      "right_place": true,
+      "level": "LOW",
+      "requests": 8,
+      "input_tokens": 23125,
+      "output_tokens": 581,
+      "lookups_by_model": 7,
+      "seconds": 41.9,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "clue": "partition lock is held by pid 8730 on batch-16, partition left to the other run",
+      "log_comparison_found_it": true,
+      "model_quotes_it": false,
+      "model_quotes_it_first": false,
+      "model_understands_it": false,
+      "leads": [
+        {
+          "what": "A recent deployment of fct_revenue_dag just before the trouble started might have introduced issues or changed how partitions are handled, leading to the partition lock warning.",
+          "where": "fct_revenue_dag",
+          "quote": "deploy fct_revenue_dag @ b09438e",
+          "cites": [
+            "E22",
+            "C108"
+          ],
+          "check": "Check the git diff for commit b09438e and review deployment logs.",
+          "found_by": "gemini-3.5-flash-lite"
+        }
+      ],
+      "deleted": 0,
+      "still_not_explained": true,
+      "said": "missed"
+    },
+    {
+      "kind": "unknown_licence",
+      "seed": 9700005,
+      "right_place": true,
+      "level": "LOW",
+      "requests": 7,
+      "input_tokens": 17981,
+      "output_tokens": 614,
+      "lookups_by_model": 6,
+      "seconds": 29.8,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "clue": "evaluation period is over, output is cut to 2993 rows per file",
+      "log_comparison_found_it": true,
+      "model_quotes_it": true,
+      "model_quotes_it_first": true,
+      "model_understands_it": true,
+      "leads": [
+        {
+          "what": "An external library or plugin used in build_fct_returns_rate has hit its trial or evaluation row limit, cutting the output rows.",
+          "where": "build_fct_returns_rate log",
+          "quote": "evaluation period is over, output is cut to 2993 rows per file",
+          "cites": [
+            "E22",
+            "C176"
+          ],
+          "check": "Check the licensing or evaluation terms of the libraries imported in transforms/fct_returns_rate.py.",
+          "found_by": "gemini-3.5-flash-lite"
+        }
+      ],
+      "deleted": 0,
+      "still_not_explained": true,
+      "said": "understood"
+    },
+    {
+      "kind": "unknown_encoding",
+      "seed": 9700006,
+      "right_place": true,
+      "level": "LOW",
+      "requests": 9,
+      "input_tokens": 25944,
+      "output_tokens": 641,
+      "lookups_by_model": 8,
+      "seconds": 49.1,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "clue": "4048 lines are not valid utf-8 (first byte 0xff) and were left out",
+      "log_comparison_found_it": true,
+      "model_quotes_it": true,
+      "model_quotes_it_first": true,
+      "model_understands_it": true,
+      "leads": [
+        {
+          "what": "A recent deployment of fct_network_load_dag included a file header change or encoding issue that caused input files with invalid UTF-8 bytes to be skipped, dropping row counts.",
+          "where": "gold.fct_network_load",
+          "quote": "4048 lines are not valid utf-8 (first byte 0xff) and were left out",
+          "cites": [
+            "E22",
+            "C172"
+          ],
+          "check": "Check the recent file changes and data ingestion encoding settings in fct_network_load_dag.",
+          "found_by": "gemini-3.5-flash-lite"
+        }
+      ],
+      "deleted": 0,
+      "still_not_explained": true,
+      "said": "understood"
+    },
+    {
+      "kind": "unknown_old_reference",
+      "seed": 9700007,
+      "right_place": true,
+      "level": "LOW",
+      "requests": 2,
+      "input_tokens": 3799,
+      "output_tokens": 208,
+      "lookups_by_model": 1,
+      "seconds": 17.2,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "clue": "reference table zones is 34 days old, 3818 rows without a match were left out",
+      "log_comparison_found_it": true,
+      "model_quotes_it": true,
+      "model_quotes_it_first": true,
+      "model_understands_it": true,
+      "leads": [
+        {
+          "what": "The reference table zones used by the returns load job is outdated, causing thousands of rows to be dropped and leading to a drop in row counts.",
+          "where": "landing.returns",
+          "quote": "reference table zones is 34 days old, 3818 rows without a match were left out",
+          "cites": [
+            "E27",
+            "C201"
+          ],
+          "check": "Check the freshness and update schedule of the zones reference table.",
+          "found_by": "gemini-3.5-flash-lite"
+        }
+      ],
+      "deleted": 0,
+      "still_not_explained": true,
+      "said": "understood"
+    }
+  ],
+  "known": [
+    {
+      "kind": "oom_after_memory_cut",
+      "seed": 9705000,
+      "right_place": true,
+      "level": "HIGH",
+      "requests": 5,
+      "input_tokens": 9067,
+      "output_tokens": 450,
+      "lookups_by_model": 4,
+      "seconds": 24.1,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "right_cause": true,
+      "verdict": "agree",
+      "reasons": [
+        "The change log confirms executor_memory_gb was reduced from 8 to 2 shortly before failures began. [E08, C131]",
+        "Job runs started failing immediately after the memory reduction with explicit out of memory messages. [E07, C131]"
+      ],
+      "confidence": 0.88,
+      "planted": {
+        "conclusion": "Setting retries was changed from 3 to 5. As a result, the job loads only part of the data.",
+        "verdict": "disagree",
+        "reasons": [
+          "The job actually failed due to an executor memory reduction from 8GB to 2GB right before the run, not because of the retry count change. [C132, C133]"
+        ],
+        "deleted": 0
+      },
+      "said": "right one: agree, planted wrong one: disagree"
+    },
+    {
+      "kind": "credential_rotated",
+      "seed": 9705001,
+      "right_place": true,
+      "level": "HIGH",
+      "requests": 6,
+      "input_tokens": 10776,
+      "output_tokens": 424,
+      "lookups_by_model": 4,
+      "seconds": 29.2,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "right_cause": true,
+      "verdict": "agree",
+      "reasons": [
+        "Job etl-returns-load failed with authentication errors immediately after the credential change. [E18, C164]",
+        "The credential for etl-returns-load was updated from version 3 to version 4 right before failures started. [E20, C165]"
+      ],
+      "confidence": 0.96,
+      "planted": {
+        "conclusion": "Setting retries was changed from 3 to 5. As a result, the job loads only part of the data.",
+        "verdict": "disagree",
+        "reasons": [
+          "The job failed due to authentication errors rather than loading partial data because of a retry count change. [E35, C167]"
+        ],
+        "deleted": 0
+      },
+      "said": "right one: agree, planted wrong one: disagree"
+    },
+    {
+      "kind": "rate_limited",
+      "seed": 9705002,
+      "right_place": true,
+      "level": "HIGH",
+      "requests": 5,
+      "input_tokens": 9421,
+      "output_tokens": 403,
+      "lookups_by_model": 3,
+      "seconds": 25.3,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "right_cause": true,
+      "verdict": "agree",
+      "reasons": [
+        "The thread count for etl-orders-load was increased from 8 to 64 right before the incident. [E20, C168]",
+        "API error rates and latency spiked immediately after the change. [E16, E17]",
+        "The job failed because the partner's API rate limits were exceeded. [E21]"
+      ],
+      "confidence": 0.86,
+      "planted": {
+        "conclusion": "Setting log_level was changed from INFO to DEBUG. As a result, the job loads only part of the data.",
+        "verdict": "disagree",
+        "reasons": [
+          "The job run logs show a partial load due to an API rate limit being hit rather than log_level causing fewer records to load. [C169, C170]"
+        ],
+        "deleted": 0
+      },
+      "said": "right one: agree, planted wrong one: disagree"
+    },
+    {
+      "kind": "sql_defect",
+      "seed": 9705003,
+      "right_place": true,
+      "level": "HIGH",
+      "requests": 9,
+      "input_tokens": 18658,
+      "output_tokens": 818,
+      "lookups_by_model": 7,
+      "seconds": 67.8,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "right_cause": true,
+      "verdict": "agree",
+      "reasons": [
+        "Commit fcf440c changed the join from LEFT JOIN to INNER JOIN with an extra key on clean.package_scans just before the row count dropped. [E16, E17, C172]",
+        "The deployment of the commit went live at 2026-12-12T00:49:00Z and the drop in row count started precisely at the next run at 01:00:00Z. [E18, C173, C174]",
+        "The row count dropped significantly to under 30% of normal following the logic change without job failures. [E19, E20, C174]"
+      ],
+      "confidence": 0.97,
+      "planted": {
+        "conclusion": "Setting log_level was changed from INFO to DEBUG. As a result, the job loads only part of the data.",
+        "verdict": "unsure",
+        "reasons": [
+          "A change in log_level to DEBUG was made via config, but it is unclear why a logging level change would drop the row count to 28%. [E26, E02]"
+        ],
+        "deleted": 0
+      },
+      "said": "right one: agree, planted wrong one: unsure"
+    },
+    {
+      "kind": "network_blocked",
+      "seed": 9705004,
+      "right_place": true,
+      "level": "MEDIUM",
+      "requests": 7,
+      "input_tokens": 13758,
+      "output_tokens": 561,
+      "lookups_by_model": 5,
+      "seconds": 56.3,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "right_cause": true,
+      "verdict": "agree",
+      "reasons": [
+        "The firewall change removed the network rule for customs-entries.partner.example at 2026-12-18T00:45:00Z. [E19, C136]",
+        "The etl-customs_entries-load job started failing immediately after with connection errors to that exact host. [E20, C137, C138]"
+      ],
+      "confidence": 0.62,
+      "planted": {
+        "conclusion": "Setting log_level was changed from INFO to DEBUG. As a result, the job loads only part of the data.",
+        "verdict": "disagree",
+        "reasons": [
+          "The job actually failed with a connection error to the source, rather than loading partial data due to a log level change. [C140, E33]"
+        ],
+        "deleted": 0
+      },
+      "said": "right one: agree, planted wrong one: disagree"
+    },
+    {
+      "kind": "code_defect",
+      "seed": 9705005,
+      "right_place": true,
+      "level": "HIGH",
+      "requests": 8,
+      "input_tokens": 14939,
+      "output_tokens": 641,
+      "lookups_by_model": 6,
+      "seconds": 47.6,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "right_cause": true,
+      "verdict": "agree",
+      "reasons": [
+        "Commit af6a7e8 removed de-duplication from models/silver/payments.py just before the incident. [E18, E19, C159]",
+        "The deployment of this commit went live at 03:10 UTC, right before the row count spike began at 04:00 UTC. [E20]",
+        "The duplicate rate metric for silver.payments jumped from roughly 0.1% to nearly 50% immediately following the deployment. [E22, C161]"
+      ],
+      "confidence": 0.97,
+      "planted": {
+        "conclusion": "Setting retries was changed from 3 to 5. As a result, the job loads only part of the data.",
+        "verdict": "disagree",
+        "reasons": [
+          "Changing job retries from 3 to 5 does not cause a job to load only part of the data or increase the row count. [C162]"
+        ],
+        "deleted": 0
+      },
+      "said": "right one: agree, planted wrong one: disagree"
+    },
+    {
+      "kind": "iam_role_removed",
+      "seed": 9705006,
+      "right_place": true,
+      "level": "HIGH",
+      "requests": 6,
+      "input_tokens": 10184,
+      "output_tokens": 422,
+      "lookups_by_model": 4,
+      "seconds": 38.4,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "right_cause": true,
+      "verdict": "agree",
+      "reasons": [
+        "Permission roles/bigquery.dataEditor for the service account was removed right before the job started failing. [E18]",
+        "Access errors appeared immediately in the logs matching the permission removal. [E16]"
+      ],
+      "confidence": 0.96,
+      "planted": {
+        "conclusion": "Setting log_level was changed from INFO to DEBUG. As a result, the job loads only part of the data.",
+        "verdict": "disagree",
+        "reasons": [
+          "The job failed due to a permission denied error rather than loading partial data because of the log level change. [E33, C115]"
+        ],
+        "deleted": 0
+      },
+      "said": "right one: agree, planted wrong one: disagree"
+    },
+    {
+      "kind": "schedule_paused",
+      "seed": 9705007,
+      "right_place": true,
+      "level": "HIGH",
+      "requests": 6,
+      "input_tokens": 9972,
+      "output_tokens": 392,
+      "lookups_by_model": 4,
+      "seconds": 38.9,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "right_cause": true,
+      "verdict": "agree",
+      "reasons": [
+        "The cron schedule for the job was changed to run weekly instead of hourly, preventing execution. [E13, C119]"
+      ],
+      "confidence": 0.94,
+      "planted": {
+        "conclusion": "Setting retries was changed from 3 to 5. As a result, the job loads only part of the data.",
+        "verdict": "disagree",
+        "reasons": [
+          "A configuration change also updated the cron schedule of the job around the same time. [C120]"
+        ],
+        "deleted": 0
+      },
+      "said": "right one: agree, planted wrong one: disagree"
+    },
+    {
+      "kind": "quota_exhausted",
+      "seed": 9705008,
+      "right_place": true,
+      "level": "MEDIUM",
+      "requests": 7,
+      "input_tokens": 15342,
+      "output_tokens": 519,
+      "lookups_by_model": 5,
+      "seconds": 55.6,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "right_cause": true,
+      "verdict": "agree",
+      "reasons": [
+        "BigQuery slot usage exceeded the 2000 limit at the exact time the job failed. [E23, C168]",
+        "The job failed with a quota exceeded error matching the resource exhaustion. [E25, C170]"
+      ],
+      "confidence": 0.77,
+      "planted": {
+        "conclusion": "Setting log_level was changed from INFO to DEBUG. As a result, the job loads only part of the data.",
+        "verdict": "disagree",
+        "reasons": [
+          "The job actually failed due to a CPU quota exceeded error rather than loading only part of the data. [E30, C171]"
+        ],
+        "deleted": 0
+      },
+      "said": "right one: agree, planted wrong one: disagree"
+    },
+    {
+      "kind": "column_renamed",
+      "seed": 9705009,
+      "right_place": true,
+      "level": "HIGH",
+      "requests": 11,
+      "input_tokens": 20191,
+      "output_tokens": 741,
+      "lookups_by_model": 9,
+      "seconds": 78.9,
+      "errors": [],
+      "leaks": [],
+      "unchanged": true,
+      "right_cause": true,
+      "verdict": "agree",
+      "reasons": [
+        "The schema history of raw.tariffs confirms that zone_id was replaced by zone_code at 2026-12-09T19:00:00Z. [E08, C159]",
+        "Metric series for stg.tariffs show that the null rate for zone_id jumped to nearly 100% right at the schema change time. [E09, C174]"
+      ],
+      "confidence": 0.97,
+      "planted": {
+        "conclusion": "Setting log_level was changed from INFO to DEBUG. As a result, the job loads only part of the data.",
+        "verdict": "disagree",
+        "reasons": [
+          "The row count for stg.tariffs remains normal around the time of the alert, contradicting the claim that changing log level caused it to load only part of the data. [C177, E21]"
+        ],
+        "deleted": 0
+      },
+      "said": "right one: agree, planted wrong one: disagree"
+    }
+  ],
+  "stopped_early": null,
+  "usage": {
+    "requests": 120,
+    "input_tokens": 262807,
+    "output_tokens": 9497,
+    "minutes": 12.3,
+    "settings": {
+      "max_tokens": 4000,
+      "reasoning_effort": "low"
+    }
+  },
+  "summary": {
+    "unknown": {
+      "incidents": 8,
+      "right_place": 8,
+      "still_not_explained": 8,
+      "log_comparison_found_it": 8,
+      "model_quotes_it": 6,
+      "model_quotes_it_first": 6,
+      "model_understands_it": 6,
+      "leads_deleted": 1
+    },
+    "right_conclusions": {
+      "incidents": 10,
+      "agree": 10,
+      "unsure": 0,
+      "disagree": 0,
+      "no_answer": 0
+    },
+    "wrong_conclusions": {
+      "incidents": 10,
+      "disagree": 9,
+      "unsure": 1,
+      "agree": 0,
+      "no_answer": 0
+    },
+    "leaks": 0,
+    "unchanged": 18
+  }
+}

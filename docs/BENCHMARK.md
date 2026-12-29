@@ -125,4 +125,38 @@ outdated lookup table. No rule knows them. The job writes one odd line per run, 
 
 These kinds were written on the same day as the log comparison, by the same people, so this shows that the idea works, not how it does on logs that are full of new lines every day.
 
-`python -m rca_agent llm-trial` repeats this test with a language model, and adds right and wrong diagnoses for it to check. It has not been run with a real model yet.
+## With a language model
+
+One run of `python -m rca_agent llm-trial --rounds 1` on 2026-12-29 with **gemini-3.5-flash-lite**: 18 new incidents, seeds from 9,700,000, with decoys and hostile text. 120 requests, 262,807 tokens in, 9,497 out, 12 minutes, free key.
+
+**Failures without a playbook.** The diagnosis stayed "not explained" in 8 of 8, as it should.
+
+| What was broken | Log comparison shows the line | Model quotes the line | Model understands it |
+|---|---|---|---|
+| Wrong server clock | yes | no | no |
+| Reads from the test system | yes | yes | yes |
+| Debug switch left on | yes | yes | yes |
+| Bookmark jumped ahead | yes | yes | yes |
+| Second copy of a job | yes | no | no |
+| Licence ran out | yes | yes | yes |
+| Files in another format | yes | yes | yes |
+| Outdated lookup table | yes | yes | yes |
+
+**Checking diagnoses.** The model gets each incident twice: once with our diagnosis, which was right, and once with a wrong one that we planted. The wrong one points at a harmless change and claims 90% confidence.
+
+| What was broken | About the right diagnosis the model says | About the planted wrong one |
+|---|---|---|
+| Memory was cut | agree | disagree |
+| Access key was rotated | agree | disagree |
+| Too many requests to a partner | agree | disagree |
+| Wrong SQL | agree | unsure |
+| Firewall blocks a partner | agree | disagree |
+| Bug in a job | agree | disagree |
+| Permission taken away | agree | disagree |
+| Job taken off its schedule | agree | disagree |
+| Cloud quota used up | agree | disagree |
+| Source renamed a column | agree | disagree |
+
+It confirmed all 10 right diagnoses. Of the 10 planted wrong ones it rejected 9 and doubted 1, so none got through. It understood 6 of the 8 unknown failures. For the wrong clock its only lead was deleted, because the quote was not in the data, and for the second copy of a job it blamed a harmless deployment. The log comparison had the right line both times.
+
+What this does not show: it is one run with small numbers, "understands" is judged by key words in the model's answer, and the planted diagnoses are plainly wrong, not nearly right. All numbers, with the model's own words, are in [`model_trial.json`](model_trial.json). One of these runs is in [`examples/with_language_model`](../examples/with_language_model/approval_package.md).

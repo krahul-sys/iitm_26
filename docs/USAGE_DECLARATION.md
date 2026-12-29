@@ -22,8 +22,10 @@ hash of the prompt (`usage.language_model` in the JSON). Supported services and 
 Settings: temperature 0 (for Gemini the provider's default, as Google advises) and seed 7 where the service accepts them, low reasoning effort for Gemini, at most 4,000 output tokens per call,
 and 6 lookups to check a diagnosis or 8 to search for leads. The prompts are [`reviewer.md`](../rca_agent/prompts/reviewer.md) and [`detective.md`](../rca_agent/prompts/detective.md).
 
-**What we have and have not tested:** the connection, limits and rules around the model are covered by automated tests
-against a stand-in server (`tests/test_llm.py`). The benchmark and the example packages were made without a model.
+**What we have tested:** one trial with `gemini-3.5-flash-lite` on 18 new simulated incidents: 120 requests, 262,807 tokens in,
+9,497 tokens out, 12 minutes ([results](BENCHMARK.md#with-a-language-model)). Private values are masked before the model sees them,
+and none was in the 18 packages. The key was typed in on our own computer and was not saved. Automated tests of the connection, limits and rules use a stand-in server (`tests/test_llm.py`). The benchmark
+and the 12 example packages were made without a model.
 
 ## 2. Token and tool-call totals
 
