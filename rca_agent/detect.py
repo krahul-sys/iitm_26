@@ -40,8 +40,9 @@ class Anomaly:
         if not self.anomalous:
             return f"{name} is normal ({show(self.current)}, usually about {show(self.baseline)} at this hour)"
         state = "still going on" if self.persistent or self.fresh else "recovered" if self.recovered else "on and off"
-        size = f"{self.ratio:.2f}x normal" if self.ratio is not None and self.ratio < 20 else "far above normal"
-        return f"{name} is {self.direction}, {size} since {self.onset} ({show(self.current)} now, usually about {show(self.baseline)}; {state})"
+        size = ("far above normal" if self.ratio is None or self.ratio >= 20 else f"down to {self.ratio:.0%} of normal" if self.ratio < 0.95 else f"up to {self.ratio:.1f} times normal" if self.ratio >= 1.05
+                else f"{self.direction} at times")
+        return f"{name} is {size} since {self.onset} ({show(self.current)} now, usually about {show(self.baseline)}; {state})"
 
 
 RATES = ("null_rate", "duplicate_rate", "api_error_rate", "query_error_rate")
@@ -177,3 +178,7 @@ def survey(case, assets) -> None:
             first.append(hour_of(case.failures[job][0]["start_ts"]))
         if first:
             case.onsets[n] = min(first)
+    bad = {n: case.onsets[n] for n in line.in_order(assets) if n in case.onsets}
+    normal = [n for n in assets if n not in bad]
+    case.trace.add("thought", tools.stage, f"Checked {len(assets)} asset{'s' if len(assets) != 1 else ''}: {len(normal)} normal, {len(bad)} not."
+                   + (f" Abnormal: {', '.join(f'{n} since {t[11:16]}' for n, t in bad.items())}." if bad else ""), normal=normal, abnormal=bad)

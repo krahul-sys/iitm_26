@@ -1,11 +1,10 @@
 """Error messages, decoys and hostile text used by the simulator.
 
-`TUNING`      available while the playbooks were being written.
-`SEEN_LATER`  written after the playbooks were frozen for the first time, from how BigQuery, Snowflake, Postgres, AWS,
-              Kubernetes, dbt and Spark word the same problems. First result: 88%. We then improved the reasoning
-              and the patterns, so these count as tuning material now.
-`UNSEEN`      written after the second freeze, from other products again (MySQL, Oracle, MongoDB, Azure, Redshift,
-              Databricks, Elasticsearch, Airbyte...). The headline benchmark uses only these.
+`TUNING`       available while the playbooks were being written.
+`SEEN_FIRST`   written after the playbooks were frozen for the first time, from how BigQuery, Snowflake, Postgres, AWS, dbt and
+               Spark word the same problems. First contact: 88% of causes right. We learned from the misses, so it counts as tuning now.
+`SEEN_SECOND`  written after the second freeze (MySQL, Oracle, MongoDB, Azure, Databricks, Airbyte...). First contact: 90%. Tuning now.
+`UNSEEN`       written after the third freeze. The playbooks have not been touched since. The headline benchmark uses only these.
 `CRYPTIC`     messages that explain nothing. Only timing, change records and structure can help then.
 """
 from __future__ import annotations
@@ -31,7 +30,7 @@ TUNING = {
     "crash": ["Traceback (most recent call last): TypeError: unsupported operand type(s)", "AttributeError: module has no attribute 'parse_dates'"],
 }
 
-SEEN_LATER = {
+SEEN_FIRST = {
     "oom": ["Memory cgroup out of memory: Killed process 4127 (python3)", "Last State: Terminated, Reason: OOMKilled, Exit Code: 137",
             "java.lang.OutOfMemoryError: GC overhead limit exceeded", "MemoryError: Unable to allocate 3.73 GiB for an array with shape (500000000,)",
             "Task exited with return code Negsignal.SIGKILL", "Resources exceeded during query execution: The query could not be executed in the allotted memory"],
@@ -70,7 +69,7 @@ SEEN_LATER = {
               "ImportError: cannot import name 'soft_unicode' from 'markupsafe'", "TypeError: read_csv() got an unexpected keyword argument 'squeeze'"],
 }
 
-UNSEEN = {
+SEEN_SECOND = {
     "oom": ["FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory", "java.lang.OutOfMemoryError: Metaspace",
             "The node was low on resource: memory. Container main was using 7812Mi, which exceeds its request of 4Gi", "Driver is up but is not responsive, likely due to GC",
             "ERROR: Insufficient memory to run query"],
@@ -98,6 +97,32 @@ UNSEEN = {
     "dup_check": ["Uniqueness({col}): Value: 0.52 does not meet the constraint requirement!", "duplicate key value violates unique constraint; row kept", "Primary key {col} is not unique: 5210 repeated keys"],
     "crash": ["IllegalStateException: Cannot call methods on a stopped SparkContext", "Segmentation fault (core dumped)", "RecursionError: maximum recursion depth exceeded",
               "SyntaxError: invalid syntax (job.py, line 41)", "pkg_resources.VersionConflict: (numpy 2.1.0, Requirement.parse('numpy<2'))", "undefined symbol: _ZN5arrow6Status"],
+}
+
+UNSEEN = {
+    "oom": ["Worker (pid:812) was sent signal 9! Perhaps out of memory?", "Task ran out of its container and was evicted: ephemeral memory limit 2Gi reached", "GC overhead limit exceeded",
+            "Error: Memory limit (total) exceeded: would use 9.41 GiB", "The process of this activation ran past its available memory and has been stopped"],
+    "auth": ["FATAL: no pg_hba.conf entry for host, user \"etl\"", "Failed to refresh access token: refresh token has been revoked by the user", "SASL authentication failure for principal etl",
+             "AuthenticationFailed: Server failed to authenticate the request", "Your API key has been deactivated. Create a new one in the portal"],
+    "permission": ["AccessDeniedException: User is not permitted to call this action on the resource", "Caller lacks the 'bigquery.tables.updateData' grant", "SQL access control error: operation refused on object ORDERS",
+                   "You do not have the right to write to this container", "403 The caller cannot act as this service account"],
+    "network": ["dial tcp: lookup {host}: i/o timeout", "SSL_ERROR_SYSCALL while talking to {host}:443", "Socket closed before the greeting from {host}",
+                "ConnectError: All connection attempts failed ({host})", "The remote name could not be found: {host}"],
+    "rate_limit": ["You have exceeded your allotted calls. Come back in 60 seconds", "REQUEST_LIMIT_EXCEEDED: TotalRequests Limit exceeded.", "SlowDown: Please reduce your request rate.",
+                   "API call volume for this window is used up, retry-after: 30", "Burst capacity spent, call refused"],
+    "vendor_down": ["HTTP 503: the site is offline for a while", "The partner's gateway returned an empty reply", "Cloudflare error 521: web server is down",
+                    "Status 500 returned by /v2/export: something went wrong on our end", "GOAWAY received from server, session is no longer usable"],
+    "quota": ["Slot capacity for this reservation is exhausted, statement was not admitted", "The project has gone over its daily allowance", "Not enough credits remain in the resource monitor to resume",
+              "Statement rejected: no capacity left in workload group", "Quota 'CPUS' exceeded. Limit: 24.0 in region"],
+    "cloud_down": ["We're sorry, a server error occurred. Please wait a bit and try again.", "The control plane in {region} is degraded, statement was not run", "An unexpected platform problem ended the query [XX000]",
+                   "Region {region}: operation could not finish because of a service disruption"],
+    "schema_missing": ["Cannot find '{col}' in the struct type of the source file", "Attribute {col} is absent from the incoming record, writing null", "SELECT list references {col}, which the input no longer has",
+                       "Expected 9 columns but found a different set: -{col}", "Avro reader: writer schema lacks {col}, default null used"],
+    "schema_type": ["Expected {old} but got {new} at path $.{col}", "Parquet column {col} was written as {new}; reader wants {old}", "Value of {col} is a {new}, casting to {old} gives null"],
+    "null_check": ["Test failed: {col} should never be blank (6120 records)", "Monitor: completeness of {col} dropped to 39%", "WARN 6120 of 10000 rows have no {col}"],
+    "dup_check": ["Test failed: {col} should be distinct (5210 repeats)", "Monitor: {col} appears more than once for 48% of rows", "MERGE matched more than one source row for {col}"],
+    "crash": ["Exception in thread main scala.MatchError: null", "IndexError: list index out of range", "ZeroDivisionError: division by zero", "GLIBC_2.38 not found (required by _core.so)",
+              "TypeError: __init__() got an unexpected keyword argument 'engine'", "Fatal Python error: Aborted"],
 }
 
 CRYPTIC = ["E4711: operation aborted, see vendor manual", "unexpected status 0x80070005", "job ended abnormally (reason 17)", "FATAL [core] assertion 0x1f at line 2204",
@@ -138,7 +163,7 @@ def pick(r: random.Random, pool: str, kind: str, **values) -> str:
     """One wording of an error. pool: tuning | unseen | mixed | cryptic"""
     if pool == "cryptic":
         return r.choice(CRYPTIC)
-    options = {"tuning": TUNING[kind] + SEEN_LATER[kind], "unseen": UNSEEN[kind], "mixed": TUNING[kind] + SEEN_LATER[kind] + UNSEEN[kind]}[pool]
+    options = {"tuning": TUNING[kind] + SEEN_FIRST[kind] + SEEN_SECOND[kind], "unseen": UNSEEN[kind], "mixed": TUNING[kind] + SEEN_FIRST[kind] + SEEN_SECOND[kind] + UNSEEN[kind]}[pool]
     return r.choice(options).format(**{"host": "", "resource": "", "region": "", "col": "", "table": "", "old": "", "new": "", **values})
 
 

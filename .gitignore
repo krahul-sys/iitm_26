@@ -1,9 +1,11 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.venv/
+# written by the commands in the README
+runs/
 platform_data/
 .truth/
-reports/*.json
-!reports/sample_*
-reports/rca_report.md
-reports/rca_report.json
+# never commit keys
+.env
+*.key

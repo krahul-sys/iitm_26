@@ -331,3 +331,26 @@ def connect(root: str) -> Connector:
     if os.path.exists(os.path.join(root, "platform.db")):
         return SnapshotConnector(root)
     raise FileNotFoundError(f"{root} has neither platform.db nor sources.json. See docs/BRING_YOUR_OWN_DATA.md")
+
+
+def readiness(source: Connector) -> list[tuple[str, bool, str]]:
+    """Which kinds of data can be read here? Returns (name, usable, what was found or what is wrong)."""
+    alert, lineage = source.alert(), source.lineage()
+    asset, metric, ids = alert["asset"], alert["metric"], [n["id"] for n in lineage["nodes"]]
+    jobs = {n["id"]: n["job"] for n in lineage["nodes"] if n.get("job")}
+    job = jobs.get(asset) or next(iter(jobs.values()), None)
+    out = [("alert", True, f"{alert.get('alert_id', 'no id')} on {asset}.{metric} at {alert['ts']}"),
+           ("lineage", asset in ids, f"{len(ids)} assets, {len(lineage['edges'])} links, {len(jobs)} jobs" + ("" if asset in ids else f"; the alerted asset {asset} is not among them"))]
+    look = {"metrics": lambda: (source.series(asset, metric), f"values of {asset}.{metric}"), "job_runs": lambda: (source.job_runs(job), f"runs of {job}"),
+            "logs": lambda: (source.log_lines(job), f"log lines of {job}"), "changes": lambda: (source.changes(), "changes"), "configs": lambda: (source.job_config(job), f"settings of {job}"),
+            "commits": lambda: (source.commits(), "commits"), "deployments": lambda: (source.deployments(), "deployments"), "schemas": lambda: (source.schema_history(asset), f"schema versions of {asset}"),
+            "quota": lambda: (source.quota(), "quota readings"), "calendar": lambda: (source.calendar(), "planned events"), "status_feed": lambda: (source.status_feed(), "status page entries"),
+            "tickets": lambda: (source.tickets(), "tickets"), "incidents": lambda: (source.incidents(), "past incidents")}
+    for name, fn in look.items():
+        try:
+            rows, what = fn()
+            enough = name != "metrics" or len(rows) >= 48
+            out.append((name, enough, f"{len(rows)} {what}" + ("" if enough else "; at least 48 hourly values are needed, 28 days are better")))
+        except (SourceUnavailable, sqlite3.Error, KeyError, ValueError, OSError, TypeError) as e:
+            out.append((name, False, getattr(e, "reason", None) or f"{type(e).__name__}: {e}"))
+    return out

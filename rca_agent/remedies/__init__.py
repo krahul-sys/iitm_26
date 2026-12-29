@@ -23,7 +23,7 @@ def recommend(case, fault, diagnosis, hypothesis, harm, fid) -> dict:
     failing = [c for c in best.validation if c["when"] == "after" and c["passes_now"] is False]
     if failing:
         case.trace.add("thought", "recommend", f"Ran the {len(failing)} checks for \"is it fixed?\" now. All of them fail, as they should while the incident is going on.", fault=fid)
-    case.trace.add("decision", "recommend", f"Recommended for {fid}: {best.title}. {best.summary}" + (f" About {best.minutes} minutes; {best.undo}." if best.minutes else ""),
+    case.trace.add("decision", "recommend", f"Recommended for {fid}: {best.title}. {best.summary}" + (f" Data right again in about {best.minutes} minutes; can be undone {best.undo}." if best.minutes else ""),
                    fault=fid, option=best.id)
     return {"recommended": best.id, "reason": why, "options": [o.public() for o in options]}
 

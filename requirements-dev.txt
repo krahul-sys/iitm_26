@@ -1,0 +1,3 @@
+# Only for running the tests. The agent itself needs nothing but Python 3.10 or newer.
+pytest>=8
+jsonschema>=4

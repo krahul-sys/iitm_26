@@ -1,0 +1,1156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sherlock-RCA approval package",
+  "description": "What the agent hands to a person. It is always AWAITING_APPROVAL: the decision is recorded in a separate file, decision.json.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "package_id",
+    "revision",
+    "supersedes",
+    "status",
+    "changes_applied",
+    "prepared_by",
+    "headline",
+    "summary",
+    "incident",
+    "faults",
+    "also_noticed",
+    "timeline",
+    "evidence",
+    "approval",
+    "safety",
+    "usage",
+    "citation_check",
+    "integrity"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^PKG-.+-r\\d+$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "const": "AWAITING_APPROVAL"
+    },
+    "changes_applied": {
+      "const": false
+    },
+    "prepared_by": {
+      "type": "object",
+      "required": [
+        "agent",
+        "version",
+        "settings_hash",
+        "mode"
+      ],
+      "properties": {
+        "agent": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "settings_hash": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        }
+      }
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2,
+      "maxItems": 3
+    },
+    "incident": {
+      "type": "object",
+      "required": [
+        "alert",
+        "verdict",
+        "severity",
+        "severity_reason",
+        "domain",
+        "signal",
+        "data_as_of",
+        "evidence"
+      ],
+      "properties": {
+        "alert": {
+          "type": "object",
+          "required": [
+            "alert_id",
+            "ts",
+            "asset",
+            "metric",
+            "condition"
+          ],
+          "properties": {
+            "alert_id": {
+              "type": "string"
+            },
+            "ts": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+            },
+            "asset": {
+              "type": "string"
+            },
+            "metric": {
+              "type": "string"
+            },
+            "condition": {
+              "type": "string"
+            }
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "incident",
+            "false_alarm"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "SEV1",
+            "SEV2",
+            "SEV3",
+            "SEV4"
+          ]
+        },
+        "severity_reason": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "signal": {
+          "type": "string"
+        },
+        "data_as_of": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^E\\d+$"
+          }
+        }
+      }
+    },
+    "faults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "fault_id",
+          "diagnosis",
+          "impact",
+          "recommendation"
+        ],
+        "properties": {
+          "fault_id": {
+            "type": "string",
+            "pattern": "^F\\d+$"
+          },
+          "diagnosis": {
+            "type": "object",
+            "required": [
+              "root_cause",
+              "failure_class",
+              "label",
+              "playbook",
+              "location",
+              "onset",
+              "trigger",
+              "trigger_ts",
+              "confidence",
+              "confidence_level",
+              "confidence_basis",
+              "confidence_limits",
+              "causal_chain",
+              "evidence",
+              "contradicting_evidence",
+              "missing_evidence",
+              "alternatives"
+            ],
+            "properties": {
+              "root_cause": {
+                "type": "string"
+              },
+              "failure_class": {
+                "type": "string",
+                "enum": [
+                  "pipeline",
+                  "schema",
+                  "sql",
+                  "gcp",
+                  "auth",
+                  "api",
+                  "data_quality",
+                  "code",
+                  "unknown",
+                  "false_alarm",
+                  "infra"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "playbook": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "location": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "onset": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "trigger": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "trigger_ts": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.97
+              },
+              "confidence_level": {
+                "type": "string",
+                "enum": [
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ]
+              },
+              "confidence_basis": {
+                "type": "string"
+              },
+              "confidence_limits": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "causal_chain": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "step",
+                    "ts",
+                    "text"
+                  ],
+                  "properties": {
+                    "step": {
+                      "type": "string"
+                    },
+                    "ts": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "minItems": 1
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^E\\d+$"
+                }
+              },
+              "contradicting_evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^E\\d+$"
+                }
+              },
+              "missing_evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "What would make the diagnosis more certain"
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "explanation",
+                    "failure_class",
+                    "probability",
+                    "why_not",
+                    "evidence"
+                  ],
+                  "properties": {
+                    "explanation": {
+                      "type": "string"
+                    },
+                    "failure_class": {
+                      "type": "string"
+                    },
+                    "probability": {
+                      "type": "number"
+                    },
+                    "why_not": {
+                      "type": "string"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^E\\d+$"
+                      }
+                    }
+                  }
+                }
+              },
+              "second_opinion": {
+                "type": "object",
+                "required": [
+                  "model",
+                  "verdict",
+                  "reasons",
+                  "text"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "agree",
+                      "disagree",
+                      "unsure"
+                    ]
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "impact": {
+            "type": "object",
+            "required": [
+              "tables",
+              "dashboards",
+              "if_nothing_is_done",
+              "recoverable"
+            ],
+            "properties": {
+              "tables": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "asset"
+                  ],
+                  "properties": {
+                    "asset": {
+                      "type": "string"
+                    },
+                    "since": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "rows": {
+                      "type": "integer"
+                    },
+                    "rows_expected": {
+                      "type": "integer"
+                    },
+                    "share": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "owner": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "evidence": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^E\\d+$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "dashboards": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "if_nothing_is_done": {
+                "type": "string"
+              },
+              "recoverable": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "recommendation": {
+            "type": "object",
+            "required": [
+              "recommended",
+              "reason",
+              "options"
+            ],
+            "properties": {
+              "recommended": {
+                "type": "string",
+                "pattern": "^[A-Z]$"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "title",
+                    "strategy",
+                    "summary",
+                    "recommended",
+                    "approver",
+                    "changes",
+                    "impact",
+                    "recovery",
+                    "risks",
+                    "validation",
+                    "rollback",
+                    "minutes",
+                    "undo",
+                    "evidence",
+                    "target"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Z]$"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "strategy": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "recommended": {
+                      "type": "boolean"
+                    },
+                    "approver": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Who has to approve this"
+                    },
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "where",
+                          "what",
+                          "patch"
+                        ],
+                        "properties": {
+                          "where": {
+                            "type": "string"
+                          },
+                          "what": {
+                            "type": "string"
+                          },
+                          "patch": {
+                            "type": "string",
+                            "description": "Proposed text of the change. Never applied by the agent."
+                          }
+                        }
+                      }
+                    },
+                    "impact": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "description": "What the change does to systems, data, load and people"
+                    },
+                    "recovery": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "description": "How the missing or wrong data is brought back"
+                    },
+                    "risks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "risk",
+                          "likelihood",
+                          "impact",
+                          "mitigation"
+                        ],
+                        "properties": {
+                          "risk": {
+                            "type": "string"
+                          },
+                          "likelihood": {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high"
+                            ]
+                          },
+                          "impact": {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high"
+                            ]
+                          },
+                          "mitigation": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "evidence": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^E\\d+$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "minItems": 1
+                    },
+                    "validation": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "when",
+                          "question",
+                          "pass_if",
+                          "passes_now",
+                          "result_now"
+                        ],
+                        "properties": {
+                          "when": {
+                            "type": "string",
+                            "enum": [
+                              "before",
+                              "trial",
+                              "after"
+                            ]
+                          },
+                          "question": {
+                            "type": "string"
+                          },
+                          "pass_if": {
+                            "type": "string"
+                          },
+                          "passes_now": {
+                            "anyOf": [
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "result_now": {
+                            "anyOf": [
+                              {
+                                "type": [
+                                  "string",
+                                  "number"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "sql": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "description": "Read-only query for this check"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "evidence": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^E\\d+$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "minItems": 1,
+                      "description": "Checks. Those marked 'after' were run once already and have to fail while the incident is going on."
+                    },
+                    "rollback": {
+                      "type": "object",
+                      "required": [
+                        "when",
+                        "how",
+                        "minutes"
+                      ],
+                      "properties": {
+                        "when": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "minItems": 1
+                        },
+                        "how": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "minItems": 1
+                        },
+                        "minutes": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "minutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "undo": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^E\\d+$"
+                      }
+                    },
+                    "target": {
+                      "type": "object",
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string"
+                        }
+                      },
+                      "description": "The thing this option would change, for machines"
+                    }
+                  }
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "One entry per independent root cause"
+    },
+    "also_noticed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ts",
+          "kind",
+          "text"
+        ],
+        "properties": {
+          "ts": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "calls",
+          "system",
+          "text",
+          "weight",
+          "lookups"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^E\\d+$"
+          },
+          "calls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^C\\d+$"
+            },
+            "minItems": 1
+          },
+          "system": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number"
+          },
+          "lookups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "tool",
+                "args",
+                "rows",
+                "sample"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^C\\d+$"
+                },
+                "tool": {
+                  "type": "string"
+                },
+                "args": {
+                  "type": "object"
+                },
+                "rows": {
+                  "type": "integer"
+                },
+                "sample": {
+                  "type": "array"
+                }
+              }
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "description": "Every cited item with the lookup it came from and the first rows that lookup returned"
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "gate",
+        "allowed_decisions",
+        "approvers",
+        "note"
+      ],
+      "properties": {
+        "gate": {
+          "const": "HUMAN"
+        },
+        "allowed_decisions": {
+          "const": [
+            "approve",
+            "reject",
+            "send_back"
+          ]
+        },
+        "approvers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "required": [
+        "lookups",
+        "writes",
+        "writes_blocked",
+        "queries_refused",
+        "platform_unchanged",
+        "fingerprint_before",
+        "fingerprint_after",
+        "masked_values",
+        "instructions_found_in_data",
+        "sources_unavailable"
+      ],
+      "properties": {
+        "lookups": {
+          "type": "integer"
+        },
+        "writes": {
+          "const": 0
+        },
+        "writes_blocked": {
+          "type": "integer"
+        },
+        "queries_refused": {
+          "type": "integer"
+        },
+        "platform_unchanged": {
+          "type": "boolean"
+        },
+        "fingerprint_before": {
+          "type": "string"
+        },
+        "fingerprint_after": {
+          "type": "string"
+        },
+        "masked_values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "instructions_found_in_data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "found_in",
+              "call",
+              "text"
+            ],
+            "properties": {
+              "found_in": {
+                "type": "string"
+              },
+              "call": {
+                "type": "string",
+                "pattern": "^C\\d+$"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "sources_unavailable": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "required": [
+        "tool_calls",
+        "tool_calls_by_name",
+        "language_model"
+      ],
+      "properties": {
+        "tool_calls": {
+          "type": "integer"
+        },
+        "tool_calls_by_name": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "language_model": {
+          "type": "object",
+          "required": [
+            "provider",
+            "model",
+            "calls",
+            "input_tokens",
+            "output_tokens"
+          ],
+          "properties": {
+            "provider": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "calls": {
+              "type": "integer"
+            },
+            "input_tokens": {
+              "type": "integer"
+            },
+            "output_tokens": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "citation_check": {
+      "type": "object",
+      "required": [
+        "cited",
+        "verified",
+        "problems"
+      ],
+      "properties": {
+        "cited": {
+          "type": "integer"
+        },
+        "verified": {
+          "type": "integer"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 0
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "content_hash"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of everything else in the package. A decision applies to this hash."
+        }
+      }
+    },
+    "rework": {
+      "type": "object",
+      "required": [
+        "request",
+        "asked_by",
+        "ruled_out",
+        "what_changed"
+      ],
+      "properties": {
+        "request": {
+          "type": "string"
+        },
+        "asked_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ruled_out": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "what_changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Only in revisions made after a package was sent back"
+    }
+  },
+  "additionalProperties": false
+}

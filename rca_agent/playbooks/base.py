@@ -160,6 +160,7 @@ class Playbook:
         rows, error, known = self.error_now()
         if error and not known:
             self.support(rows, f"{self.fault.job} fails since then with a message we do not recognise: \"{error.strip()[:110]}\"", weight, self.fault.onset, [error.strip()[:50]], specific=False)
+            self.missing("what the job's error message means: we do not recognise its wording")
 
     def outside_cause(self, seen_in_log):
         """The cause seems to lie outside our platform. Did anything on our side change for this job shortly before?
@@ -201,8 +202,9 @@ class Playbook:
         host = self.case.lineage.meta(self.fault.source).get("host") if self.fault.source else None
         names = [re.escape(n) for n in (self.fault.job, self.fault.table, self.fault.source, host) if n]
         mine = re.compile(r"(?<![\w-])(?:" + "|".join(names) + r")(?![\w-])")
-        hits = [c for c in rows if mine.search(f"{c['file']} {c['key']} {c.get('old')} {c.get('new')}") and not re.search(KEYS["harmless"], c["key"], re.I)]
-        return rows, [c for c in hits if (not kind or re.search(KEYS[kind], c["key"], re.I)) and self.good_runs_since(c["ts"]) < GOOD_RUNS]
+        what = lambda c: mine.sub("", c["key"])                      # without names: a job called "routes" is not a network route     # noqa: E731
+        hits = [c for c in rows if mine.search(f"{c['file']} {c['key']} {c.get('old')} {c.get('new')}") and not re.search(KEYS["harmless"], what(c), re.I)]
+        return rows, [c for c in hits if (not kind or re.search(KEYS[kind], what(c), re.I)) and self.good_runs_since(c["ts"]) < GOOD_RUNS]
 
     def differs_from_peers(self, kind):
         """No change record? Compare the job's current settings with those of the other jobs. (lookup, key, usual, actual)"""

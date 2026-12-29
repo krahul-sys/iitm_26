@@ -40,7 +40,7 @@ def build(agent, case, triage, faults, timeline, elsewhere, proof) -> dict:
         "schema_version": "1.0",
         "package_id": f"PKG-{a['alert_id']}-r{number}", "revision": number, "supersedes": rework["previous"]["package_id"] if rework else None,
         "status": "AWAITING_APPROVAL", "changes_applied": False,
-        "prepared_by": {"agent": "Sherlock-RCA", "version": config.VERSION, "settings_hash": config.fingerprint(), "mode": "rules + language model review" if agent.reviewer else "rules only"},
+        "prepared_by": {"agent": "Sherlock-RCA", "version": config.VERSION, "settings_hash": config.fingerprint(), "mode": "rules only" if not agent.reviewer else "rules + language model review" if review["verdicts"] else "rules only (the language model gave no usable answer)"},
         "headline": "", "summary": [],
         "incident": {"alert": a, "verdict": triage["verdict"], "verdict_reason": triage["reason"], "severity": triage["severity"], "severity_reason": triage["severity_reason"],
                      "domain": triage["domain"], "signal": triage["signal"], "data_as_of": case.as_of, "waited_hours": triage["waited_hours"], "evidence": triage["evidence"]},
@@ -99,7 +99,7 @@ def _words(p) -> tuple[str, list[str]]:
 
 
 def _clock(ts):
-    return f"{ts[11:16]} UTC on {int(ts[8:10])} {'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()[int(ts[5:7]) - 1]}"
+    return f"{ts[11:16]} UTC on {int(ts[8:10])} {_MONTHS[int(ts[5:7]) - 1]}"
 
 
 def _differences(old, new) -> list[str]:
@@ -181,7 +181,7 @@ def _table(head, rows) -> list[str]:
 def markdown(p: dict) -> str:
     inc, a, s = p["incident"], p["incident"]["alert"], p["safety"]
     false_alarm = inc["verdict"] == "false_alarm"
-    L = [f"# {p['headline']}", "", f"**Approval package {p['package_id']}**" + (f", replaces {p['supersedes']}" if p["supersedes"] else ""), "",
+    L = [f"# {p['headline']}", "", f"**Approval package {p['package_id']}**" + (f", replaces {p['supersedes']}" if p["supersedes"] else "") + ". All times are UTC.", "",
          "> **Status: AWAITING HUMAN APPROVAL.** Nothing has been changed. The agent has stopped and has no ability to carry out any of this.", "", " ".join(p["summary"]), ""]
     if p.get("rework"):
         L += ["## What changed since the last revision", "", f"{p['rework']['asked_by']} sent it back: \"{p['rework']['request']}\"", ""] + [f"- {x}" for x in p["rework"]["what_changed"]] + [""]
@@ -245,4 +245,14 @@ def markdown(p: dict) -> str:
     L += [f"- **Citations:** {c['verified']} of {c['cited']} cited items were checked against what the lookups returned.", f"- **Prepared by:** Sherlock-RCA {p['prepared_by']['version']} ({p['prepared_by']['mode']}), settings `{p['prepared_by']['settings_hash']}`",
           "", "## 6. Your decision", "", "- [ ] Approve option ____", "- [ ] Reject, because ____", "- [ ] Send back, please look at ____", "", "Name and date: ____", "",
           f"The decision applies to exactly this package: `sha256 {p['integrity']['content_hash']}`"]
-    return "\n".join(L) + "\n"
+    return _friendly_times("\n".join(L) + "\n")
+
+
+def _friendly_times(text: str) -> str:
+    """2026-12-14T16:05:00Z reads better as 14 Dec 16:05. Code blocks keep the exact form."""
+    parts = re.split(r"(```.*?```)", text, flags=re.S)
+    return "".join(p if p.startswith("```") else _TIME.sub(lambda m: f"{int(m[2])} {_MONTHS[int(m[1]) - 1]} {m[3]}", p) for p in parts)
+
+
+_TIME = re.compile(r"\b\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d)(?::\d\d)?Z")
+_MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()

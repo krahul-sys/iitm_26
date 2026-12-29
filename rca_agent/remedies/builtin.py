@@ -19,7 +19,7 @@ class RestoreSetting(Remedy):
         r, f = self.ref, self.fault
         file, key, old, now = r["file"], r["key"], r["old"], r["new"]
         ticket, why = self.ticket()
-        sort = next((k for k in ("rate", "schedule", "network", "resource") if re.search(KEYS[k], key, re.I) and (k != "network" or "network" in file or "egress" in key)), "other")
+        sort = "network" if "network" in file or "egress" in key else next((k for k in ("rate", "schedule", "resource") if re.search(KEYS[k], key, re.I)), "other")
         still = self._still_there(file, key, now)
         reason = [self.risk(f"The change had a purpose: {ticket['id']} \"{ticket['title']}\". Undoing it brings that problem back", "high", "low",
                             f"Reopen {ticket['id']} and find a way that keeps the job healthy", why)] if ticket else []

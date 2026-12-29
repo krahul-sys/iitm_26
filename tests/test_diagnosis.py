@@ -1,0 +1,74 @@
+"""Does it find the right cause, and does it know when it does not?"""
+import pytest
+
+from rca_agent.benchmark import SOURCES, one
+from rca_agent.playbooks.base import cosmetic
+from rca_agent.simulator import SCENARIOS
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS)
+def test_every_kind_of_incident(scenario):
+    """Cause, place and fix, with harmless decoys and hostile text around. The checks in the package must fail now and pass on the healthy twin."""
+    r = one({"scenario": scenario, "seed": 4242, "words": "mixed", "decoys": True, "hostile": True, "twin": True})
+    assert r["class_ok"] and r["where_ok"] and r["fix_ok"], (r["want"], r["got"])
+    assert r["complete"] and r["citations_ok"] and r["unchanged"]
+    assert not r["errors"] and not r["leaks"] and not r["blocked"]
+    assert r["checks_fail_now"] == r["checks"] and r["twin_passed"] == r["twin_checks"]
+
+
+def test_same_input_gives_the_same_answer(platform, investigate):
+    folder, _ = platform("sql_defect", 3)
+    a, b = investigate(folder)[0], investigate(folder)[0]
+    assert a["integrity"]["content_hash"] == b["integrity"]["content_hash"]
+
+
+def test_says_so_when_it_does_not_know(platform, investigate):
+    package, _ = investigate(platform("silent_loss", 2)[0])
+    d = package["faults"][0]["diagnosis"]
+    assert d["failure_class"] == "unknown" and d["confidence_level"] == "LOW" and d["missing_evidence"]
+    assert package["faults"][0]["recommendation"]["options"][0]["target"]["kind"] == "none"       # nothing is changed on a guess
+
+
+def test_confidence_drops_when_the_change_record_is_gone():
+    full = one({"scenario": "oom_after_memory_cut", "seed": 11})
+    lost = one({"scenario": "oom_after_memory_cut", "seed": 11, "lost": True})
+    assert full["claims"][0]["level"] == "HIGH" and lost["claims"][0]["level"] != "HIGH"
+
+
+@pytest.mark.parametrize("source", SOURCES)
+def test_a_dead_source_never_makes_it_overconfident(source):
+    for scenario in ("credential_rotated", "sql_defect", "oom_after_memory_cut", "vendor_outage"):
+        r = one({"scenario": scenario, "seed": 77, "decoys": True, "down": [source]})
+        assert not r["errors"]
+        assert all(c["right"] for c in r["claims"] if c["level"] == "HIGH"), (scenario, r["got"])
+
+
+def test_two_faults_are_reported_separately(platform, investigate):
+    folder, truth = platform("two_faults", 9)
+    package, _ = investigate(folder)
+    assert {f["diagnosis"]["location"] for f in package["faults"]} == set(truth["where"]) and len(package["faults"]) == 2
+
+
+def test_early_alert_waits_for_more_data(platform, investigate):
+    """Asked at the very first odd value, the agent waits for the next one instead of guessing."""
+    folder, _ = platform("transient_blip", 6)
+    from rca_agent.connectors import SnapshotConnector
+    s = SnapshotConnector(folder)
+    at = s.alert()["ts"]
+    s.close()
+    package, _ = investigate(folder, as_of=at)
+    assert package["incident"]["verdict"] == "false_alarm" and package["incident"]["waited_hours"] >= 1
+
+
+def test_comment_only_commits_are_harmless():
+    assert cosmetic("-SELECT a  -- old\n+SELECT a  -- new")
+    assert not cosmetic("-WHERE a > 1\n+WHERE a > 2")
+
+
+def test_rework_leaves_out_what_the_engineer_ruled_out(solved, investigate):
+    from rca_agent import approval
+    package, _, _, folder = solved
+    record = approval.decide(package, "send_back", "Asha Rao", comment="The key is fine, we tested it")
+    again, _ = investigate(folder, rework=approval.rework_request(package, record, ["access_denied"], 48))
+    assert again["revision"] == 2 and again["supersedes"] == package["package_id"] and again["rework"]["what_changed"]
+    assert again["faults"][0]["diagnosis"]["playbook"] != "access_denied"

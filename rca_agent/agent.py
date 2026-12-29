@@ -287,7 +287,7 @@ class Agent:
             "similar_incidents": [] if unexplained else [i["id"] + ": " + i["summary"] for i in self.tools.past_incidents() if i["class"] == best.failure_class and i.get("confirmed", True)][:2],
         }
         self.trace.add("decision", "diagnose", f"{'NOT EXPLAINED' if unexplained else 'ROOT CAUSE'}: {cause} Confidence {conf:.0%} ({level}): {why}.",
-                       fault=fid, confidence=round(conf, 2), level=level,
+                       fault=fid, confidence=round(conf, 2), level=level, where=where, since=fault.onset, trigger=diagnosis["trigger"],
                        ranking=[{"name": h.playbook, "p": round(h.probability, 3)} for h in found[:5]] + [{"name": "unexplained", "p": round(p_unknown, 3)}])
         if not unexplained:
             self._think(f"The next best explanation was {runner_up.playbook.replace('_', ' ')} ({runner_up.probability:.1%}): "

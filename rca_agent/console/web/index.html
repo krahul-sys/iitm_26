@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sherlock-RCA console</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F1B2D'/%3E%3Cpath d='M3 13h26v7H3z' fill='%23fff'/%3E%3Cpath d='M5 20l5-7h5l-5 7zM15 20l5-7h5l-5 7z' fill='%23B3261E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Sherlock-RCA</h1>
+  <p class="team">Team NightWatch</p>
+  <nav aria-label="Views">
+    <button type="button" id="tab-work" aria-pressed="true">Investigate</button>
+    <button type="button" id="tab-stress" aria-pressed="false">Stress test</button>
+  </nav>
+  <form id="setup">
+    <select id="scenario" aria-label="Incident"></select>
+    <label class="pick" id="seed-box">Seed <input id="seed" inputmode="numeric" size="7" placeholder="random"></label>
+    <label class="pick">Source down <select id="down"></select></label>
+    <label class="tick"><input type="checkbox" id="decoys"> Decoys</label>
+    <label class="tick"><input type="checkbox" id="hostile"> Hostile text</label>
+    <label class="tick" id="llm-box" hidden><input type="checkbox" id="llm"> <span id="llm-name">Second opinion</span></label>
+    <button class="go" id="start">Break something</button>
+  </form>
+</header>
+
+<main id="work">
+  <div class="board" id="board" data-state="idle">
+    <section class="map" aria-label="Platform map">
+      <div class="bar"><h2 id="map-title">Platform map</h2><p id="map-key" class="key"></p></div>
+      <div id="map"></div>
+    </section>
+    <section class="signal" aria-label="Signal over time">
+      <div class="bar"><h2 id="chart-title">Signal</h2><label class="pick small" id="metric-box" hidden><select id="metric" aria-label="Metric"></select></label></div>
+      <div id="chart"></div>
+    </section>
+    <section class="ranking" aria-label="Explanations tested">
+      <div class="bar"><h2 id="rank-title">Explanations</h2><div id="rank-tabs" class="tabs"></div></div>
+      <div id="rank"></div>
+    </section>
+    <aside class="log" aria-label="What the agent is doing">
+      <div class="bar"><h2>What the agent is doing</h2>
+        <div class="speed" role="group" aria-label="Playback">
+          <button type="button" id="pause" disabled>Pause</button><button type="button" id="faster" aria-pressed="false">Faster</button><button type="button" id="skip" disabled>Skip to result</button>
+        </div>
+      </div>
+      <p id="reading" class="reading"></p>
+      <ol id="log" tabindex="0" aria-live="off"></ol>
+      <label class="tick foot"><input type="checkbox" id="every"> Show every clue</label>
+    </aside>
+  </div>
+  <article id="package" class="package" hidden></article>
+</main>
+
+<main id="stress" hidden></main>
+
+<footer class="gate" id="gate" data-state="idle">
+  <div class="boom" aria-hidden="true"></div><div class="post" aria-hidden="true"><i></i></div>
+  <div id="line" class="line"></div>
+  <p id="gate-text" class="gate-text" role="status"></p>
+  <div id="gate-actions" class="gate-actions"></div>
+</footer>
+
+<dialog id="decide"></dialog>
+<dialog id="rows"></dialog>
+<script src="app.js"></script>
+</body>
+</html>

@@ -54,6 +54,8 @@ REVIEWER = {
     "temperature": 0,
     "seed": 7,                   # sent to providers that support it
     "timeout_s": 60,
+    "max_wait_s": 30,            # longest pause when the service asks us to slow down
+    "max_lookup_chars": 2500,    # how much of one lookup the model gets to see
 }
 
 
