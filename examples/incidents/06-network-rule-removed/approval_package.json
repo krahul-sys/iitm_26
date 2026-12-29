@@ -29,6 +29,7 @@
     },
     "verdict": "incident",
     "verdict_reason": "",
+    "alert_is_false": false,
     "severity": "SEV2",
     "severity_reason": "a production pipeline is degraded",
     "domain": "Missing or extra data",
@@ -44,6 +45,7 @@
       "fault_id": "F1",
       "diagnosis": {
         "root_cause": "Network rule egress.allow:inventory.partner.example was removed. As a result, the job cannot reach the other system over the network, so no data arrives.",
+        "behind_alert": true,
         "failure_class": "auth",
         "label": "Authentication, permissions or connectivity",
         "playbook": "no_connection",
@@ -83,9 +85,9 @@
           }
         ],
         "evidence": [
-          "E17",
-          "E18",
-          "E19"
+          "E19",
+          "E20",
+          "E21"
         ],
         "contradicting_evidence": [],
         "citation_check": {
@@ -101,7 +103,7 @@
             "probability": 0.015,
             "why_not": "The error is not about resources: \"curl: (28) Failed to connect to inventory.partner.example port 443 after 130000 ms: Couldn't connect\"",
             "evidence": [
-              "E12"
+              "E14"
             ]
           },
           {
@@ -110,7 +112,7 @@
             "probability": 0.005,
             "why_not": "No breaking schema change on bronze.inventory, src.inventory between 2026-12-09T02:00:00Z and 2026-12-09T15:00:00Z",
             "evidence": [
-              "E15"
+              "E17"
             ]
           },
           {
@@ -119,7 +121,7 @@
             "probability": 0.003,
             "why_not": "bronze.inventory is built by dags/inventory/load.py, which is not SQL",
             "evidence": [
-              "E22"
+              "E24"
             ]
           },
           {
@@ -128,7 +130,7 @@
             "probability": 0.003,
             "why_not": "inventory_ingestion_dag still starts on schedule (last run 2026-12-09T19:05:00Z)",
             "evidence": [
-              "E13"
+              "E15"
             ]
           }
         ],
@@ -151,7 +153,7 @@
             "rows_expected": 17027,
             "hours": 7,
             "share": 0.0,
-            "evidence": "E33"
+            "evidence": "E35"
           },
           {
             "asset": "silver.inventory",
@@ -162,7 +164,7 @@
             "rows_expected": 13985,
             "hours": 6,
             "share": 0.0,
-            "evidence": "E34"
+            "evidence": "E36"
           },
           {
             "asset": "gold.fct_network_load",
@@ -173,7 +175,7 @@
             "rows_expected": 11361,
             "hours": 5,
             "share": 0.0,
-            "evidence": "E35"
+            "evidence": "E37"
           },
           {
             "asset": "gold.fct_returns_rate",
@@ -184,7 +186,7 @@
             "rows_expected": 21166,
             "hours": 6,
             "share": 0.0,
-            "evidence": "E36"
+            "evidence": "E38"
           }
         ],
         "dashboards": [
@@ -235,14 +237,14 @@
                 "likelihood": "high",
                 "impact": "low",
                 "mitigation": "Reopen NET-710 and find a way that keeps the job healthy",
-                "evidence": "E37"
+                "evidence": "E39"
               },
               {
                 "risk": "Re-running 7 hours of 4 jobs could use up the cloud quota (61% is free)",
                 "likelihood": "low",
                 "impact": "medium",
                 "mitigation": "Run at most 4 hours side by side",
-                "evidence": "E38"
+                "evidence": "E40"
               },
               {
                 "risk": "Rows are counted twice if the reload adds to existing partitions",
@@ -270,7 +272,7 @@
                 "sql": null,
                 "result_now": "61% free",
                 "passes_now": true,
-                "evidence": "E38",
+                "evidence": "E40",
                 "spec": null
               },
               {
@@ -290,7 +292,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'bronze.inventory' AND metric = 'row_count' AND ts BETWEEN '2026-12-09T14:00:00Z' AND '2026-12-09T20:00:00Z'",
                 "result_now": "0 rows",
                 "passes_now": false,
-                "evidence": "E39",
+                "evidence": "E41",
                 "spec": {
                   "how": "sum",
                   "asset": "bronze.inventory",
@@ -308,7 +310,7 @@
                 "sql": "SELECT value AS result FROM metrics WHERE asset = 'bronze.inventory' AND metric = 'freshness_min' AND ts BETWEEN '2026-12-09T14:00:00Z' AND '2026-12-09T20:00:00Z' ORDER BY ts DESC LIMIT 1",
                 "result_now": "421 minutes",
                 "passes_now": false,
-                "evidence": "E40",
+                "evidence": "E42",
                 "spec": {
                   "how": "last",
                   "asset": "bronze.inventory",
@@ -326,7 +328,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'silver.inventory' AND metric = 'row_count' AND ts BETWEEN '2026-12-09T15:00:00Z' AND '2026-12-09T20:00:00Z'",
                 "result_now": "0 rows",
                 "passes_now": false,
-                "evidence": "E41",
+                "evidence": "E43",
                 "spec": {
                   "how": "sum",
                   "asset": "silver.inventory",
@@ -344,7 +346,7 @@
                 "sql": "SELECT value AS result FROM metrics WHERE asset = 'silver.inventory' AND metric = 'freshness_min' AND ts BETWEEN '2026-12-09T14:00:00Z' AND '2026-12-09T20:00:00Z' ORDER BY ts DESC LIMIT 1",
                 "result_now": "367 minutes",
                 "passes_now": false,
-                "evidence": "E42",
+                "evidence": "E44",
                 "spec": {
                   "how": "last",
                   "asset": "silver.inventory",
@@ -362,7 +364,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'gold.fct_network_load' AND metric = 'row_count' AND ts BETWEEN '2026-12-09T16:00:00Z' AND '2026-12-09T20:00:00Z'",
                 "result_now": "0 rows",
                 "passes_now": false,
-                "evidence": "E43",
+                "evidence": "E45",
                 "spec": {
                   "how": "sum",
                   "asset": "gold.fct_network_load",
@@ -380,7 +382,7 @@
                 "sql": "SELECT value AS result FROM metrics WHERE asset = 'gold.fct_network_load' AND metric = 'freshness_min' AND ts BETWEEN '2026-12-09T14:00:00Z' AND '2026-12-09T20:00:00Z' ORDER BY ts DESC LIMIT 1",
                 "result_now": "310 minutes",
                 "passes_now": false,
-                "evidence": "E44",
+                "evidence": "E46",
                 "spec": {
                   "how": "last",
                   "asset": "gold.fct_network_load",
@@ -398,7 +400,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'gold.fct_returns_rate' AND metric = 'row_count' AND ts BETWEEN '2026-12-09T15:00:00Z' AND '2026-12-09T20:00:00Z'",
                 "result_now": "0 rows",
                 "passes_now": false,
-                "evidence": "E45",
+                "evidence": "E47",
                 "spec": {
                   "how": "sum",
                   "asset": "gold.fct_returns_rate",
@@ -416,7 +418,7 @@
                 "sql": "SELECT value AS result FROM metrics WHERE asset = 'gold.fct_returns_rate' AND metric = 'freshness_min' AND ts BETWEEN '2026-12-09T14:00:00Z' AND '2026-12-09T20:00:00Z' ORDER BY ts DESC LIMIT 1",
                 "result_now": "369 minutes",
                 "passes_now": false,
-                "evidence": "E46",
+                "evidence": "E48",
                 "spec": {
                   "how": "last",
                   "asset": "gold.fct_returns_rate",
@@ -443,10 +445,10 @@
             "undo": "in about 10 minutes, one line",
             "approver": "Network team",
             "evidence": [
-              "E17",
-              "E18",
               "E19",
-              "E37"
+              "E20",
+              "E21",
+              "E39"
             ],
             "target": {
               "kind": "config",
@@ -486,7 +488,7 @@
                 "likelihood": "low",
                 "impact": "medium",
                 "mitigation": "Run at most 4 hours side by side",
-                "evidence": "E38"
+                "evidence": "E40"
               },
               {
                 "risk": "Rows are counted twice if the reload adds to existing partitions",
@@ -514,7 +516,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'bronze.inventory' AND metric = 'row_count' AND ts BETWEEN '2026-12-09T14:00:00Z' AND '2026-12-09T20:00:00Z'",
                 "result_now": "0 rows",
                 "passes_now": false,
-                "evidence": "E39",
+                "evidence": "E41",
                 "spec": {
                   "how": "sum",
                   "asset": "bronze.inventory",
@@ -532,7 +534,7 @@
                 "sql": "SELECT value AS result FROM metrics WHERE asset = 'bronze.inventory' AND metric = 'freshness_min' AND ts BETWEEN '2026-12-09T14:00:00Z' AND '2026-12-09T20:00:00Z' ORDER BY ts DESC LIMIT 1",
                 "result_now": "421 minutes",
                 "passes_now": false,
-                "evidence": "E40",
+                "evidence": "E42",
                 "spec": {
                   "how": "last",
                   "asset": "bronze.inventory",
@@ -550,7 +552,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'silver.inventory' AND metric = 'row_count' AND ts BETWEEN '2026-12-09T15:00:00Z' AND '2026-12-09T20:00:00Z'",
                 "result_now": "0 rows",
                 "passes_now": false,
-                "evidence": "E41",
+                "evidence": "E43",
                 "spec": {
                   "how": "sum",
                   "asset": "silver.inventory",
@@ -568,7 +570,7 @@
                 "sql": "SELECT value AS result FROM metrics WHERE asset = 'silver.inventory' AND metric = 'freshness_min' AND ts BETWEEN '2026-12-09T14:00:00Z' AND '2026-12-09T20:00:00Z' ORDER BY ts DESC LIMIT 1",
                 "result_now": "367 minutes",
                 "passes_now": false,
-                "evidence": "E42",
+                "evidence": "E44",
                 "spec": {
                   "how": "last",
                   "asset": "silver.inventory",
@@ -586,7 +588,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'gold.fct_network_load' AND metric = 'row_count' AND ts BETWEEN '2026-12-09T16:00:00Z' AND '2026-12-09T20:00:00Z'",
                 "result_now": "0 rows",
                 "passes_now": false,
-                "evidence": "E43",
+                "evidence": "E45",
                 "spec": {
                   "how": "sum",
                   "asset": "gold.fct_network_load",
@@ -604,7 +606,7 @@
                 "sql": "SELECT value AS result FROM metrics WHERE asset = 'gold.fct_network_load' AND metric = 'freshness_min' AND ts BETWEEN '2026-12-09T14:00:00Z' AND '2026-12-09T20:00:00Z' ORDER BY ts DESC LIMIT 1",
                 "result_now": "310 minutes",
                 "passes_now": false,
-                "evidence": "E44",
+                "evidence": "E46",
                 "spec": {
                   "how": "last",
                   "asset": "gold.fct_network_load",
@@ -622,7 +624,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'gold.fct_returns_rate' AND metric = 'row_count' AND ts BETWEEN '2026-12-09T15:00:00Z' AND '2026-12-09T20:00:00Z'",
                 "result_now": "0 rows",
                 "passes_now": false,
-                "evidence": "E45",
+                "evidence": "E47",
                 "spec": {
                   "how": "sum",
                   "asset": "gold.fct_returns_rate",
@@ -640,7 +642,7 @@
                 "sql": "SELECT value AS result FROM metrics WHERE asset = 'gold.fct_returns_rate' AND metric = 'freshness_min' AND ts BETWEEN '2026-12-09T14:00:00Z' AND '2026-12-09T20:00:00Z' ORDER BY ts DESC LIMIT 1",
                 "result_now": "369 minutes",
                 "passes_now": false,
-                "evidence": "E46",
+                "evidence": "E48",
                 "spec": {
                   "how": "last",
                   "asset": "gold.fct_returns_rate",
@@ -665,9 +667,9 @@
             "undo": "in about 10 minutes",
             "approver": "Network team",
             "evidence": [
-              "E17",
-              "E18",
-              "E19"
+              "E19",
+              "E20",
+              "E21"
             ],
             "target": {
               "kind": "config",
@@ -731,8 +733,8 @@
             "undo": "at once",
             "approver": "Owner of bronze.inventory (team-inventory)",
             "evidence": [
-              "E33",
-              "E34"
+              "E35",
+              "E36"
             ],
             "target": {
               "kind": "contain",
@@ -911,9 +913,9 @@
       ]
     },
     {
-      "id": "E17",
+      "id": "E19",
       "calls": [
-        "C167"
+        "C176"
       ],
       "system": "logs",
       "text": "12 connection errors in the log, for example: 2026-12-09T14:10:18Z ERROR [inventory_ingestion_dag] curl: (28) Failed to connect to inventory.partner.example port 443 after 130000 ms: Couldn't conn",
@@ -923,7 +925,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C167",
+          "id": "C176",
           "tool": "search_logs",
           "args": {
             "job": "inventory_ingestion_dag",
@@ -942,9 +944,9 @@
       ]
     },
     {
-      "id": "E18",
+      "id": "E20",
       "calls": [
-        "C159"
+        "C168"
       ],
       "system": "scheduler",
       "text": "6 runs of inventory_ingestion_dag failed with a connection error since 2026-12-09T14:05:00Z",
@@ -954,7 +956,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C159",
+          "id": "C168",
           "tool": "job_runs",
           "args": {
             "job": "inventory_ingestion_dag",
@@ -1004,9 +1006,9 @@
       ]
     },
     {
-      "id": "E19",
+      "id": "E21",
       "calls": [
-        "C161"
+        "C170"
       ],
       "system": "change log",
       "text": "Network rule egress.allow:inventory.partner.example was changed from 443/tcp to removed at 2026-12-09T13:40:00Z (network/firewall.json, NET-710)",
@@ -1016,7 +1018,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C161",
+          "id": "C170",
           "tool": "changes",
           "args": {
             "since": "2026-12-09T02:00:00Z",
@@ -1047,7 +1049,7 @@
       ]
     },
     {
-      "id": "E33",
+      "id": "E35",
       "calls": [
         "C104"
       ],
@@ -1090,7 +1092,7 @@
       ]
     },
     {
-      "id": "E34",
+      "id": "E36",
       "calls": [
         "C044"
       ],
@@ -1133,9 +1135,9 @@
       ]
     },
     {
-      "id": "E35",
+      "id": "E37",
       "calls": [
-        "C186"
+        "C166"
       ],
       "system": "metrics",
       "text": "gold.fct_network_load recorded 0 rows since 2026-12-09T16:00:00Z instead of about 11,361 (11,361 missing)",
@@ -1145,7 +1147,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C186",
+          "id": "C166",
           "tool": "metric_series",
           "args": {
             "asset": "gold.fct_network_load",
@@ -1176,7 +1178,7 @@
       ]
     },
     {
-      "id": "E36",
+      "id": "E38",
       "calls": [
         "C007"
       ],
@@ -1219,7 +1221,7 @@
       ]
     },
     {
-      "id": "E37",
+      "id": "E39",
       "calls": [
         "C188"
       ],
@@ -1249,7 +1251,7 @@
       ]
     },
     {
-      "id": "E38",
+      "id": "E40",
       "calls": [
         "C189"
       ],
@@ -1298,7 +1300,7 @@
       ]
     },
     {
-      "id": "E39",
+      "id": "E41",
       "calls": [
         "C190"
       ],
@@ -1341,7 +1343,7 @@
       ]
     },
     {
-      "id": "E40",
+      "id": "E42",
       "calls": [
         "C191"
       ],
@@ -1384,7 +1386,7 @@
       ]
     },
     {
-      "id": "E41",
+      "id": "E43",
       "calls": [
         "C192"
       ],
@@ -1427,7 +1429,7 @@
       ]
     },
     {
-      "id": "E42",
+      "id": "E44",
       "calls": [
         "C193"
       ],
@@ -1470,7 +1472,7 @@
       ]
     },
     {
-      "id": "E43",
+      "id": "E45",
       "calls": [
         "C194"
       ],
@@ -1513,7 +1515,7 @@
       ]
     },
     {
-      "id": "E44",
+      "id": "E46",
       "calls": [
         "C195"
       ],
@@ -1556,7 +1558,7 @@
       ]
     },
     {
-      "id": "E45",
+      "id": "E47",
       "calls": [
         "C196"
       ],
@@ -1599,7 +1601,7 @@
       ]
     },
     {
-      "id": "E46",
+      "id": "E48",
       "calls": [
         "C197"
       ],
@@ -1661,8 +1663,8 @@
     "queries_refused": 0,
     "guarded_operations": 18,
     "platform_unchanged": true,
-    "fingerprint_before": "d27f9f0e32e871f2",
-    "fingerprint_after": "d27f9f0e32e871f2",
+    "fingerprint_before": "4620db321da54181",
+    "fingerprint_after": "4620db321da54181",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 9
@@ -1720,6 +1722,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "d52a2e1cc8f4d8a02dae1edd65ea18f7a6ee4ccd3f6e89973c69d791cb4273a6"
+    "content_hash": "b658a13fd9cff80aa70dc03e599ddf3dac36125cb5955ec6b1744a3130307e6a"
   }
 }

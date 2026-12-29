@@ -200,8 +200,9 @@ function arrange(map) {
       blocks.forEach((b) => b.ids.forEach(([id, o]) => { y[id] = Math.min(top, Math.max(0, b.sum / b.ids.length)) + o; }));
     }
   }
-  Object.keys(y).forEach((id) => { at[id] = { column: depth[id], row: Math.round(y[id] * 2) / 2 }; });
-  return { at, routes, columns: last + 1, rows };
+  const half = (v) => Math.round(v * 2) / 2, first = Math.min(...Object.values(y).map(half)), end = Math.max(...Object.values(y).map(half));
+  Object.keys(y).forEach((id) => { at[id] = { column: depth[id], row: half(y[id]) - first }; });
+  return { at, routes, columns: last + 1, rows: end - first + 1 };
 }
 function drawMap() {
   const box = $("map"), W = box.clientWidth || 900, H = box.clientHeight || 330, plan = run.plan ??= arrange(run.map);
@@ -257,7 +258,7 @@ function mark(e) {
 }
 function drawFlags() {
   const a = run.map.alert, out = [], causes = Object.fromEntries(run.faults.map((f) => [f.where, f]));
-  const flag = (n, text, cls) => { const w = text.length * 7 + 14; out.push(s("g", { class: `flag ${cls}`, transform: `translate(${n.x - 8} ${n.y + 13})` }, s("rect", { width: w, height: 20 }), s("text", { x: 7, y: 15 }, text))); };
+  const flag = (n, text, cls) => { const w = text.length * 6.6 + 12; out.push(s("g", { class: `flag ${cls}`, transform: `translate(${n.x - 8} ${n.y + 12})` }, s("rect", { width: w, height: 18 }), s("text", { x: 7, y: 14 }, text))); };
   Object.entries(run.view.at).forEach(([id, n]) => {
     const st = run.states[id], f = causes[id];
     if (f) flag(n, `${f.level === "LOW" ? "Starts here" : "Cause"}${run.faults.length > 1 ? ` ${f.fault}` : ""}, since ${clock(f.since)}`, "");

@@ -29,6 +29,7 @@
     },
     "verdict": "incident",
     "verdict_reason": "",
+    "alert_is_false": false,
     "severity": "SEV2",
     "severity_reason": "a production pipeline is degraded",
     "domain": "Missing or extra data",
@@ -44,6 +45,7 @@
       "fault_id": "F1",
       "diagnosis": {
         "root_cause": "Commit 68a2e65 \"perf: limit scan range\". As a result, the edited query keeps the wrong rows, and every table built on it inherits the error.",
+        "behind_alert": true,
         "failure_class": "sql",
         "label": "SQL or transformation error",
         "playbook": "sql_defect",
@@ -632,7 +634,7 @@
     {
       "id": "E15",
       "calls": [
-        "C115"
+        "C164"
       ],
       "system": "git",
       "text": "Commit 68a2e65 \"perf: limit scan range\" changed src/clean/inventory.sql at 2026-12-07T19:41:00Z",
@@ -642,7 +644,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C115",
+          "id": "C164",
           "tool": "commits",
           "args": {
             "since": "2026-12-06T20:00:00Z",
@@ -697,7 +699,7 @@
     {
       "id": "E16",
       "calls": [
-        "C115"
+        "C164"
       ],
       "system": "git",
       "text": "It changes which rows are kept or matched: WHERE event_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY)  →  WHERE event_date > CURRENT_DATE()",
@@ -707,7 +709,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C115",
+          "id": "C164",
           "tool": "commits",
           "args": {
             "since": "2026-12-06T20:00:00Z",
@@ -762,7 +764,7 @@
     {
       "id": "E17",
       "calls": [
-        "C114"
+        "C163"
       ],
       "system": "deployments",
       "text": "It went live on etl-inventory-clean at 2026-12-07T19:48:00Z, just before the trouble began",
@@ -772,7 +774,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C114",
+          "id": "C163",
           "tool": "deployments",
           "args": {
             "service": "etl-inventory-clean",
@@ -809,7 +811,7 @@
     {
       "id": "E18",
       "calls": [
-        "C104"
+        "C153"
       ],
       "system": "scheduler",
       "text": "etl-inventory-clean still finishes without errors while its output is wrong, which is typical of a logic mistake",
@@ -819,7 +821,7 @@
       "specific": false,
       "lookups": [
         {
-          "id": "C104",
+          "id": "C153",
           "tool": "job_runs",
           "args": {
             "job": "etl-inventory-clean",
@@ -1043,7 +1045,7 @@
     {
       "id": "E28",
       "calls": [
-        "C123"
+        "C172"
       ],
       "system": "git",
       "text": "0 later commits touch the same file, so the commit can be undone cleanly",
@@ -1053,7 +1055,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C123",
+          "id": "C172",
           "tool": "commits",
           "args": {
             "since": "2026-12-07T19:41:00Z",
@@ -1078,7 +1080,7 @@
     {
       "id": "E29",
       "calls": [
-        "C124"
+        "C173"
       ],
       "system": "metrics",
       "text": "Check run now: Does clean.inventory have its rows back? 983 rows, needs to be between 23,083 and 31,231 rows",
@@ -1088,7 +1090,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C124",
+          "id": "C173",
           "tool": "metric_series",
           "args": {
             "asset": "clean.inventory",
@@ -1121,7 +1123,7 @@
     {
       "id": "E30",
       "calls": [
-        "C125"
+        "C174"
       ],
       "system": "metrics",
       "text": "Check run now: Does core.fct_revenue have its rows back? 1,302 rows, needs to be between 11,075 and 14,983 rows",
@@ -1131,7 +1133,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C125",
+          "id": "C174",
           "tool": "metric_series",
           "args": {
             "asset": "core.fct_revenue",
@@ -1164,7 +1166,7 @@
     {
       "id": "E31",
       "calls": [
-        "C126"
+        "C175"
       ],
       "system": "cloud quota",
       "text": "Cloud quota: bigquery.slots was at most 43% used over the last 24 hours",
@@ -1174,7 +1176,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C126",
+          "id": "C175",
           "tool": "quota_usage",
           "args": {
             "since": "2026-12-07T06:00:00Z",
@@ -1224,14 +1226,14 @@
     "note": "The agent stops here. It has no ability to carry out any option."
   },
   "safety": {
-    "lookups": 130,
+    "lookups": 179,
     "writes": 0,
     "writes_blocked": 0,
     "queries_refused": 0,
     "guarded_operations": 15,
     "platform_unchanged": true,
-    "fingerprint_before": "74e143a29bb66d15",
-    "fingerprint_after": "74e143a29bb66d15",
+    "fingerprint_before": "47f3d8ba1ac8834b",
+    "fingerprint_after": "47f3d8ba1ac8834b",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 6
@@ -1246,11 +1248,11 @@
     "sources_unavailable": {}
   },
   "usage": {
-    "tool_calls": 130,
+    "tool_calls": 179,
     "tool_calls_by_name": {
-      "metric_series": 77,
-      "metric_names": 13,
-      "job_runs": 12,
+      "metric_series": 116,
+      "metric_names": 18,
+      "job_runs": 17,
       "search_logs": 8,
       "commits": 4,
       "changes": 3,
@@ -1278,6 +1280,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "6efad09a0873248189e1bdd9889dd22e36b8d0ce2bd5d013b744bf9ad51d5f36"
+    "content_hash": "c0aa99d89db431a00890faf2a1398433c60969e18c1cb280059979eac921c343"
   }
 }

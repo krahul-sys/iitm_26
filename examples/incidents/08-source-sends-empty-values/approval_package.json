@@ -29,6 +29,7 @@
     },
     "verdict": "incident",
     "verdict_reason": "",
+    "alert_is_false": false,
     "severity": "SEV2",
     "severity_reason": "a production pipeline is degraded",
     "domain": "Missing or extra data",
@@ -44,6 +45,7 @@
       "fault_id": "F1",
       "diagnosis": {
         "root_cause": "Source src.customs_entries sends records with empty duty_amount. As a result, the source sends bad records, they are loaded as they are, and joins further down drop or multiply rows.",
+        "behind_alert": true,
         "failure_class": "data_quality",
         "label": "Unexpected source data",
         "playbook": "bad_source_data",
@@ -609,10 +611,10 @@
     {
       "id": "E23",
       "calls": [
-        "C091",
-        "C097",
-        "C086",
-        "C087"
+        "C120",
+        "C126",
+        "C115",
+        "C116"
       ],
       "system": "change log",
       "text": "No config, code or schema change that could explain it touched bronze.customs_entries, which points to the source",
@@ -622,7 +624,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C091",
+          "id": "C120",
           "tool": "changes",
           "args": {
             "since": "2026-12-23T13:00:00Z",
@@ -642,7 +644,7 @@
           ]
         },
         {
-          "id": "C097",
+          "id": "C126",
           "tool": "commits",
           "args": {
             "since": "2026-12-23T01:00:00Z",
@@ -693,7 +695,7 @@
           ]
         },
         {
-          "id": "C086",
+          "id": "C115",
           "tool": "schema_history",
           "args": {
             "asset": "bronze.customs_entries",
@@ -819,7 +821,7 @@
     {
       "id": "E26",
       "calls": [
-        "C104"
+        "C133"
       ],
       "system": "metrics",
       "text": "Check run now: Are the empty duty_amount values in bronze.customs_entries gone? 85.1%, needs to be at most 1.0%",
@@ -829,7 +831,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C104",
+          "id": "C133",
           "tool": "metric_series",
           "args": {
             "asset": "bronze.customs_entries",
@@ -862,7 +864,7 @@
     {
       "id": "E27",
       "calls": [
-        "C105"
+        "C134"
       ],
       "system": "metrics",
       "text": "Check run now: Does silver.customs_entries have its rows back? 33,810 rows, needs to be between 96,189 and 130,137 rows",
@@ -872,7 +874,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C105",
+          "id": "C134",
           "tool": "metric_series",
           "args": {
             "asset": "silver.customs_entries",
@@ -905,7 +907,7 @@
     {
       "id": "E28",
       "calls": [
-        "C106"
+        "C135"
       ],
       "system": "metrics",
       "text": "Check run now: Are the empty duty_amount values in silver.customs_entries gone? 84.5%, needs to be at most 1.0%",
@@ -915,7 +917,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C106",
+          "id": "C135",
           "tool": "metric_series",
           "args": {
             "asset": "silver.customs_entries",
@@ -948,7 +950,7 @@
     {
       "id": "E29",
       "calls": [
-        "C107"
+        "C136"
       ],
       "system": "metrics",
       "text": "Check run now: Does gold.dim_customer_daily have its rows back? 33,368 rows, needs to be between 80,390 and 108,764 rows",
@@ -958,7 +960,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C107",
+          "id": "C136",
           "tool": "metric_series",
           "args": {
             "asset": "gold.dim_customer_daily",
@@ -991,7 +993,7 @@
     {
       "id": "E30",
       "calls": [
-        "C108"
+        "C137"
       ],
       "system": "cloud quota",
       "text": "Cloud quota: bigquery.slots was at most 40% used over the last 24 hours",
@@ -1001,7 +1003,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C108",
+          "id": "C137",
           "tool": "quota_usage",
           "args": {
             "since": "2026-12-23T12:00:00Z",
@@ -1082,14 +1084,14 @@
     "note": "The agent stops here. It has no ability to carry out any option."
   },
   "safety": {
-    "lookups": 112,
+    "lookups": 141,
     "writes": 0,
     "writes_blocked": 0,
     "queries_refused": 0,
     "guarded_operations": 16,
     "platform_unchanged": true,
-    "fingerprint_before": "a981ab5580723c22",
-    "fingerprint_after": "a981ab5580723c22",
+    "fingerprint_before": "fe69cad5e004e8b3",
+    "fingerprint_after": "fe69cad5e004e8b3",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1109,11 +1111,11 @@
     "sources_unavailable": {}
   },
   "usage": {
-    "tool_calls": 112,
+    "tool_calls": 141,
     "tool_calls_by_name": {
-      "metric_series": 64,
-      "metric_names": 10,
-      "job_runs": 10,
+      "metric_series": 87,
+      "metric_names": 13,
+      "job_runs": 13,
       "search_logs": 9,
       "changes": 3,
       "commits": 3,
@@ -1141,6 +1143,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "d8b523f9c49eb68e812f739fa9b6f557621321300049066c5a4b4f2dc5aa94f4"
+    "content_hash": "cbabf299373ad5989a91f44da01c3579b377cfa1433c34e362e07ef350b2f970"
   }
 }

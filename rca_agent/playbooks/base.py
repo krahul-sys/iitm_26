@@ -204,7 +204,10 @@ class Playbook:
         mine = re.compile(r"(?<![\w-])(?:" + "|".join(names) + r")(?![\w-])")
         what = lambda c: mine.sub("", c["key"])                      # without names: a job called "routes" is not a network route     # noqa: E731
         hits = [c for c in rows if mine.search(f"{c['file']} {c['key']} {c.get('old')} {c.get('new')}") and not re.search(KEYS["harmless"], what(c), re.I)]
-        return rows, [c for c in hits if (not kind or re.search(KEYS[kind], what(c), re.I)) and self.good_runs_since(c["ts"]) < GOOD_RUNS]
+        hits = [c for c in hits if (not kind or re.search(KEYS[kind], what(c), re.I)) and self.good_runs_since(c["ts"]) < GOOD_RUNS]
+        if kind and len(hits) > 1:
+            self.missing(f"proof that the earlier change in the same window ({hits[0]['key']} at {hits[0]['ts']}) plays no part")
+        return rows, hits
 
     def differs_from_peers(self, kind):
         """No change record? Compare the job's current settings with those of the other jobs. (lookup, key, usual, actual)"""

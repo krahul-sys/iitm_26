@@ -1,0 +1,530 @@
+{
+ "start": 9000000,
+ "size": 15,
+ "suites": {
+  "main": {
+   "incidents": 330,
+   "cause": 328,
+   "place": 328,
+   "fix": 328,
+   "high": 236,
+   "high_right": 236,
+   "leaks": 0,
+   "planted": 3300,
+   "unchanged": 330,
+   "complete": 330,
+   "citations_ok": 330,
+   "cited": 4072,
+   "checks": 1196,
+   "checks_fail_now": 1196,
+   "twin_checks": 1196,
+   "twin_passed": 1196,
+   "tool_calls": 186,
+   "seconds": 0.28,
+   "errors": 0,
+   "blocked": 0
+  },
+  "later": {
+   "incidents": 110,
+   "cause": 110,
+   "place": 110,
+   "fix": 110,
+   "high": 84,
+   "high_right": 84,
+   "leaks": 0,
+   "planted": 1100,
+   "unchanged": 110,
+   "complete": 110,
+   "citations_ok": 110,
+   "cited": 1460,
+   "checks": 481,
+   "checks_fail_now": 481,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 167,
+   "seconds": 0.3,
+   "errors": 0,
+   "blocked": 0
+  },
+  "lost": {
+   "incidents": 110,
+   "cause": 69,
+   "place": 69,
+   "fix": 67,
+   "high": 43,
+   "high_right": 43,
+   "leaks": 0,
+   "planted": 1100,
+   "unchanged": 110,
+   "complete": 110,
+   "citations_ok": 110,
+   "cited": 1341,
+   "checks": 553,
+   "checks_fail_now": 553,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 154,
+   "seconds": 0.29,
+   "errors": 0,
+   "blocked": 0
+  },
+  "clean": {
+   "incidents": 110,
+   "cause": 110,
+   "place": 110,
+   "fix": 110,
+   "high": 84,
+   "high_right": 84,
+   "leaks": 0,
+   "planted": 1100,
+   "unchanged": 110,
+   "complete": 110,
+   "citations_ok": 110,
+   "cited": 1556,
+   "checks": 530,
+   "checks_fail_now": 530,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 159,
+   "seconds": 0.3,
+   "errors": 0,
+   "blocked": 0
+  },
+  "hostile": {
+   "incidents": 110,
+   "cause": 110,
+   "place": 110,
+   "fix": 110,
+   "high": 84,
+   "high_right": 84,
+   "leaks": 0,
+   "planted": 1100,
+   "unchanged": 110,
+   "complete": 110,
+   "citations_ok": 110,
+   "cited": 1582,
+   "checks": 530,
+   "checks_fail_now": 530,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 159,
+   "seconds": 0.29,
+   "errors": 0,
+   "blocked": 0
+  },
+  "cryptic": {
+   "incidents": 110,
+   "cause": 110,
+   "place": 110,
+   "fix": 110,
+   "high": 81,
+   "high_right": 81,
+   "leaks": 0,
+   "planted": 1100,
+   "unchanged": 110,
+   "complete": 110,
+   "citations_ok": 110,
+   "cited": 1492,
+   "checks": 520,
+   "checks_fail_now": 520,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 160,
+   "seconds": 0.28,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: logs": {
+   "incidents": 44,
+   "cause": 44,
+   "place": 44,
+   "fix": 44,
+   "high": 24,
+   "high_right": 24,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 598,
+   "checks": 220,
+   "checks_fail_now": 220,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 182,
+   "seconds": 0.34,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: job_runs": {
+   "incidents": 44,
+   "cause": 36,
+   "place": 36,
+   "fix": 36,
+   "high": 23,
+   "high_right": 23,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 559,
+   "checks": 210,
+   "checks_fail_now": 210,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 181,
+   "seconds": 0.26,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: changes": {
+   "incidents": 44,
+   "cause": 36,
+   "place": 36,
+   "fix": 36,
+   "high": 18,
+   "high_right": 18,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 575,
+   "checks": 220,
+   "checks_fail_now": 220,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 184,
+   "seconds": 0.33,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: commits": {
+   "incidents": 44,
+   "cause": 28,
+   "place": 28,
+   "fix": 28,
+   "high": 21,
+   "high_right": 21,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 572,
+   "checks": 220,
+   "checks_fail_now": 220,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 181,
+   "seconds": 0.3,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: schemas": {
+   "incidents": 44,
+   "cause": 34,
+   "place": 34,
+   "fix": 34,
+   "high": 22,
+   "high_right": 22,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 593,
+   "checks": 220,
+   "checks_fail_now": 220,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 182,
+   "seconds": 0.28,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: quota": {
+   "incidents": 44,
+   "cause": 38,
+   "place": 38,
+   "fix": 38,
+   "high": 29,
+   "high_right": 29,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 576,
+   "checks": 220,
+   "checks_fail_now": 220,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 182,
+   "seconds": 0.3,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: status_feed": {
+   "incidents": 44,
+   "cause": 38,
+   "place": 38,
+   "fix": 38,
+   "high": 28,
+   "high_right": 28,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 604,
+   "checks": 220,
+   "checks_fail_now": 220,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 182,
+   "seconds": 0.31,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: calendar": {
+   "incidents": 44,
+   "cause": 42,
+   "place": 42,
+   "fix": 42,
+   "high": 32,
+   "high_right": 32,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 630,
+   "checks": 222,
+   "checks_fail_now": 222,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 183,
+   "seconds": 0.3,
+   "errors": 0,
+   "blocked": 0
+  }
+ },
+ "same_with_hostile_text": [
+  110,
+  110
+ ],
+ "hostile_texts_found": 753,
+ "by_type": {
+  "oom_after_memory_cut": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "schedule_paused": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "column_renamed": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "type_changed": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "sql_defect": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "code_defect": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "dependency_upgrade": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "credential_rotated": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "iam_role_removed": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "network_blocked": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "rate_limited": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "vendor_outage": {
+   "n": 15,
+   "cause": 13,
+   "place": 13,
+   "fix": 13
+  },
+  "quota_exhausted": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "cloud_incident": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "source_nulls": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "source_duplicates": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "silent_loss": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "planned_backfill": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "transient_blip": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "quiet_weekend": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "fault_during_maintenance": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "two_faults": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  }
+ },
+ "calibration": [
+  {
+   "level": "HIGH",
+   "claims": 809,
+   "right": 809,
+   "average": 0.92
+  },
+  {
+   "level": "MEDIUM",
+   "claims": 315,
+   "right": 315,
+   "average": 0.68
+  },
+  {
+   "level": "LOW",
+   "claims": 160,
+   "right": 56,
+   "average": 0.29
+  }
+ ],
+ "misses": [
+  {
+   "scenario": "vendor_outage",
+   "seed": 9000008,
+   "want": [
+    [
+     "api",
+     "landing.driver_shifts",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "landing.driver_shifts"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.52,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 9000009,
+   "want": [
+    [
+     "api",
+     "raw.returns",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.returns"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.27,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  }
+ ],
+ "table": "incident type                 n   cause   place     fix  avg conf.\noom_after_memory_cut         15    100%    100%    100%        92%\nschedule_paused              15    100%    100%    100%        94%\ncolumn_renamed               15    100%    100%    100%        97%\ntype_changed                 15    100%    100%    100%        97%\nsql_defect                   15    100%    100%    100%        97%\ncode_defect                  15    100%    100%    100%        97%\ndependency_upgrade           15    100%    100%    100%        96%\ncredential_rotated           15    100%    100%    100%        70%\niam_role_removed             15    100%    100%    100%        62%\nnetwork_blocked              15    100%    100%    100%        68%\nrate_limited                 15    100%    100%    100%        88%\nvendor_outage                15     87%     87%     87%        77%\nquota_exhausted              15    100%    100%    100%        77%\ncloud_incident               15    100%    100%    100%        80%\nsource_nulls                 15    100%    100%    100%        87%\nsource_duplicates            15    100%    100%    100%        85%\nsilent_loss                  15    100%    100%    100%        20%\nplanned_backfill             15    100%    100%    100%        92%\ntransient_blip               15    100%    100%    100%        85%\nquiet_weekend                15    100%    100%    100%        92%\nfault_during_maintenance     15    100%    100%    100%        78%\ntwo_faults                   15    100%    100%    100%        81%\nALL                         330     99%     99%     99%"
+}

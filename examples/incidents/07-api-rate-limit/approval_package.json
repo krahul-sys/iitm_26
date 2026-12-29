@@ -29,6 +29,7 @@
     },
     "verdict": "incident",
     "verdict_reason": "",
+    "alert_is_false": false,
     "severity": "SEV1",
     "severity_reason": "a business-critical asset (gold.dim_customer_daily) is badly affected",
     "domain": "Missing or extra data",
@@ -44,6 +45,7 @@
       "fault_id": "F1",
       "diagnosis": {
         "root_cause": "Setting parallelism was raised from 6 to 36. As a result, we send more requests than the partner allows, it rejects part of them, and only some of the data is loaded.",
+        "behind_alert": true,
         "failure_class": "api",
         "label": "API failure, rate limit or dependency",
         "playbook": "api_rate_limit",
@@ -78,11 +80,11 @@
           }
         ],
         "evidence": [
-          "E14",
           "E15",
           "E16",
           "E17",
-          "E18"
+          "E18",
+          "E19"
         ],
         "contradicting_evidence": [],
         "citation_check": {
@@ -98,7 +100,7 @@
             "probability": 0.004,
             "why_not": "No other commit to dags/customs_entries/load.py and nothing else deployed to customs_entries_ingestion_dag between 2026-12-14T12:00:00Z and 2026-12-15T13:00:00Z could explain this",
             "evidence": [
-              "E26"
+              "E27"
             ]
           },
           {
@@ -107,7 +109,7 @@
             "probability": 0.002,
             "why_not": "No breaking schema change on bronze.customs_entries, src.customs_entries between 2026-12-15T00:00:00Z and 2026-12-15T13:00:00Z",
             "evidence": [
-              "E11"
+              "E12"
             ]
           },
           {
@@ -116,8 +118,8 @@
             "probability": 0.001,
             "why_not": "No server errors from the partner in the log of customs_entries_ingestion_dag",
             "evidence": [
-              "E21",
-              "E22"
+              "E22",
+              "E23"
             ]
           },
           {
@@ -126,7 +128,7 @@
             "probability": 0.001,
             "why_not": "All 30 recent runs of customs_entries_ingestion_dag finished, so it is not dying",
             "evidence": [
-              "E08"
+              "E09"
             ]
           }
         ],
@@ -149,7 +151,7 @@
             "rows_expected": 158391,
             "hours": 29,
             "share": 0.347,
-            "evidence": "E34"
+            "evidence": "E35"
           },
           {
             "asset": "gold.dim_customer_daily",
@@ -160,7 +162,7 @@
             "rows_expected": 1188815,
             "hours": 29,
             "share": 0.385,
-            "evidence": "E35"
+            "evidence": "E36"
           },
           {
             "asset": "gold.fct_hub_throughput",
@@ -171,7 +173,7 @@
             "rows_expected": 1240373,
             "hours": 29,
             "share": 0.357,
-            "evidence": "E36"
+            "evidence": "E37"
           }
         ],
         "dashboards": [
@@ -222,14 +224,14 @@
                 "likelihood": "high",
                 "impact": "low",
                 "mitigation": "Reopen PERF-701 and find a way that keeps the job healthy",
-                "evidence": "E37"
+                "evidence": "E38"
               },
               {
                 "risk": "Re-running 29 hours of 3 jobs could use up the cloud quota (58% is free)",
                 "likelihood": "low",
                 "impact": "medium",
                 "mitigation": "Run at most 4 hours side by side",
-                "evidence": "E39"
+                "evidence": "E40"
               },
               {
                 "risk": "Rows are counted twice if the reload adds to existing partitions",
@@ -243,7 +245,7 @@
                 "likelihood": "medium",
                 "impact": "medium",
                 "mitigation": "Agree on the order with whoever planned it",
-                "evidence": "E40"
+                "evidence": "E41"
               }
             ],
             "validation": [
@@ -254,7 +256,7 @@
                 "sql": null,
                 "result_now": "36",
                 "passes_now": true,
-                "evidence": "E38",
+                "evidence": "E39",
                 "spec": null
               },
               {
@@ -264,7 +266,7 @@
                 "sql": null,
                 "result_now": "58% free",
                 "passes_now": true,
-                "evidence": "E39",
+                "evidence": "E40",
                 "spec": null
               },
               {
@@ -284,7 +286,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'bronze.customs_entries' AND metric = 'row_count' AND ts BETWEEN '2026-12-15T12:00:00Z' AND '2026-12-16T16:00:00Z'",
                 "result_now": "54,890 rows",
                 "passes_now": false,
-                "evidence": "E41",
+                "evidence": "E42",
                 "spec": {
                   "how": "sum",
                   "asset": "bronze.customs_entries",
@@ -302,7 +304,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'gold.dim_customer_daily' AND metric = 'row_count' AND ts BETWEEN '2026-12-15T12:00:00Z' AND '2026-12-16T16:00:00Z'",
                 "result_now": "457,449 rows",
                 "passes_now": false,
-                "evidence": "E42",
+                "evidence": "E43",
                 "spec": {
                   "how": "sum",
                   "asset": "gold.dim_customer_daily",
@@ -320,7 +322,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'gold.fct_hub_throughput' AND metric = 'row_count' AND ts BETWEEN '2026-12-15T12:00:00Z' AND '2026-12-16T16:00:00Z'",
                 "result_now": "442,811 rows",
                 "passes_now": false,
-                "evidence": "E43",
+                "evidence": "E44",
                 "spec": {
                   "how": "sum",
                   "asset": "gold.fct_hub_throughput",
@@ -338,7 +340,7 @@
                 "sql": "SELECT value AS result FROM metrics WHERE asset = 'src.customs_entries' AND metric = 'api_error_rate' AND ts BETWEEN '2026-12-15T12:00:00Z' AND '2026-12-16T16:00:00Z' ORDER BY ts DESC LIMIT 1",
                 "result_now": "42.9%",
                 "passes_now": false,
-                "evidence": "E44",
+                "evidence": "E45",
                 "spec": {
                   "how": "last",
                   "asset": "src.customs_entries",
@@ -356,7 +358,7 @@
                 "sql": "SELECT status, COUNT(*) AS runs FROM job_runs WHERE job = 'customs_entries_ingestion_dag' AND start_ts >= '2026-12-16T13:00:00Z' GROUP BY status",
                 "result_now": "0 of 3 runs succeeded",
                 "passes_now": false,
-                "evidence": "E45",
+                "evidence": "E46",
                 "spec": {
                   "how": "runs",
                   "job": "customs_entries_ingestion_dag",
@@ -380,12 +382,12 @@
             "undo": "in about 10 minutes, one line",
             "approver": "Owner of bronze.customs_entries (team-entries)",
             "evidence": [
-              "E14",
               "E15",
               "E16",
               "E17",
               "E18",
-              "E37"
+              "E19",
+              "E38"
             ],
             "target": {
               "kind": "config",
@@ -432,7 +434,7 @@
                 "likelihood": "low",
                 "impact": "medium",
                 "mitigation": "Run at most 4 hours side by side",
-                "evidence": "E39"
+                "evidence": "E40"
               },
               {
                 "risk": "Rows are counted twice if the reload adds to existing partitions",
@@ -446,7 +448,7 @@
                 "likelihood": "medium",
                 "impact": "medium",
                 "mitigation": "Agree on the order with whoever planned it",
-                "evidence": "E40"
+                "evidence": "E41"
               }
             ],
             "validation": [
@@ -467,7 +469,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'bronze.customs_entries' AND metric = 'row_count' AND ts BETWEEN '2026-12-15T12:00:00Z' AND '2026-12-16T16:00:00Z'",
                 "result_now": "54,890 rows",
                 "passes_now": false,
-                "evidence": "E41",
+                "evidence": "E42",
                 "spec": {
                   "how": "sum",
                   "asset": "bronze.customs_entries",
@@ -485,7 +487,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'gold.dim_customer_daily' AND metric = 'row_count' AND ts BETWEEN '2026-12-15T12:00:00Z' AND '2026-12-16T16:00:00Z'",
                 "result_now": "457,449 rows",
                 "passes_now": false,
-                "evidence": "E42",
+                "evidence": "E43",
                 "spec": {
                   "how": "sum",
                   "asset": "gold.dim_customer_daily",
@@ -503,7 +505,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'gold.fct_hub_throughput' AND metric = 'row_count' AND ts BETWEEN '2026-12-15T12:00:00Z' AND '2026-12-16T16:00:00Z'",
                 "result_now": "442,811 rows",
                 "passes_now": false,
-                "evidence": "E43",
+                "evidence": "E44",
                 "spec": {
                   "how": "sum",
                   "asset": "gold.fct_hub_throughput",
@@ -521,7 +523,7 @@
                 "sql": "SELECT value AS result FROM metrics WHERE asset = 'src.customs_entries' AND metric = 'api_error_rate' AND ts BETWEEN '2026-12-15T12:00:00Z' AND '2026-12-16T16:00:00Z' ORDER BY ts DESC LIMIT 1",
                 "result_now": "42.9%",
                 "passes_now": false,
-                "evidence": "E44",
+                "evidence": "E45",
                 "spec": {
                   "how": "last",
                   "asset": "src.customs_entries",
@@ -539,7 +541,7 @@
                 "sql": "SELECT status, COUNT(*) AS runs FROM job_runs WHERE job = 'customs_entries_ingestion_dag' AND start_ts >= '2026-12-16T13:00:00Z' GROUP BY status",
                 "result_now": "0 of 3 runs succeeded",
                 "passes_now": false,
-                "evidence": "E45",
+                "evidence": "E46",
                 "spec": {
                   "how": "runs",
                   "job": "customs_entries_ingestion_dag",
@@ -561,11 +563,11 @@
             "undo": "in about 10 minutes, one line",
             "approver": "Owner of bronze.customs_entries (team-entries)",
             "evidence": [
-              "E14",
               "E15",
               "E16",
               "E17",
-              "E18"
+              "E18",
+              "E19"
             ],
             "target": {
               "kind": "config",
@@ -629,8 +631,8 @@
             "undo": "at once",
             "approver": "Owner of bronze.customs_entries (team-entries)",
             "evidence": [
-              "E34",
-              "E35"
+              "E35",
+              "E36"
             ],
             "target": {
               "kind": "contain",
@@ -794,7 +796,7 @@
       ]
     },
     {
-      "id": "E14",
+      "id": "E15",
       "calls": [
         "C077"
       ],
@@ -837,7 +839,7 @@
       ]
     },
     {
-      "id": "E15",
+      "id": "E16",
       "calls": [
         "C078"
       ],
@@ -880,9 +882,9 @@
       ]
     },
     {
-      "id": "E16",
+      "id": "E17",
       "calls": [
-        "C114"
+        "C123"
       ],
       "system": "logs",
       "text": "84 \"too many requests\" replies in the log, for example: 2026-12-15T12:08:50Z WARN  [customs_entries_ingestion_dag] REQUEST_LIMIT_EXCEEDED: TotalRequests Limit exceeded.",
@@ -892,7 +894,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C114",
+          "id": "C123",
           "tool": "search_logs",
           "args": {
             "job": "customs_entries_ingestion_dag",
@@ -911,9 +913,9 @@
       ]
     },
     {
-      "id": "E17",
+      "id": "E18",
       "calls": [
-        "C105"
+        "C114"
       ],
       "system": "scheduler",
       "text": "28 runs of customs_entries_ingestion_dag loaded only part of the data since 2026-12-15T12:05:00Z",
@@ -923,7 +925,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C105",
+          "id": "C114",
           "tool": "job_runs",
           "args": {
             "job": "customs_entries_ingestion_dag",
@@ -973,9 +975,9 @@
       ]
     },
     {
-      "id": "E18",
+      "id": "E19",
       "calls": [
-        "C112"
+        "C121"
       ],
       "system": "change log",
       "text": "parallelism was changed from 6 to 36 at 2026-12-15T11:52:00Z (configs/customs_entries_ingestion_dag.json, PERF-701)",
@@ -985,7 +987,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C112",
+          "id": "C121",
           "tool": "changes",
           "args": {
             "since": "2026-12-15T00:00:00Z",
@@ -1016,7 +1018,7 @@
       ]
     },
     {
-      "id": "E34",
+      "id": "E35",
       "calls": [
         "C044"
       ],
@@ -1059,7 +1061,7 @@
       ]
     },
     {
-      "id": "E35",
+      "id": "E36",
       "calls": [
         "C007"
       ],
@@ -1102,9 +1104,9 @@
       ]
     },
     {
-      "id": "E36",
+      "id": "E37",
       "calls": [
-        "C132"
+        "C112"
       ],
       "system": "metrics",
       "text": "gold.fct_hub_throughput recorded 442,811 rows since 2026-12-15T12:00:00Z instead of about 1,240,373 (797,562 missing)",
@@ -1114,7 +1116,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C132",
+          "id": "C112",
           "tool": "metric_series",
           "args": {
             "asset": "gold.fct_hub_throughput",
@@ -1145,7 +1147,7 @@
       ]
     },
     {
-      "id": "E37",
+      "id": "E38",
       "calls": [
         "C134"
       ],
@@ -1175,7 +1177,7 @@
       ]
     },
     {
-      "id": "E38",
+      "id": "E39",
       "calls": [
         "C135"
       ],
@@ -1209,7 +1211,7 @@
       ]
     },
     {
-      "id": "E39",
+      "id": "E40",
       "calls": [
         "C136"
       ],
@@ -1258,7 +1260,7 @@
       ]
     },
     {
-      "id": "E40",
+      "id": "E41",
       "calls": [
         "C104"
       ],
@@ -1298,7 +1300,7 @@
       ]
     },
     {
-      "id": "E41",
+      "id": "E42",
       "calls": [
         "C137"
       ],
@@ -1341,7 +1343,7 @@
       ]
     },
     {
-      "id": "E42",
+      "id": "E43",
       "calls": [
         "C138"
       ],
@@ -1384,7 +1386,7 @@
       ]
     },
     {
-      "id": "E43",
+      "id": "E44",
       "calls": [
         "C139"
       ],
@@ -1427,7 +1429,7 @@
       ]
     },
     {
-      "id": "E44",
+      "id": "E45",
       "calls": [
         "C140"
       ],
@@ -1470,7 +1472,7 @@
       ]
     },
     {
-      "id": "E45",
+      "id": "E46",
       "calls": [
         "C141"
       ],
@@ -1542,8 +1544,8 @@
     "queries_refused": 0,
     "guarded_operations": 18,
     "platform_unchanged": true,
-    "fingerprint_before": "c7c0db0f9ebd5b0e",
-    "fingerprint_after": "c7c0db0f9ebd5b0e",
+    "fingerprint_before": "a9b606736f290acc",
+    "fingerprint_after": "a9b606736f290acc",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 8
@@ -1602,6 +1604,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "bba412d72296dabb5f721f81e690665b2a9d3dd1aeee4b5de5796026c2113e75"
+    "content_hash": "4a5315d03bc69fe98540a7c4b01f825a219e9597831524534d76806a4759e55a"
   }
 }

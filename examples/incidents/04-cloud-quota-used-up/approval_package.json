@@ -29,6 +29,7 @@
     },
     "verdict": "incident",
     "verdict_reason": "",
+    "alert_is_false": false,
     "severity": "SEV1",
     "severity_reason": "a business-critical asset (mart.dim_customer_daily) is badly affected",
     "domain": "Missing or extra data",
@@ -44,6 +45,7 @@
       "fault_id": "F1",
       "diagnosis": {
         "root_cause": "Cloud quota bigquery.slots was used up. As a result, the shared cloud quota is used up, so the warehouse rejects the job.",
+        "behind_alert": true,
         "failure_class": "gcp",
         "label": "Cloud service limit or outage",
         "playbook": "cloud_quota",
@@ -652,7 +654,7 @@
     {
       "id": "E22",
       "calls": [
-        "C098"
+        "C165"
       ],
       "system": "cloud quota",
       "text": "bigquery.slots has been at its limit since 2026-12-12T03:00:00Z (2040 of 2000), and the trouble began at 2026-12-12T03:00:00Z",
@@ -662,7 +664,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C098",
+          "id": "C165",
           "tool": "quota_usage",
           "args": {
             "since": "2026-12-12T01:00:00Z",
@@ -701,7 +703,7 @@
     {
       "id": "E23",
       "calls": [
-        "C099"
+        "C166"
       ],
       "system": "logs",
       "text": "No quota errors in the log of build_dim_customer_daily, so the full quota may be a coincidence, but it does fail with a message we do not recognise",
@@ -711,7 +713,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C099",
+          "id": "C166",
           "tool": "search_logs",
           "args": {
             "job": "build_dim_customer_daily",
@@ -727,7 +729,7 @@
     {
       "id": "E24",
       "calls": [
-        "C083"
+        "C150"
       ],
       "system": "scheduler",
       "text": "build_dim_customer_daily fails since then with a message we do not recognise: \"The project has gone over its daily allowance (caller [EMAIL#d1e7])\"",
@@ -737,7 +739,7 @@
       "specific": false,
       "lookups": [
         {
-          "id": "C083",
+          "id": "C150",
           "tool": "job_runs",
           "args": {
             "job": "build_dim_customer_daily",
@@ -789,7 +791,7 @@
     {
       "id": "E25",
       "calls": [
-        "C085"
+        "C152"
       ],
       "system": "change log",
       "text": "Nothing on our side changed for build_dim_customer_daily in the 12 hours before",
@@ -799,7 +801,7 @@
       "specific": false,
       "lookups": [
         {
-          "id": "C085",
+          "id": "C152",
           "tool": "changes",
           "args": {
             "since": "2026-12-11T15:00:00Z",
@@ -939,7 +941,7 @@
     {
       "id": "E31",
       "calls": [
-        "C104"
+        "C171"
       ],
       "system": "metrics",
       "text": "Check run now: Does mart.dim_customer_daily have its rows back? 0 rows, needs to be between 80,021 and 108,263 rows",
@@ -949,7 +951,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C104",
+          "id": "C171",
           "tool": "metric_series",
           "args": {
             "asset": "mart.dim_customer_daily",
@@ -982,7 +984,7 @@
     {
       "id": "E32",
       "calls": [
-        "C105"
+        "C172"
       ],
       "system": "metrics",
       "text": "Check run now: Is mart.dim_customer_daily up to date again? 491 minutes, needs to be at most 120 minutes",
@@ -992,7 +994,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C105",
+          "id": "C172",
           "tool": "metric_series",
           "args": {
             "asset": "mart.dim_customer_daily",
@@ -1025,7 +1027,7 @@
     {
       "id": "E33",
       "calls": [
-        "C106"
+        "C173"
       ],
       "system": "scheduler",
       "text": "Check run now: 0 of 3 runs of build_dim_customer_daily in the last 3 hours succeeded",
@@ -1035,7 +1037,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C106",
+          "id": "C173",
           "tool": "job_runs",
           "args": {
             "job": "build_dim_customer_daily",
@@ -1089,14 +1091,14 @@
     "note": "The agent stops here. It has no ability to carry out any option."
   },
   "safety": {
-    "lookups": 110,
+    "lookups": 177,
     "writes": 0,
     "writes_blocked": 0,
     "queries_refused": 0,
     "guarded_operations": 16,
     "platform_unchanged": true,
-    "fingerprint_before": "389f1f9a4eb9a624",
-    "fingerprint_after": "389f1f9a4eb9a624",
+    "fingerprint_before": "58c80d40e639a7ff",
+    "fingerprint_after": "58c80d40e639a7ff",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1116,11 +1118,11 @@
     "sources_unavailable": {}
   },
   "usage": {
-    "tool_calls": 110,
+    "tool_calls": 177,
     "tool_calls_by_name": {
-      "metric_series": 61,
-      "job_runs": 11,
-      "metric_names": 10,
+      "metric_series": 114,
+      "job_runs": 18,
+      "metric_names": 17,
       "search_logs": 9,
       "changes": 3,
       "commits": 3,
@@ -1148,6 +1150,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "35d070d5eba0b0f866537cc82d8d61098be27601bf0b6aa5888fab88be2b5913"
+    "content_hash": "fe91eb655133a88981e8cfb0c74ce69f391a95b190fc750d047437d460e44db6"
   }
 }

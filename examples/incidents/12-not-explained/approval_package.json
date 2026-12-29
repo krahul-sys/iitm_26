@@ -29,6 +29,7 @@
     },
     "verdict": "incident",
     "verdict_reason": "",
+    "alert_is_false": false,
     "severity": "SEV1",
     "severity_reason": "a business-critical asset (core.fct_revenue) is badly affected",
     "domain": "Missing or extra data",
@@ -44,6 +45,7 @@
       "fault_id": "F1",
       "diagnosis": {
         "root_cause": "Not explained yet. Something at clean.invoices went wrong at 2026-12-18T05:00:00Z, but no explanation has enough evidence behind it (closest: sql defect). An engineer needs to look before anything is changed.",
+        "behind_alert": true,
         "failure_class": "unknown",
         "label": "Unexplained",
         "playbook": null,
@@ -73,11 +75,11 @@
           }
         ],
         "evidence": [
-          "E16",
-          "E17"
+          "E17",
+          "E18"
         ],
         "contradicting_evidence": [
-          "E15"
+          "E16"
         ],
         "citation_check": {
           "cited": 2,
@@ -96,7 +98,7 @@
             "probability": 0.202,
             "why_not": "No other commit to src/clean/invoices.sql and nothing else deployed to etl-invoices-clean between 2026-12-17T05:00:00Z and 2026-12-18T06:00:00Z could explain this",
             "evidence": [
-              "E15"
+              "E16"
             ]
           },
           {
@@ -105,7 +107,7 @@
             "probability": 0.081,
             "why_not": "No breaking schema change on clean.invoices, landing.invoices between 2026-12-17T17:00:00Z and 2026-12-18T06:00:00Z",
             "evidence": [
-              "E08"
+              "E09"
             ]
           },
           {
@@ -114,7 +116,7 @@
             "probability": 0.081,
             "why_not": "No unusual empty or duplicate values in clean.invoices",
             "evidence": [
-              "E21"
+              "E22"
             ]
           },
           {
@@ -123,7 +125,7 @@
             "probability": 0.061,
             "why_not": "All 7 recent runs of etl-invoices-clean finished, so it is not dying",
             "evidence": [
-              "E05"
+              "E06"
             ]
           }
         ],
@@ -144,7 +146,7 @@
             "rows_expected": 35493,
             "hours": 6,
             "share": 0.303,
-            "evidence": "E22"
+            "evidence": "E23"
           },
           {
             "asset": "core.fct_returns_rate",
@@ -155,7 +157,7 @@
             "rows_expected": 29636,
             "hours": 5,
             "share": 0.338,
-            "evidence": "E23"
+            "evidence": "E24"
           },
           {
             "asset": "core.fct_revenue",
@@ -166,7 +168,7 @@
             "rows_expected": 8562,
             "hours": 6,
             "share": 0.314,
-            "evidence": "E24"
+            "evidence": "E25"
           }
         ],
         "dashboards": [
@@ -182,7 +184,7 @@
         "recoverable": {
           "how": "rebuild",
           "text": "Nothing is lost for good: landing.invoices is complete, so clean.invoices can be rebuilt from it.",
-          "evidence": "E25"
+          "evidence": "E26"
         }
       },
       "recommendation": {
@@ -249,7 +251,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'clean.invoices' AND metric = 'row_count' AND ts BETWEEN '2026-12-18T05:00:00Z' AND '2026-12-18T10:00:00Z'",
                 "result_now": "10,758 rows",
                 "passes_now": false,
-                "evidence": "E26",
+                "evidence": "E27",
                 "spec": {
                   "how": "sum",
                   "asset": "clean.invoices",
@@ -267,7 +269,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'core.fct_returns_rate' AND metric = 'row_count' AND ts BETWEEN '2026-12-18T06:00:00Z' AND '2026-12-18T10:00:00Z'",
                 "result_now": "10,017 rows",
                 "passes_now": false,
-                "evidence": "E27",
+                "evidence": "E28",
                 "spec": {
                   "how": "sum",
                   "asset": "core.fct_returns_rate",
@@ -285,7 +287,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'core.fct_revenue' AND metric = 'row_count' AND ts BETWEEN '2026-12-18T05:00:00Z' AND '2026-12-18T10:00:00Z'",
                 "result_now": "2,686 rows",
                 "passes_now": false,
-                "evidence": "E28",
+                "evidence": "E29",
                 "spec": {
                   "how": "sum",
                   "asset": "core.fct_revenue",
@@ -310,9 +312,9 @@
             "undo": "nothing to undo",
             "approver": "On-call data engineer",
             "evidence": [
-              "E22",
               "E23",
-              "E24"
+              "E24",
+              "E25"
             ],
             "target": {
               "kind": "none"
@@ -373,8 +375,8 @@
             "undo": "at once",
             "approver": "Owner of clean.invoices (team-invoices)",
             "evidence": [
-              "E22",
-              "E23"
+              "E23",
+              "E24"
             ],
             "target": {
               "kind": "contain",
@@ -503,9 +505,9 @@
       ]
     },
     {
-      "id": "E15",
+      "id": "E16",
       "calls": [
-        "C093"
+        "C102"
       ],
       "system": "git",
       "text": "No other commit to src/clean/invoices.sql and nothing else deployed to etl-invoices-clean between 2026-12-17T05:00:00Z and 2026-12-18T06:00:00Z could explain this",
@@ -515,7 +517,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C093",
+          "id": "C102",
           "tool": "commits",
           "args": {
             "since": "2026-12-17T05:00:00Z",
@@ -568,9 +570,9 @@
       ]
     },
     {
-      "id": "E16",
+      "id": "E17",
       "calls": [
-        "C082"
+        "C091"
       ],
       "system": "scheduler",
       "text": "etl-invoices-clean still finishes without errors while its output is wrong, which is typical of a logic mistake",
@@ -580,7 +582,7 @@
       "specific": false,
       "lookups": [
         {
-          "id": "C082",
+          "id": "C091",
           "tool": "job_runs",
           "args": {
             "job": "etl-invoices-clean",
@@ -630,7 +632,7 @@
       ]
     },
     {
-      "id": "E17",
+      "id": "E18",
       "calls": [
         "C044"
       ],
@@ -673,7 +675,7 @@
       ]
     },
     {
-      "id": "E22",
+      "id": "E23",
       "calls": [
         "C044"
       ],
@@ -716,9 +718,9 @@
       ]
     },
     {
-      "id": "E23",
+      "id": "E24",
       "calls": [
-        "C108"
+        "C089"
       ],
       "system": "metrics",
       "text": "core.fct_returns_rate recorded 10,017 rows since 2026-12-18T06:00:00Z instead of about 29,636 (19,619 missing)",
@@ -728,7 +730,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C108",
+          "id": "C089",
           "tool": "metric_series",
           "args": {
             "asset": "core.fct_returns_rate",
@@ -759,7 +761,7 @@
       ]
     },
     {
-      "id": "E24",
+      "id": "E25",
       "calls": [
         "C007"
       ],
@@ -802,7 +804,7 @@
       ]
     },
     {
-      "id": "E25",
+      "id": "E26",
       "calls": [
         "C074"
       ],
@@ -845,7 +847,7 @@
       ]
     },
     {
-      "id": "E26",
+      "id": "E27",
       "calls": [
         "C110"
       ],
@@ -888,7 +890,7 @@
       ]
     },
     {
-      "id": "E27",
+      "id": "E28",
       "calls": [
         "C111"
       ],
@@ -931,7 +933,7 @@
       ]
     },
     {
-      "id": "E28",
+      "id": "E29",
       "calls": [
         "C112"
       ],
@@ -993,8 +995,8 @@
     "queries_refused": 0,
     "guarded_operations": 15,
     "platform_unchanged": true,
-    "fingerprint_before": "98662741e643a1ae",
-    "fingerprint_after": "98662741e643a1ae",
+    "fingerprint_before": "0fd43b504c853808",
+    "fingerprint_after": "0fd43b504c853808",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1046,6 +1048,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "2ade56625692b46652941e9e32b1ab76e5dd879fb974da57076f5a80ed14ccac"
+    "content_hash": "2cd981ca81506df565c7547a5f0b2665fa929963721f64d4865a19cf9df56bde"
   }
 }

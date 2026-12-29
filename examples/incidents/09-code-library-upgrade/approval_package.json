@@ -29,6 +29,7 @@
     },
     "verdict": "incident",
     "verdict_reason": "",
+    "alert_is_false": false,
     "severity": "SEV1",
     "severity_reason": "a business-critical asset (mart.fct_cost_per_package) is badly affected",
     "domain": "Missing or extra data",
@@ -44,6 +45,7 @@
       "fault_id": "F1",
       "diagnosis": {
         "root_cause": "Commit 9201204 \"chore: upgrade libraries\". As a result, the new code produces wrong or no output, and every table built on it inherits the error.",
+        "behind_alert": true,
         "failure_class": "code",
         "label": "Application or framework code defect",
         "playbook": "code_defect",
@@ -754,7 +756,7 @@
     {
       "id": "E21",
       "calls": [
-        "C107"
+        "C156"
       ],
       "system": "git",
       "text": "Commit 9201204 \"chore: upgrade libraries\" changed transforms/requirements.txt at 2026-12-09T18:39:00Z",
@@ -764,7 +766,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C107",
+          "id": "C156",
           "tool": "commits",
           "args": {
             "since": "2026-12-08T19:00:00Z",
@@ -819,7 +821,7 @@
     {
       "id": "E22",
       "calls": [
-        "C107"
+        "C156"
       ],
       "system": "git",
       "text": "It changes library versions: dateutil==2.8  →  dateutil==3.0",
@@ -829,7 +831,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C107",
+          "id": "C156",
           "tool": "commits",
           "args": {
             "since": "2026-12-08T19:00:00Z",
@@ -884,7 +886,7 @@
     {
       "id": "E23",
       "calls": [
-        "C106"
+        "C155"
       ],
       "system": "deployments",
       "text": "It went live on transform_int_invoices_with_routes at 2026-12-09T18:42:00Z, just before the trouble began",
@@ -894,7 +896,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C106",
+          "id": "C155",
           "tool": "deployments",
           "args": {
             "service": "transform_int_invoices_with_routes",
@@ -931,7 +933,7 @@
     {
       "id": "E24",
       "calls": [
-        "C094"
+        "C143"
       ],
       "system": "scheduler",
       "text": "transform_int_invoices_with_routes now crashes: \"panic: runtime error: invalid memory address or nil pointer dereference (caller [EMAIL#8c6c])\"",
@@ -941,7 +943,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C094",
+          "id": "C143",
           "tool": "job_runs",
           "args": {
             "job": "transform_int_invoices_with_routes",
@@ -1195,7 +1197,7 @@
     {
       "id": "E34",
       "calls": [
-        "C115"
+        "C164"
       ],
       "system": "git",
       "text": "0 later commits touch the same file, so the commit can be undone cleanly",
@@ -1205,7 +1207,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C115",
+          "id": "C164",
           "tool": "commits",
           "args": {
             "since": "2026-12-09T18:39:00Z",
@@ -1230,7 +1232,7 @@
     {
       "id": "E35",
       "calls": [
-        "C116"
+        "C165"
       ],
       "system": "metrics",
       "text": "Check run now: Does int.invoices_with_routes have its rows back? 0 rows, needs to be between 30,391 and 41,117 rows",
@@ -1240,7 +1242,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C116",
+          "id": "C165",
           "tool": "metric_series",
           "args": {
             "asset": "int.invoices_with_routes",
@@ -1273,7 +1275,7 @@
     {
       "id": "E36",
       "calls": [
-        "C117"
+        "C166"
       ],
       "system": "metrics",
       "text": "Check run now: Is int.invoices_with_routes up to date again? 619 minutes, needs to be at most 120 minutes",
@@ -1283,7 +1285,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C117",
+          "id": "C166",
           "tool": "metric_series",
           "args": {
             "asset": "int.invoices_with_routes",
@@ -1316,7 +1318,7 @@
     {
       "id": "E37",
       "calls": [
-        "C118"
+        "C167"
       ],
       "system": "metrics",
       "text": "Check run now: Does mart.fct_cost_per_package have its rows back? 0 rows, needs to be between 25,588 and 34,620 rows",
@@ -1326,7 +1328,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C118",
+          "id": "C167",
           "tool": "metric_series",
           "args": {
             "asset": "mart.fct_cost_per_package",
@@ -1359,7 +1361,7 @@
     {
       "id": "E38",
       "calls": [
-        "C119"
+        "C168"
       ],
       "system": "metrics",
       "text": "Check run now: Is mart.fct_cost_per_package up to date again? 609 minutes, needs to be at most 120 minutes",
@@ -1369,7 +1371,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C119",
+          "id": "C168",
           "tool": "metric_series",
           "args": {
             "asset": "mart.fct_cost_per_package",
@@ -1402,7 +1404,7 @@
     {
       "id": "E39",
       "calls": [
-        "C120"
+        "C169"
       ],
       "system": "scheduler",
       "text": "Check run now: 0 of 3 runs of transform_int_invoices_with_routes in the last 3 hours succeeded",
@@ -1412,7 +1414,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C120",
+          "id": "C169",
           "tool": "job_runs",
           "args": {
             "job": "transform_int_invoices_with_routes",
@@ -1455,7 +1457,7 @@
     {
       "id": "E40",
       "calls": [
-        "C121"
+        "C170"
       ],
       "system": "cloud quota",
       "text": "Cloud quota: bigquery.slots was at most 40% used over the last 24 hours",
@@ -1465,7 +1467,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C121",
+          "id": "C170",
           "tool": "quota_usage",
           "args": {
             "since": "2026-12-09T04:00:00Z",
@@ -1515,14 +1517,14 @@
     "note": "The agent stops here. It has no ability to carry out any option."
   },
   "safety": {
-    "lookups": 125,
+    "lookups": 174,
     "writes": 0,
     "writes_blocked": 0,
     "queries_refused": 0,
     "guarded_operations": 16,
     "platform_unchanged": true,
-    "fingerprint_before": "e0e06ce34573e7a9",
-    "fingerprint_after": "e0e06ce34573e7a9",
+    "fingerprint_before": "c86974156e9ccbab",
+    "fingerprint_after": "c86974156e9ccbab",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1537,11 +1539,11 @@
     "sources_unavailable": {}
   },
   "usage": {
-    "tool_calls": 125,
+    "tool_calls": 174,
     "tool_calls_by_name": {
-      "metric_series": 72,
-      "job_runs": 12,
-      "metric_names": 11,
+      "metric_series": 111,
+      "job_runs": 17,
+      "metric_names": 16,
       "search_logs": 9,
       "commits": 4,
       "changes": 3,
@@ -1569,6 +1571,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "34437d0ca3ed0780985111a355cd0a1ad696db24c7f5bec98e0468eb48398dd3"
+    "content_hash": "eba00154c41b13b11206f9715b29aeb566cef1a7b5f1a173a12169b8cdae4f49"
   }
 }

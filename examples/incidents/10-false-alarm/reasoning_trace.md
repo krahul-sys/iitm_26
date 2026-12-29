@@ -95,7 +95,7 @@ Every step the agent took, in order. `C###` is a read-only lookup, `E##` is a pi
 - `C083` planned_events() → 3 rows
 - **E02** (from C083): Planned work covers core.fct_returns_rate from 2026-12-27T12:00:00Z to 2026-12-28T19:00:00Z: planned backfill of core.fct_returns_rate for the last 90 days
 - *Decision:* This is a FALSE ALARM: the planned backfill fully explains it, and nothing else is wrong. Severity SEV4 (no action needed on the data). First guess at the domain: Missing or extra data.
-- *Thinking:* Before closing this, a quick look at the rest of the platform, in case the monitor fired for the wrong reason.
+- *Thinking:* An alert shows one symptom. Before going on, a look at the rest of the platform, in case something else is broken too.
 - `C084` metric_names(asset=landing.inventory) → 8 rows
 - `C085` metric_series(asset=landing.inventory, metric=duplicate_rate, since=2026-11-30T13:00:00Z, until=2026-12-28T13:00:00Z) → 672 rows
 - `C086` metric_series(asset=landing.inventory, metric=error_count, since=2026-11-30T13:00:00Z, until=2026-12-28T13:00:00Z) → 672 rows
@@ -166,7 +166,6 @@ Every step the agent took, in order. `C###` is a read-only lookup, `E##` is a pi
 - `C151` metric_series(asset=core.fct_network_load, metric=row_count, since=2026-11-30T13:00:00Z, until=2026-12-28T13:00:00Z) → 672 rows
 - `C152` job_runs(job=etl-fct_network_load, since=2026-12-27T01:00:00Z, until=2026-12-28T13:00:00Z) → 36 rows
 - *Thinking:* Checked 7 assets: 7 normal, 0 not.
-- *Thinking:* Nothing else is wrong.
 
 ## 4. Recommend
 

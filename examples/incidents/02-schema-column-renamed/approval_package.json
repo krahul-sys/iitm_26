@@ -29,6 +29,7 @@
     },
     "verdict": "incident",
     "verdict_reason": "",
+    "alert_is_false": false,
     "severity": "SEV1",
     "severity_reason": "a business-critical asset (mart.fct_hub_throughput) is badly affected",
     "domain": "Missing or extra data",
@@ -44,6 +45,7 @@
       "fault_id": "F1",
       "diagnosis": {
         "root_cause": "Column shipment_id was replaced by shipment_no in raw.shipment_events. As a result, the job no longer finds the column it expects, writes empty values, and joins further down drop those rows.",
+        "behind_alert": true,
         "failure_class": "schema",
         "label": "Schema or data-contract change",
         "playbook": "schema_change",
@@ -669,7 +671,7 @@
     {
       "id": "E09",
       "calls": [
-        "C098"
+        "C157"
       ],
       "system": "schema registry",
       "text": "The schema of raw.shipment_events changed at 2026-12-12T19:00:00Z: column shipment_id was replaced by shipment_no",
@@ -679,7 +681,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C098",
+          "id": "C157",
           "tool": "schema_history",
           "args": {
             "asset": "raw.shipment_events",
@@ -904,7 +906,7 @@
     {
       "id": "E25",
       "calls": [
-        "C113"
+        "C172"
       ],
       "system": "metrics",
       "text": "Check run now: Are the empty shipment_id values in stg.shipment_events gone? 100.0%, needs to be at most 1.0%",
@@ -914,7 +916,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C113",
+          "id": "C172",
           "tool": "metric_series",
           "args": {
             "asset": "stg.shipment_events",
@@ -947,7 +949,7 @@
     {
       "id": "E26",
       "calls": [
-        "C114"
+        "C173"
       ],
       "system": "metrics",
       "text": "Check run now: Does int.routes_with_shipment_events have its rows back? 11,826 rows, needs to be between 76,576 and 103,602 rows",
@@ -957,7 +959,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C114",
+          "id": "C173",
           "tool": "metric_series",
           "args": {
             "asset": "int.routes_with_shipment_events",
@@ -990,7 +992,7 @@
     {
       "id": "E27",
       "calls": [
-        "C115"
+        "C174"
       ],
       "system": "metrics",
       "text": "Check run now: Does mart.fct_hub_throughput have its rows back? 13,514 rows, needs to be between 74,495 and 100,787 rows",
@@ -1000,7 +1002,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C115",
+          "id": "C174",
           "tool": "metric_series",
           "args": {
             "asset": "mart.fct_hub_throughput",
@@ -1033,7 +1035,7 @@
     {
       "id": "E28",
       "calls": [
-        "C116"
+        "C175"
       ],
       "system": "cloud quota",
       "text": "Cloud quota: bigquery.slots was at most 41% used over the last 24 hours",
@@ -1043,7 +1045,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C116",
+          "id": "C175",
           "tool": "quota_usage",
           "args": {
             "since": "2026-12-12T13:00:00Z",
@@ -1093,14 +1095,14 @@
     "note": "The agent stops here. It has no ability to carry out any option."
   },
   "safety": {
-    "lookups": 120,
+    "lookups": 179,
     "writes": 0,
     "writes_blocked": 0,
     "queries_refused": 0,
     "guarded_operations": 15,
     "platform_unchanged": true,
-    "fingerprint_before": "c36e11afa1473545",
-    "fingerprint_after": "c36e11afa1473545",
+    "fingerprint_before": "0ada92a8d5f6e47d",
+    "fingerprint_after": "0ada92a8d5f6e47d",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1120,11 +1122,11 @@
     "sources_unavailable": {}
   },
   "usage": {
-    "tool_calls": 120,
+    "tool_calls": 179,
     "tool_calls_by_name": {
-      "metric_series": 72,
-      "metric_names": 11,
-      "job_runs": 10,
+      "metric_series": 119,
+      "metric_names": 17,
+      "job_runs": 16,
       "search_logs": 8,
       "changes": 3,
       "commits": 3,
@@ -1152,6 +1154,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "a189b9daa5267d6bf9d4132c74d0a0c9f544285528be739896cdf414609e0231"
+    "content_hash": "518d6062a918bb454308d5779e81640a5d417651dac473df426d709db12da73c"
   }
 }

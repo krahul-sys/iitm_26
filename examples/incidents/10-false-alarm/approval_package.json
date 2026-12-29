@@ -29,6 +29,7 @@
     },
     "verdict": "false_alarm",
     "verdict_reason": "the planned backfill fully explains it, and nothing else is wrong",
+    "alert_is_false": true,
     "severity": "SEV4",
     "severity_reason": "no action needed on the data",
     "domain": "Missing or extra data",
@@ -56,6 +57,7 @@
         "confidence_level": "HIGH",
         "confidence_basis": "the signal itself, the calendar, and a check of everything upstream and of the rest of the platform",
         "confidence_limits": [],
+        "behind_alert": true,
         "causal_chain": [
           {
             "step": "Signal",
@@ -365,8 +367,8 @@
     "queries_refused": 0,
     "guarded_operations": 7,
     "platform_unchanged": true,
-    "fingerprint_before": "a4c3541271515fef",
-    "fingerprint_after": "a4c3541271515fef",
+    "fingerprint_before": "159fbeffc199fccb",
+    "fingerprint_after": "159fbeffc199fccb",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 4
@@ -416,6 +418,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "e84a3c520034f442df9b81bcf26c3336fa6d72ad9b0308c73e5fd649439cfe61"
+    "content_hash": "4d12c4a414e466c6edd48523cf1655b278390059c0260568ce15b8dd7c378ada"
   }
 }

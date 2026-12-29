@@ -29,6 +29,7 @@
     },
     "verdict": "incident",
     "verdict_reason": "",
+    "alert_is_false": false,
     "severity": "SEV2",
     "severity_reason": "a production pipeline is degraded",
     "domain": "Missing or extra data",
@@ -44,6 +45,7 @@
       "fault_id": "F1",
       "diagnosis": {
         "root_cause": "Column result_code was replaced by result_code_v2 in landing.delivery_attempts. As a result, the job no longer finds the column it expects, writes empty values, and joins further down drop those rows.",
+        "behind_alert": true,
         "failure_class": "schema",
         "label": "Schema or data-contract change",
         "playbook": "schema_change",
@@ -83,9 +85,9 @@
           }
         ],
         "evidence": [
-          "E12",
-          "E13",
-          "E14"
+          "E15",
+          "E16",
+          "E17"
         ],
         "contradicting_evidence": [],
         "citation_check": {
@@ -101,7 +103,7 @@
             "probability": 0.002,
             "why_not": "No commit to src/clean/delivery_attempts.py and nothing deployed to etl-delivery_attempts-clean between 2026-12-26T14:00:00Z and 2026-12-27T15:00:00Z could explain this",
             "evidence": [
-              "E20"
+              "E23"
             ]
           },
           {
@@ -110,7 +112,7 @@
             "probability": 0.001,
             "why_not": "All 18 recent runs of etl-delivery_attempts-clean finished, so it is not dying",
             "evidence": [
-              "E09"
+              "E12"
             ]
           },
           {
@@ -119,7 +121,7 @@
             "probability": 0.001,
             "why_not": "clean.delivery_attempts is built by src/clean/delivery_attempts.py, which is not SQL",
             "evidence": [
-              "E19"
+              "E22"
             ]
           },
           {
@@ -128,7 +130,7 @@
             "probability": 0.001,
             "why_not": "etl-delivery_attempts-clean still starts on schedule (last run 2026-12-28T05:05:00Z)",
             "evidence": [
-              "E10"
+              "E13"
             ]
           }
         ],
@@ -158,7 +160,7 @@
             "rows_expected": 79181,
             "hours": 17,
             "share": 0.086,
-            "evidence": "E44"
+            "evidence": "E47"
           },
           {
             "asset": "core.fct_on_time_delivery",
@@ -169,7 +171,7 @@
             "rows_expected": 239004,
             "hours": 17,
             "share": 0.292,
-            "evidence": "E45"
+            "evidence": "E48"
           }
         ],
         "dashboards": [
@@ -185,7 +187,7 @@
         "recoverable": {
           "how": "rebuild",
           "text": "Nothing is lost for good: landing.delivery_attempts is complete, so clean.delivery_attempts can be rebuilt from it.",
-          "evidence": "E46"
+          "evidence": "E49"
         }
       },
       "recommendation": {
@@ -235,7 +237,7 @@
                 "likelihood": "low",
                 "impact": "medium",
                 "mitigation": "Run at most 4 hours side by side",
-                "evidence": "E51"
+                "evidence": "E54"
               },
               {
                 "risk": "Rows are counted twice if the reload adds to existing partitions",
@@ -249,7 +251,7 @@
                 "likelihood": "medium",
                 "impact": "medium",
                 "mitigation": "Agree on the order with whoever planned it",
-                "evidence": "E52"
+                "evidence": "E55"
               }
             ],
             "validation": [
@@ -260,7 +262,7 @@
                 "sql": null,
                 "result_now": "61% free",
                 "passes_now": true,
-                "evidence": "E51",
+                "evidence": "E54",
                 "spec": null
               },
               {
@@ -280,7 +282,7 @@
                 "sql": "SELECT MAX(value) AS result FROM metrics WHERE asset = 'clean.delivery_attempts' AND metric = 'null_rate.result_code' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "100.0%",
                 "passes_now": false,
-                "evidence": "E47",
+                "evidence": "E50",
                 "spec": {
                   "how": "max",
                   "asset": "clean.delivery_attempts",
@@ -298,7 +300,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'core.fct_revenue' AND metric = 'row_count' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "6,773 rows",
                 "passes_now": false,
-                "evidence": "E48",
+                "evidence": "E51",
                 "spec": {
                   "how": "sum",
                   "asset": "core.fct_revenue",
@@ -316,7 +318,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'core.fct_on_time_delivery' AND metric = 'row_count' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "69,836 rows",
                 "passes_now": false,
-                "evidence": "E49",
+                "evidence": "E52",
                 "spec": {
                   "how": "sum",
                   "asset": "core.fct_on_time_delivery",
@@ -334,7 +336,7 @@
                 "sql": "SELECT MAX(value) AS result FROM metrics WHERE asset = 'core.fct_on_time_delivery' AND metric = 'duplicate_rate' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "41.8%",
                 "passes_now": false,
-                "evidence": "E50",
+                "evidence": "E53",
                 "spec": {
                   "how": "max",
                   "asset": "core.fct_on_time_delivery",
@@ -360,9 +362,9 @@
             "undo": "in about 20 minutes, one revert",
             "approver": "Code owner of clean.delivery_attempts (team-attempts)",
             "evidence": [
-              "E12",
-              "E13",
-              "E14"
+              "E15",
+              "E16",
+              "E17"
             ],
             "target": {
               "kind": "schema",
@@ -412,7 +414,7 @@
                 "sql": "SELECT MAX(value) AS result FROM metrics WHERE asset = 'clean.delivery_attempts' AND metric = 'null_rate.result_code' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "100.0%",
                 "passes_now": false,
-                "evidence": "E47",
+                "evidence": "E50",
                 "spec": {
                   "how": "max",
                   "asset": "clean.delivery_attempts",
@@ -430,7 +432,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'core.fct_revenue' AND metric = 'row_count' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "6,773 rows",
                 "passes_now": false,
-                "evidence": "E48",
+                "evidence": "E51",
                 "spec": {
                   "how": "sum",
                   "asset": "core.fct_revenue",
@@ -448,7 +450,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'core.fct_on_time_delivery' AND metric = 'row_count' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "69,836 rows",
                 "passes_now": false,
-                "evidence": "E49",
+                "evidence": "E52",
                 "spec": {
                   "how": "sum",
                   "asset": "core.fct_on_time_delivery",
@@ -466,7 +468,7 @@
                 "sql": "SELECT MAX(value) AS result FROM metrics WHERE asset = 'core.fct_on_time_delivery' AND metric = 'duplicate_rate' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "41.8%",
                 "passes_now": false,
-                "evidence": "E50",
+                "evidence": "E53",
                 "spec": {
                   "how": "max",
                   "asset": "core.fct_on_time_delivery",
@@ -491,9 +493,9 @@
             "undo": "not ours to undo",
             "approver": "Owner of clean.delivery_attempts (team-attempts)",
             "evidence": [
-              "E12",
-              "E13",
-              "E14"
+              "E15",
+              "E16",
+              "E17"
             ],
             "target": {
               "kind": "schema",
@@ -556,8 +558,8 @@
             "undo": "at once",
             "approver": "Owner of clean.delivery_attempts (team-attempts)",
             "evidence": [
-              "E44",
-              "E45"
+              "E47",
+              "E48"
             ],
             "target": {
               "kind": "contain",
@@ -576,6 +578,7 @@
       "fault_id": "F2",
       "diagnosis": {
         "root_cause": "Commit a954d7b \"refactor: drop redundant step\". As a result, the new code produces wrong or no output, and every table built on it inherits the error.",
+        "behind_alert": true,
         "failure_class": "code",
         "label": "Application or framework code defect",
         "playbook": "code_defect",
@@ -610,11 +613,11 @@
           }
         ],
         "evidence": [
-          "E37",
-          "E38",
-          "E39",
           "E40",
-          "E41"
+          "E41",
+          "E42",
+          "E43",
+          "E44"
         ],
         "contradicting_evidence": [],
         "citation_check": {
@@ -630,7 +633,7 @@
             "probability": 0.002,
             "why_not": "No breaking schema change on clean.package_scans, landing.package_scans between 2026-12-27T02:00:00Z and 2026-12-27T15:00:00Z",
             "evidence": [
-              "E29"
+              "E32"
             ]
           },
           {
@@ -639,7 +642,7 @@
             "probability": 0.002,
             "why_not": "All 18 recent runs of etl-package_scans-clean finished, so it is not dying",
             "evidence": [
-              "E26"
+              "E29"
             ]
           },
           {
@@ -648,7 +651,7 @@
             "probability": 0.002,
             "why_not": "clean.package_scans is built by src/clean/package_scans.py, which is not SQL",
             "evidence": [
-              "E34"
+              "E37"
             ]
           },
           {
@@ -657,7 +660,7 @@
             "probability": 0.001,
             "why_not": "etl-package_scans-clean still starts on schedule (last run 2026-12-28T05:05:00Z)",
             "evidence": [
-              "E27"
+              "E30"
             ]
           }
         ],
@@ -680,7 +683,7 @@
             "rows_expected": 596277,
             "hours": 17,
             "share": 2.366,
-            "evidence": "E53"
+            "evidence": "E56"
           },
           {
             "asset": "core.fct_returns_rate",
@@ -691,7 +694,7 @@
             "rows_expected": 222625,
             "hours": 16,
             "share": 2.232,
-            "evidence": "E54"
+            "evidence": "E57"
           },
           {
             "asset": "core.fct_on_time_delivery",
@@ -702,7 +705,7 @@
             "rows_expected": 239004,
             "hours": 17,
             "share": 0.292,
-            "evidence": "E45"
+            "evidence": "E48"
           }
         ],
         "dashboards": [
@@ -718,7 +721,7 @@
         "recoverable": {
           "how": "rebuild",
           "text": "Nothing is lost for good: landing.package_scans is complete, so clean.package_scans can be rebuilt from it.",
-          "evidence": "E55"
+          "evidence": "E58"
         }
       },
       "recommendation": {
@@ -761,7 +764,7 @@
                 "likelihood": "low",
                 "impact": "medium",
                 "mitigation": "Run at most 4 hours side by side",
-                "evidence": "E51"
+                "evidence": "E54"
               },
               {
                 "risk": "Rows are counted twice if the reload adds to existing partitions",
@@ -775,7 +778,7 @@
                 "likelihood": "medium",
                 "impact": "medium",
                 "mitigation": "Agree on the order with whoever planned it",
-                "evidence": "E52"
+                "evidence": "E55"
               }
             ],
             "validation": [
@@ -786,7 +789,7 @@
                 "sql": null,
                 "result_now": "0 later commits",
                 "passes_now": true,
-                "evidence": "E56",
+                "evidence": "E59",
                 "spec": null
               },
               {
@@ -796,7 +799,7 @@
                 "sql": null,
                 "result_now": "61% free",
                 "passes_now": true,
-                "evidence": "E51",
+                "evidence": "E54",
                 "spec": null
               },
               {
@@ -816,7 +819,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'clean.package_scans' AND metric = 'row_count' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "1,410,509 rows",
                 "passes_now": false,
-                "evidence": "E57",
+                "evidence": "E60",
                 "spec": {
                   "how": "sum",
                   "asset": "clean.package_scans",
@@ -834,7 +837,7 @@
                 "sql": "SELECT MAX(value) AS result FROM metrics WHERE asset = 'clean.package_scans' AND metric = 'duplicate_rate' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "51.7%",
                 "passes_now": false,
-                "evidence": "E58",
+                "evidence": "E61",
                 "spec": {
                   "how": "max",
                   "asset": "clean.package_scans",
@@ -852,7 +855,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'core.fct_returns_rate' AND metric = 'row_count' AND ts BETWEEN '2026-12-27T15:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "496,833 rows",
                 "passes_now": false,
-                "evidence": "E59",
+                "evidence": "E62",
                 "spec": {
                   "how": "sum",
                   "asset": "core.fct_returns_rate",
@@ -870,7 +873,7 @@
                 "sql": "SELECT MAX(value) AS result FROM metrics WHERE asset = 'core.fct_returns_rate' AND metric = 'duplicate_rate' AND ts BETWEEN '2026-12-27T15:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "46.3%",
                 "passes_now": false,
-                "evidence": "E60",
+                "evidence": "E63",
                 "spec": {
                   "how": "max",
                   "asset": "core.fct_returns_rate",
@@ -888,7 +891,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'core.fct_on_time_delivery' AND metric = 'row_count' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "69,836 rows",
                 "passes_now": false,
-                "evidence": "E49",
+                "evidence": "E52",
                 "spec": {
                   "how": "sum",
                   "asset": "core.fct_on_time_delivery",
@@ -906,7 +909,7 @@
                 "sql": "SELECT MAX(value) AS result FROM metrics WHERE asset = 'core.fct_on_time_delivery' AND metric = 'duplicate_rate' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "41.8%",
                 "passes_now": false,
-                "evidence": "E50",
+                "evidence": "E53",
                 "spec": {
                   "how": "max",
                   "asset": "core.fct_on_time_delivery",
@@ -932,12 +935,12 @@
             "undo": "in about 20 minutes, one more revert",
             "approver": "Code owner of clean.package_scans (team-scans)",
             "evidence": [
-              "E37",
-              "E38",
-              "E39",
               "E40",
               "E41",
-              "E56"
+              "E42",
+              "E43",
+              "E44",
+              "E59"
             ],
             "target": {
               "kind": "commit",
@@ -982,7 +985,7 @@
                 "likelihood": "low",
                 "impact": "medium",
                 "mitigation": "Run at most 4 hours side by side",
-                "evidence": "E51"
+                "evidence": "E54"
               },
               {
                 "risk": "Rows are counted twice if the reload adds to existing partitions",
@@ -996,7 +999,7 @@
                 "likelihood": "medium",
                 "impact": "medium",
                 "mitigation": "Agree on the order with whoever planned it",
-                "evidence": "E52"
+                "evidence": "E55"
               }
             ],
             "validation": [
@@ -1017,7 +1020,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'clean.package_scans' AND metric = 'row_count' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "1,410,509 rows",
                 "passes_now": false,
-                "evidence": "E57",
+                "evidence": "E60",
                 "spec": {
                   "how": "sum",
                   "asset": "clean.package_scans",
@@ -1035,7 +1038,7 @@
                 "sql": "SELECT MAX(value) AS result FROM metrics WHERE asset = 'clean.package_scans' AND metric = 'duplicate_rate' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "51.7%",
                 "passes_now": false,
-                "evidence": "E58",
+                "evidence": "E61",
                 "spec": {
                   "how": "max",
                   "asset": "clean.package_scans",
@@ -1053,7 +1056,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'core.fct_returns_rate' AND metric = 'row_count' AND ts BETWEEN '2026-12-27T15:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "496,833 rows",
                 "passes_now": false,
-                "evidence": "E59",
+                "evidence": "E62",
                 "spec": {
                   "how": "sum",
                   "asset": "core.fct_returns_rate",
@@ -1071,7 +1074,7 @@
                 "sql": "SELECT MAX(value) AS result FROM metrics WHERE asset = 'core.fct_returns_rate' AND metric = 'duplicate_rate' AND ts BETWEEN '2026-12-27T15:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "46.3%",
                 "passes_now": false,
-                "evidence": "E60",
+                "evidence": "E63",
                 "spec": {
                   "how": "max",
                   "asset": "core.fct_returns_rate",
@@ -1089,7 +1092,7 @@
                 "sql": "SELECT SUM(value) AS result FROM metrics WHERE asset = 'core.fct_on_time_delivery' AND metric = 'row_count' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "69,836 rows",
                 "passes_now": false,
-                "evidence": "E49",
+                "evidence": "E52",
                 "spec": {
                   "how": "sum",
                   "asset": "core.fct_on_time_delivery",
@@ -1107,7 +1110,7 @@
                 "sql": "SELECT MAX(value) AS result FROM metrics WHERE asset = 'core.fct_on_time_delivery' AND metric = 'duplicate_rate' AND ts BETWEEN '2026-12-27T14:00:00Z' AND '2026-12-28T06:00:00Z'",
                 "result_now": "41.8%",
                 "passes_now": false,
-                "evidence": "E50",
+                "evidence": "E53",
                 "spec": {
                   "how": "max",
                   "asset": "core.fct_on_time_delivery",
@@ -1132,11 +1135,11 @@
             "undo": "in about 20 minutes",
             "approver": "Code owner of clean.package_scans (team-scans)",
             "evidence": [
-              "E37",
-              "E38",
-              "E39",
               "E40",
-              "E41"
+              "E41",
+              "E42",
+              "E43",
+              "E44"
             ],
             "target": {
               "kind": "commit",
@@ -1199,8 +1202,8 @@
             "undo": "at once",
             "approver": "Owner of clean.package_scans (team-scans)",
             "evidence": [
-              "E53",
-              "E54"
+              "E56",
+              "E57"
             ],
             "target": {
               "kind": "contain",
@@ -1409,9 +1412,9 @@
       ]
     },
     {
-      "id": "E12",
+      "id": "E15",
       "calls": [
-        "C087"
+        "C126"
       ],
       "system": "schema registry",
       "text": "The schema of landing.delivery_attempts changed at 2026-12-27T14:00:00Z: column result_code was replaced by result_code_v2",
@@ -1421,7 +1424,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C087",
+          "id": "C126",
           "tool": "schema_history",
           "args": {
             "asset": "landing.delivery_attempts",
@@ -1472,7 +1475,7 @@
       ]
     },
     {
-      "id": "E13",
+      "id": "E16",
       "calls": [
         "C022"
       ],
@@ -1515,9 +1518,9 @@
       ]
     },
     {
-      "id": "E14",
+      "id": "E17",
       "calls": [
-        "C088"
+        "C127"
       ],
       "system": "logs",
       "text": "16 log lines about a missing or mistyped column, for example: 2026-12-27T14:05:32Z WARN  [etl-delivery_attempts-clean] Unrecognized name: result_code at [14:3]; writing NULL",
@@ -1527,7 +1530,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C088",
+          "id": "C127",
           "tool": "search_logs",
           "args": {
             "job": "etl-delivery_attempts-clean",
@@ -1546,9 +1549,9 @@
       ]
     },
     {
-      "id": "E37",
+      "id": "E40",
       "calls": [
-        "C095"
+        "C134"
       ],
       "system": "git",
       "text": "Commit a954d7b \"refactor: drop redundant step\" changed src/clean/package_scans.py at 2026-12-27T13:48:00Z",
@@ -1558,7 +1561,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C095",
+          "id": "C134",
           "tool": "commits",
           "args": {
             "since": "2026-12-26T14:00:00Z",
@@ -1611,9 +1614,9 @@
       ]
     },
     {
-      "id": "E38",
+      "id": "E41",
       "calls": [
-        "C095"
+        "C134"
       ],
       "system": "git",
       "text": "It changes which rows are kept or matched: df = df.drop_duplicates(subset=['scan_id'])  →  # de-duplication now handled upstream",
@@ -1623,7 +1626,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C095",
+          "id": "C134",
           "tool": "commits",
           "args": {
             "since": "2026-12-26T14:00:00Z",
@@ -1676,9 +1679,9 @@
       ]
     },
     {
-      "id": "E39",
+      "id": "E42",
       "calls": [
-        "C110"
+        "C149"
       ],
       "system": "deployments",
       "text": "It went live on etl-package_scans-clean at 2026-12-27T13:51:00Z, just before the trouble began",
@@ -1688,7 +1691,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C110",
+          "id": "C149",
           "tool": "deployments",
           "args": {
             "service": "etl-package_scans-clean",
@@ -1723,9 +1726,9 @@
       ]
     },
     {
-      "id": "E40",
+      "id": "E43",
       "calls": [
-        "C101"
+        "C140"
       ],
       "system": "scheduler",
       "text": "etl-package_scans-clean still finishes without errors while its output is wrong, which is typical of a logic mistake",
@@ -1735,7 +1738,7 @@
       "specific": false,
       "lookups": [
         {
-          "id": "C101",
+          "id": "C140",
           "tool": "job_runs",
           "args": {
             "job": "etl-package_scans-clean",
@@ -1785,7 +1788,7 @@
       ]
     },
     {
-      "id": "E41",
+      "id": "E44",
       "calls": [
         "C037"
       ],
@@ -1828,9 +1831,9 @@
       ]
     },
     {
-      "id": "E44",
+      "id": "E47",
       "calls": [
-        "C123"
+        "C111"
       ],
       "system": "metrics",
       "text": "core.fct_revenue recorded 6,773 rows since 2026-12-27T14:00:00Z instead of about 79,181 (72,408 missing)",
@@ -1840,7 +1843,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C123",
+          "id": "C111",
           "tool": "metric_series",
           "args": {
             "asset": "core.fct_revenue",
@@ -1871,7 +1874,7 @@
       ]
     },
     {
-      "id": "E45",
+      "id": "E48",
       "calls": [
         "C007"
       ],
@@ -1914,7 +1917,7 @@
       ]
     },
     {
-      "id": "E46",
+      "id": "E49",
       "calls": [
         "C054"
       ],
@@ -1957,9 +1960,9 @@
       ]
     },
     {
-      "id": "E47",
+      "id": "E50",
       "calls": [
-        "C125"
+        "C155"
       ],
       "system": "metrics",
       "text": "Check run now: Are the empty result_code values in clean.delivery_attempts gone? 100.0%, needs to be at most 1.0%",
@@ -1969,7 +1972,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C125",
+          "id": "C155",
           "tool": "metric_series",
           "args": {
             "asset": "clean.delivery_attempts",
@@ -2000,9 +2003,9 @@
       ]
     },
     {
-      "id": "E48",
+      "id": "E51",
       "calls": [
-        "C126"
+        "C156"
       ],
       "system": "metrics",
       "text": "Check run now: Does core.fct_revenue have its rows back? 6,773 rows, needs to be between 67,304 and 91,058 rows",
@@ -2012,7 +2015,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C126",
+          "id": "C156",
           "tool": "metric_series",
           "args": {
             "asset": "core.fct_revenue",
@@ -2043,9 +2046,9 @@
       ]
     },
     {
-      "id": "E49",
+      "id": "E52",
       "calls": [
-        "C127"
+        "C157"
       ],
       "system": "metrics",
       "text": "Check run now: Does core.fct_on_time_delivery have its rows back? 69,836 rows, needs to be between 203,153 and 274,855 rows",
@@ -2055,7 +2058,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C127",
+          "id": "C157",
           "tool": "metric_series",
           "args": {
             "asset": "core.fct_on_time_delivery",
@@ -2086,9 +2089,9 @@
       ]
     },
     {
-      "id": "E50",
+      "id": "E53",
       "calls": [
-        "C128"
+        "C158"
       ],
       "system": "metrics",
       "text": "Check run now: Are the duplicate rows in core.fct_on_time_delivery gone? 41.8%, needs to be at most 1.0%",
@@ -2098,7 +2101,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C128",
+          "id": "C158",
           "tool": "metric_series",
           "args": {
             "asset": "core.fct_on_time_delivery",
@@ -2129,9 +2132,9 @@
       ]
     },
     {
-      "id": "E51",
+      "id": "E54",
       "calls": [
-        "C129"
+        "C159"
       ],
       "system": "cloud quota",
       "text": "Cloud quota: bigquery.slots was at most 39% used over the last 24 hours",
@@ -2141,7 +2144,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C129",
+          "id": "C159",
           "tool": "quota_usage",
           "args": {
             "since": "2026-12-27T06:00:00Z",
@@ -2178,7 +2181,7 @@
       ]
     },
     {
-      "id": "E52",
+      "id": "E55",
       "calls": [
         "C083"
       ],
@@ -2218,7 +2221,7 @@
       ]
     },
     {
-      "id": "E53",
+      "id": "E56",
       "calls": [
         "C044"
       ],
@@ -2261,9 +2264,9 @@
       ]
     },
     {
-      "id": "E54",
+      "id": "E57",
       "calls": [
-        "C137"
+        "C120"
       ],
       "system": "metrics",
       "text": "core.fct_returns_rate recorded 496,833 rows since 2026-12-27T15:00:00Z instead of about 222,625 (274,208 too many)",
@@ -2273,7 +2276,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C137",
+          "id": "C120",
           "tool": "metric_series",
           "args": {
             "asset": "core.fct_returns_rate",
@@ -2304,7 +2307,7 @@
       ]
     },
     {
-      "id": "E55",
+      "id": "E58",
       "calls": [
         "C074"
       ],
@@ -2347,9 +2350,9 @@
       ]
     },
     {
-      "id": "E56",
+      "id": "E59",
       "calls": [
-        "C139"
+        "C160"
       ],
       "system": "git",
       "text": "0 later commits touch the same file, so the commit can be undone cleanly",
@@ -2359,7 +2362,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C139",
+          "id": "C160",
           "tool": "commits",
           "args": {
             "since": "2026-12-27T13:48:00Z",
@@ -2392,9 +2395,9 @@
       ]
     },
     {
-      "id": "E57",
+      "id": "E60",
       "calls": [
-        "C140"
+        "C161"
       ],
       "system": "metrics",
       "text": "Check run now: Does clean.package_scans have its rows back? 1,410,509 rows, needs to be between 506,835 and 685,719 rows",
@@ -2404,7 +2407,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C140",
+          "id": "C161",
           "tool": "metric_series",
           "args": {
             "asset": "clean.package_scans",
@@ -2435,9 +2438,9 @@
       ]
     },
     {
-      "id": "E58",
+      "id": "E61",
       "calls": [
-        "C141"
+        "C162"
       ],
       "system": "metrics",
       "text": "Check run now: Are the duplicate rows in clean.package_scans gone? 51.7%, needs to be at most 1.0%",
@@ -2447,7 +2450,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C141",
+          "id": "C162",
           "tool": "metric_series",
           "args": {
             "asset": "clean.package_scans",
@@ -2478,9 +2481,9 @@
       ]
     },
     {
-      "id": "E59",
+      "id": "E62",
       "calls": [
-        "C142"
+        "C163"
       ],
       "system": "metrics",
       "text": "Check run now: Does core.fct_returns_rate have its rows back? 496,833 rows, needs to be between 189,231 and 256,019 rows",
@@ -2490,7 +2493,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C142",
+          "id": "C163",
           "tool": "metric_series",
           "args": {
             "asset": "core.fct_returns_rate",
@@ -2521,9 +2524,9 @@
       ]
     },
     {
-      "id": "E60",
+      "id": "E63",
       "calls": [
-        "C143"
+        "C164"
       ],
       "system": "metrics",
       "text": "Check run now: Are the duplicate rows in core.fct_returns_rate gone? 46.3%, needs to be at most 1.0%",
@@ -2533,7 +2536,7 @@
       "specific": true,
       "lookups": [
         {
-          "id": "C143",
+          "id": "C164",
           "tool": "metric_series",
           "args": {
             "asset": "core.fct_returns_rate",
@@ -2578,14 +2581,14 @@
     "note": "The agent stops here. It has no ability to carry out any option."
   },
   "safety": {
-    "lookups": 147,
+    "lookups": 168,
     "writes": 0,
     "writes_blocked": 0,
     "queries_refused": 0,
     "guarded_operations": 23,
     "platform_unchanged": true,
-    "fingerprint_before": "1616f9d0cd54d32a",
-    "fingerprint_after": "1616f9d0cd54d32a",
+    "fingerprint_before": "45c28139dc8ca69a",
+    "fingerprint_after": "45c28139dc8ca69a",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 9
@@ -2605,12 +2608,12 @@
     "sources_unavailable": {}
   },
   "usage": {
-    "tool_calls": 147,
+    "tool_calls": 168,
     "tool_calls_by_name": {
-      "metric_series": 82,
+      "metric_series": 98,
+      "job_runs": 16,
       "search_logs": 16,
-      "job_runs": 14,
-      "metric_names": 12,
+      "metric_names": 15,
       "commits": 4,
       "deployments": 4,
       "schema_history": 4,
@@ -2637,6 +2640,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "bd3a74b32713fffcd5d3973e6814f9ceab662f4d4a28c84a8b02b79e6d0a216d"
+    "content_hash": "6f9ce97e5a9b21726e86f3102cc0a32bbd035428c8987e4134b8351ff167e32b"
   }
 }

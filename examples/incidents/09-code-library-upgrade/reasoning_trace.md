@@ -104,10 +104,61 @@ Every step the agent took, in order. `C###` is a read-only lookup, `E##` is a pi
 - *Thinking:* Checked 11 assets: 9 normal, 2 not. Abnormal: int.invoices_with_routes since 19:00, mart.fct_cost_per_package since 19:00.
 - `C093` planned_events() → 2 rows
 - *Decision:* This is a REAL INCIDENT. Severity SEV1 (a business-critical asset (mart.fct_cost_per_package) is badly affected). First guess at the domain: Missing or extra data.
+- *Thinking:* An alert shows one symptom. Before going on, a look at the rest of the platform, in case something else is broken too.
+- `C094` metric_names(asset=raw.shipment_events) → 8 rows
+- `C095` metric_series(asset=raw.shipment_events, metric=duplicate_rate, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C096` metric_series(asset=raw.shipment_events, metric=error_count, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C097` metric_series(asset=raw.shipment_events, metric=freshness_min, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C098` metric_series(asset=raw.shipment_events, metric=job_duration_s, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C099` metric_series(asset=raw.shipment_events, metric=null_rate.event_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C100` metric_series(asset=raw.shipment_events, metric=null_rate.shipment_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C101` metric_series(asset=raw.shipment_events, metric=null_rate.status, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C102` metric_series(asset=raw.shipment_events, metric=row_count, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C103` job_runs(job=ingest_shipment_events, since=2026-12-08T16:00:00Z, until=2026-12-10T04:00:00Z) → 36 rows
+- `C104` metric_names(asset=raw.package_scans) → 8 rows
+- `C105` metric_series(asset=raw.package_scans, metric=duplicate_rate, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C106` metric_series(asset=raw.package_scans, metric=error_count, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C107` metric_series(asset=raw.package_scans, metric=freshness_min, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C108` metric_series(asset=raw.package_scans, metric=job_duration_s, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C109` metric_series(asset=raw.package_scans, metric=null_rate.hub_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C110` metric_series(asset=raw.package_scans, metric=null_rate.scan_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C111` metric_series(asset=raw.package_scans, metric=null_rate.shipment_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C112` metric_series(asset=raw.package_scans, metric=row_count, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C113` job_runs(job=ingest_package_scans, since=2026-12-08T16:00:00Z, until=2026-12-10T04:00:00Z) → 36 rows
+- `C114` metric_names(asset=stg.package_scans) → 8 rows
+- `C115` metric_series(asset=stg.package_scans, metric=duplicate_rate, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C116` metric_series(asset=stg.package_scans, metric=error_count, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C117` metric_series(asset=stg.package_scans, metric=freshness_min, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C118` metric_series(asset=stg.package_scans, metric=job_duration_s, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C119` metric_series(asset=stg.package_scans, metric=null_rate.hub_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C120` metric_series(asset=stg.package_scans, metric=null_rate.scan_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C121` metric_series(asset=stg.package_scans, metric=null_rate.shipment_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C122` metric_series(asset=stg.package_scans, metric=row_count, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C123` job_runs(job=transform_stg_package_scans, since=2026-12-08T16:00:00Z, until=2026-12-10T04:00:00Z) → 36 rows
+- `C124` metric_names(asset=raw.inventory) → 8 rows
+- `C125` metric_series(asset=raw.inventory, metric=duplicate_rate, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C126` metric_series(asset=raw.inventory, metric=error_count, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C127` metric_series(asset=raw.inventory, metric=freshness_min, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C128` metric_series(asset=raw.inventory, metric=job_duration_s, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C129` metric_series(asset=raw.inventory, metric=null_rate.hub_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C130` metric_series(asset=raw.inventory, metric=null_rate.quantity, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C131` metric_series(asset=raw.inventory, metric=null_rate.sku_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C132` metric_series(asset=raw.inventory, metric=row_count, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C133` job_runs(job=ingest_inventory, since=2026-12-08T16:00:00Z, until=2026-12-10T04:00:00Z) → 36 rows
+- `C134` metric_names(asset=mart.fct_hub_throughput) → 7 rows
+- `C135` metric_series(asset=mart.fct_hub_throughput, metric=duplicate_rate, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C136` metric_series(asset=mart.fct_hub_throughput, metric=error_count, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C137` metric_series(asset=mart.fct_hub_throughput, metric=freshness_min, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C138` metric_series(asset=mart.fct_hub_throughput, metric=job_duration_s, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C139` metric_series(asset=mart.fct_hub_throughput, metric=null_rate.event_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C140` metric_series(asset=mart.fct_hub_throughput, metric=null_rate.shipment_id, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C141` metric_series(asset=mart.fct_hub_throughput, metric=row_count, since=2026-11-12T04:00:00Z, until=2026-12-10T04:00:00Z) → 672 rows
+- `C142` job_runs(job=build_fct_hub_throughput, since=2026-12-08T16:00:00Z, until=2026-12-10T04:00:00Z) → 36 rows
+- *Thinking:* Checked 5 assets: 5 normal, 0 not.
 
 ## 2. Investigate
 
-- *Thinking:* mart.fct_cost_per_package depends on 10 upstream assets. Checking each of them, and looking for the first one that went wrong.
+- *Thinking:* mart.fct_cost_per_package depends on 10 upstream assets. Looking for the first one that went wrong.
 - **E03** (from C018): int.invoices_with_routes.error_count is far above normal since 2026-12-10T02:00:00Z (2.88 now, usually about 0; still going on)
 - **E04** (from C019): int.invoices_with_routes.freshness_min is up to 14.1 times normal since 2026-12-09T21:00:00Z (619 now, usually about 43.9; still going on)
 - **E05** (from C024): int.invoices_with_routes.row_count is down to 0% of normal since 2026-12-09T19:00:00Z (0 now, usually about 3,285; still going on)
@@ -116,93 +167,92 @@ Every step the agent took, in order. `C###` is a read-only lookup, `E##` is a pi
 - **E08** (from C009, C010, C011): Trouble starts at int.invoices_with_routes at 2026-12-09T19:00:00Z; what feeds it (stg.invoices, stg.routes) is healthy
 - *Thinking:* The first thing to go wrong was int.invoices_with_routes, at 2026-12-09T19:00:00Z. Everything else follows from it.
 - *Thinking:* Testing 12 possible explanations for int.invoices_with_routes.
-- `C094` job_runs(job=transform_int_invoices_with_routes, since=2026-12-09T17:00:00Z, until=2026-12-10T04:00:00Z) → 11 rows
-- **E09** (+1.0 for job_out_of_resources, from C094): 9 of 11 recent runs of transform_int_invoices_with_routes failed, the first at 2026-12-09T19:05:00Z
-- **E10** (-1.5 for job_out_of_resources, from C094): The error is not about resources: "panic: runtime error: invalid memory address or nil pointer dereference (caller [EMAIL#8c6c])"
-- `C095` search_logs(job=transform_int_invoices_with_routes, pattern=out ?of ?memory|OutOfMemory|exceeded (?:the )?memory|memory limit|heap space|cannot allocate memory|\boom\b|oomkilled|exit(?:ed)?(?: with)?(?: code| status)?:? 137|MemoryError|resources exceeded|SIGKILL|allotted memory|memory (?:pressure|quota)|unable to allocate, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
-- `C096` changes(since=2026-12-09T07:00:00Z, until=2026-12-09T20:00:00Z) → 1 rows
+- `C143` job_runs(job=transform_int_invoices_with_routes, since=2026-12-09T17:00:00Z, until=2026-12-10T04:00:00Z) → 11 rows
+- **E09** (+1.0 for job_out_of_resources, from C143): 9 of 11 recent runs of transform_int_invoices_with_routes failed, the first at 2026-12-09T19:05:00Z
+- **E10** (-1.5 for job_out_of_resources, from C143): The error is not about resources: "panic: runtime error: invalid memory address or nil pointer dereference (caller [EMAIL#8c6c])"
+- `C144` search_logs(job=transform_int_invoices_with_routes, pattern=out ?of ?memory|OutOfMemory|exceeded (?:the )?memory|memory limit|heap space|cannot allocate memory|\boom\b|oomkilled|exit(?:ed)?(?: with)?(?: code| status)?:? 137|MemoryError|resources exceeded|SIGKILL|allotted memory|memory (?:pressure|quota)|unable to allocate, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
+- `C145` changes(since=2026-12-09T07:00:00Z, until=2026-12-09T20:00:00Z) → 1 rows
 - *Hypothesis:* job out of resources: score -0.5 from 1 clues for and 1 against
-- `C097` job_runs(job=transform_int_invoices_with_routes, since=2026-12-08T13:00:00Z, until=2026-12-10T04:00:00Z) → 39 rows
-- **E11** (-3.0 for job_not_scheduled, from C097): transform_int_invoices_with_routes still starts on schedule (last run 2026-12-10T03:05:00Z)
+- `C146` job_runs(job=transform_int_invoices_with_routes, since=2026-12-08T13:00:00Z, until=2026-12-10T04:00:00Z) → 39 rows
+- **E11** (-3.0 for job_not_scheduled, from C146): transform_int_invoices_with_routes still starts on schedule (last run 2026-12-10T03:05:00Z)
 - *Hypothesis:* job not scheduled: score -3.0 from 0 clues for and 1 against
-- `C098` schema_history(asset=int.invoices_with_routes, until=2026-12-10T04:00:00Z) → 1 rows
-- `C099` schema_history(asset=stg.invoices, until=2026-12-10T04:00:00Z) → 1 rows
-- `C100` schema_history(asset=stg.routes, until=2026-12-10T04:00:00Z) → 2 rows
-- **E12** (+0.0 for schema_change, from C100): stg.routes only gained columns ['loaded_by'] at 2026-12-09T14:02:14Z, which is harmless
-- **E13** (-2.5 for schema_change, from C098, C099, C100): No breaking schema change on int.invoices_with_routes, stg.invoices, stg.routes between 2026-12-09T07:00:00Z and 2026-12-09T20:00:00Z
-- `C101` search_logs(job=transform_int_invoices_with_routes, pattern=(?:column|field|name)\b.{0,60}\bnot found|missing (?:column|field)|no such (?:column|field)|un(?:known|recogni[sz]ed) (?:column|field|name)|(?:column|field) .{0,60}does not exist|invalid identifier|cannot (?:be )?cast|type mismatch|(?:could not|cannot|failed to) (?:be )?(?:cast|convert|parse|resolve)[^/]*(?:column|field|name|type|null)|KeyError|schema (?:change|mismatch)|(?:column|field) .{0,60}cannot be resolved|unresolved[_ ]column|invalid input syntax|bad \w+ value|is not recogni[sz]ed|contract failed|missing in definition|expecting \w+ for field, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
+- `C147` schema_history(asset=int.invoices_with_routes, until=2026-12-10T04:00:00Z) → 1 rows
+- `C148` schema_history(asset=stg.invoices, until=2026-12-10T04:00:00Z) → 1 rows
+- `C149` schema_history(asset=stg.routes, until=2026-12-10T04:00:00Z) → 2 rows
+- **E12** (+0.0 for schema_change, from C149): stg.routes only gained columns ['loaded_by'] at 2026-12-09T14:02:14Z, which is harmless
+- **E13** (-2.5 for schema_change, from C147, C148, C149): No breaking schema change on int.invoices_with_routes, stg.invoices, stg.routes between 2026-12-09T07:00:00Z and 2026-12-09T20:00:00Z
+- `C150` search_logs(job=transform_int_invoices_with_routes, pattern=(?:column|field|name)\b.{0,60}\bnot found|missing (?:column|field)|no such (?:column|field)|un(?:known|recogni[sz]ed) (?:column|field|name)|(?:column|field) .{0,60}does not exist|invalid identifier|cannot (?:be )?cast|type mismatch|(?:could not|cannot|failed to) (?:be )?(?:cast|convert|parse|resolve)[^/]*(?:column|field|name|type|null)|KeyError|schema (?:change|mismatch)|(?:column|field) .{0,60}cannot be resolved|unresolved[_ ]column|invalid input syntax|bad \w+ value|is not recogni[sz]ed|contract failed|missing in definition|expecting \w+ for field, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
 - *Hypothesis:* schema change: score -2.5 from 0 clues for and 1 against
-- `C102` search_logs(job=transform_int_invoices_with_routes, pattern=\b401\b|unauthori[sz]ed|invalid[_ ]grant|authentication (?:failed|error)|(?:invalid|expired|rejected|unknown) (?:credentials?|api key|key|token|password)|(?:credentials?|token|key) (?:was |were |is |are |has |have )?(?:rejected|expired|invalid|revoked|not recogni[sz]ed)|login (?:failed|denied)|expired ?token|signature.{0,40}(?:does ?n[o']t match|mismatch|invalid)|invalid.{0,12}signature|(?:incorrect|wrong|bad) (?:username|user name|password|credentials?)|(?:password|authentication).{0,20}fail|invalid credentials|access[_ ]denied|permission[_ ]denied|does not have .{0,60}(?:permission|access|privilege)|missing required role|not (?:authori[sz]ed|allowed) to|forbidden(?!.*quota)|insufficient (?:privileges?|permissions?|scopes?)|no (?:permission|privileges?) (?:to|on|for), since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
-- `C103` search_logs(job=transform_int_invoices_with_routes, pattern=\b401\b|unauthori[sz]ed|invalid[_ ]grant|authentication (?:failed|error)|(?:invalid|expired|rejected|unknown) (?:credentials?|api key|key|token|password)|(?:credentials?|token|key) (?:was |were |is |are |has |have )?(?:rejected|expired|invalid|revoked|not recogni[sz]ed)|login (?:failed|denied)|expired ?token|signature.{0,40}(?:does ?n[o']t match|mismatch|invalid)|invalid.{0,12}signature|(?:incorrect|wrong|bad) (?:username|user name|password|credentials?)|(?:password|authentication).{0,20}fail|invalid credentials|access[_ ]denied|permission[_ ]denied|does not have .{0,60}(?:permission|access|privilege)|missing required role|not (?:authori[sz]ed|allowed) to|forbidden(?!.*quota)|insufficient (?:privileges?|permissions?|scopes?)|no (?:permission|privileges?) (?:to|on|for), until=2026-12-09T18:00:00Z) → 0 rows
-- **E14** (-3.0 for access_denied, from C102): No access errors in the log of transform_int_invoices_with_routes
+- `C151` search_logs(job=transform_int_invoices_with_routes, pattern=\b401\b|unauthori[sz]ed|invalid[_ ]grant|authentication (?:failed|error)|(?:invalid|expired|rejected|unknown) (?:credentials?|api key|key|token|password)|(?:credentials?|token|key) (?:was |were |is |are |has |have )?(?:rejected|expired|invalid|revoked|not recogni[sz]ed)|login (?:failed|denied)|expired ?token|signature.{0,40}(?:does ?n[o']t match|mismatch|invalid)|invalid.{0,12}signature|(?:incorrect|wrong|bad) (?:username|user name|password|credentials?)|(?:password|authentication).{0,20}fail|invalid credentials|access[_ ]denied|permission[_ ]denied|does not have .{0,60}(?:permission|access|privilege)|missing required role|not (?:authori[sz]ed|allowed) to|forbidden(?!.*quota)|insufficient (?:privileges?|permissions?|scopes?)|no (?:permission|privileges?) (?:to|on|for), since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
+- `C152` search_logs(job=transform_int_invoices_with_routes, pattern=\b401\b|unauthori[sz]ed|invalid[_ ]grant|authentication (?:failed|error)|(?:invalid|expired|rejected|unknown) (?:credentials?|api key|key|token|password)|(?:credentials?|token|key) (?:was |were |is |are |has |have )?(?:rejected|expired|invalid|revoked|not recogni[sz]ed)|login (?:failed|denied)|expired ?token|signature.{0,40}(?:does ?n[o']t match|mismatch|invalid)|invalid.{0,12}signature|(?:incorrect|wrong|bad) (?:username|user name|password|credentials?)|(?:password|authentication).{0,20}fail|invalid credentials|access[_ ]denied|permission[_ ]denied|does not have .{0,60}(?:permission|access|privilege)|missing required role|not (?:authori[sz]ed|allowed) to|forbidden(?!.*quota)|insufficient (?:privileges?|permissions?|scopes?)|no (?:permission|privileges?) (?:to|on|for), until=2026-12-09T18:00:00Z) → 0 rows
+- **E14** (-3.0 for access_denied, from C151): No access errors in the log of transform_int_invoices_with_routes
 - *Hypothesis:* access denied: score -3.0 from 0 clues for and 1 against
-- `C104` search_logs(job=transform_int_invoices_with_routes, pattern=timed? ?out|connection refused|could not connect|no route to host|unreachable|name or service not known|could not resolve|ECONNREFUSED|ETIMEDOUT|handshake fail|(?:couldn't|cannot|can't|failed to|unable to) (?:connect|reach|resolve)|connect ?timeout|unknown ?host|no such host|max retries exceeded, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
-- **E15** (-2.5 for no_connection, from C104): No connection errors in the log of transform_int_invoices_with_routes
+- `C153` search_logs(job=transform_int_invoices_with_routes, pattern=timed? ?out|connection refused|could not connect|no route to host|unreachable|name or service not known|could not resolve|ECONNREFUSED|ETIMEDOUT|handshake fail|(?:couldn't|cannot|can't|failed to|unable to) (?:connect|reach|resolve)|connect ?timeout|unknown ?host|no such host|max retries exceeded, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
+- **E15** (-2.5 for no_connection, from C153): No connection errors in the log of transform_int_invoices_with_routes
 - *Hypothesis:* no connection: score -2.5 from 0 clues for and 1 against
-- `C105` search_logs(job=transform_int_invoices_with_routes, pattern=\b429\b|too many requests|rate.?limit|throttl|slow ?down\b|request.?limit|(?:reduce|lower) (?:your )?request rate|(?:calls|requests) per (?:second|minute)|rate exceeded, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
-- **E16** (-2.5 for api_rate_limit, from C105): No rate-limit replies in the log of transform_int_invoices_with_routes
+- `C154` search_logs(job=transform_int_invoices_with_routes, pattern=\b429\b|too many requests|rate.?limit|throttl|slow ?down\b|request.?limit|(?:reduce|lower) (?:your )?request rate|(?:calls|requests) per (?:second|minute)|rate exceeded, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
+- **E16** (-2.5 for api_rate_limit, from C154): No rate-limit replies in the log of transform_int_invoices_with_routes
 - *Hypothesis:* api rate limit: score -2.5 from 0 clues for and 1 against
 - **E17** (-3.0 for partner_outage, from C003): int.invoices_with_routes does not load from an outside partner
 - *Hypothesis:* partner outage: score -3.0 from 0 clues for and 1 against
 - **E18** (-3.0 for sql_defect, from C003): int.invoices_with_routes is built by transforms/int_invoices_with_routes.py, which is not SQL
 - *Hypothesis:* sql defect: score -3.0 from 0 clues for and 1 against
-- `C106` deployments(service=transform_int_invoices_with_routes, since=2026-12-08T19:00:00Z, until=2026-12-09T20:00:00Z) → 3 rows
-- `C107` commits(since=2026-12-08T19:00:00Z, until=2026-12-09T20:00:00Z) → 5 rows
-- `C108` job_runs(job=transform_int_invoices_with_routes, since=2026-12-08T07:00:00Z, until=2026-12-10T04:00:00Z) → 45 rows
-- **E19** (+0.0 for code_defect, from C107): Commit c3dacf7 "refactor: stricter amount check" touches this job, but it was live for 6 good runs before the trouble began
-- **E20** (+0.0 for code_defect, from C107): Commit 3052c71 "chore: update header" touches this job, but it only changes comments or layout
-- **E21** (+2.5 for code_defect, from C107): Commit 9201204 "chore: upgrade libraries" changed transforms/requirements.txt at 2026-12-09T18:39:00Z
-- **E22** (+1.5 for code_defect, from C107): It changes library versions: dateutil==2.8  →  dateutil==3.0
-- **E23** (+1.0 for code_defect, from C106): It went live on transform_int_invoices_with_routes at 2026-12-09T18:42:00Z, just before the trouble began
-- **E24** (+1.5 for code_defect, from C094): transform_int_invoices_with_routes now crashes: "panic: runtime error: invalid memory address or nil pointer dereference (caller [EMAIL#8c6c])"
+- `C155` deployments(service=transform_int_invoices_with_routes, since=2026-12-08T19:00:00Z, until=2026-12-09T20:00:00Z) → 3 rows
+- `C156` commits(since=2026-12-08T19:00:00Z, until=2026-12-09T20:00:00Z) → 5 rows
+- `C157` job_runs(job=transform_int_invoices_with_routes, since=2026-12-08T07:00:00Z, until=2026-12-10T04:00:00Z) → 45 rows
+- **E19** (+0.0 for code_defect, from C156): Commit c3dacf7 "refactor: stricter amount check" touches this job, but it was live for 6 good runs before the trouble began
+- **E20** (+0.0 for code_defect, from C156): Commit 3052c71 "chore: update header" touches this job, but it only changes comments or layout
+- **E21** (+2.5 for code_defect, from C156): Commit 9201204 "chore: upgrade libraries" changed transforms/requirements.txt at 2026-12-09T18:39:00Z
+- **E22** (+1.5 for code_defect, from C156): It changes library versions: dateutil==2.8  →  dateutil==3.0
+- **E23** (+1.0 for code_defect, from C155): It went live on transform_int_invoices_with_routes at 2026-12-09T18:42:00Z, just before the trouble began
+- **E24** (+1.5 for code_defect, from C143): transform_int_invoices_with_routes now crashes: "panic: runtime error: invalid memory address or nil pointer dereference (caller [EMAIL#8c6c])"
 - **E25** (+1.0 for code_defect, from C024): The output fits a logic change: int.invoices_with_routes.row_count is down to 0% of normal since 2026-12-09T19:00:00Z (0 now, usually about 3,285; still going on)
 - *Hypothesis:* code defect: score +6.8 from 5 clues for and 0 against
-- `C109` quota_usage(since=2026-12-09T17:00:00Z, until=2026-12-10T04:00:00Z) → 24 rows
-- `C110` search_logs(job=transform_int_invoices_with_routes, pattern=quota (?:exceeded|exhausted|reached)|exceeded .{0,40}(?:quota|limit)|resource[_ ]?exhausted|out of quota|(?:usage|project|slot|query|account|service|concurrency|capacity|cpu) (?:limit|maximum).{0,30}(?:reached|exceeded), since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
-- **E26** (-2.5 for cloud_quota, from C109): bigquery.load_jobs was used up for a short while at 2026-12-09T19:00:00Z, but has had room since, while the trouble goes on
+- `C158` quota_usage(since=2026-12-09T17:00:00Z, until=2026-12-10T04:00:00Z) → 24 rows
+- `C159` search_logs(job=transform_int_invoices_with_routes, pattern=quota (?:exceeded|exhausted|reached)|exceeded .{0,40}(?:quota|limit)|resource[_ ]?exhausted|out of quota|(?:usage|project|slot|query|account|service|concurrency|capacity|cpu) (?:limit|maximum).{0,30}(?:reached|exceeded), since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
+- **E26** (-2.5 for cloud_quota, from C158): bigquery.load_jobs was used up for a short while at 2026-12-09T19:00:00Z, but has had room since, while the trouble goes on
 - *Hypothesis:* cloud quota: score -2.5 from 0 clues for and 1 against
-- `C111` status_feed(since=2026-12-09T13:00:00Z, until=2026-12-10T04:00:00Z) → 1 rows
-- **E27** (-2.5 for cloud_incident, from C111): The status page shows no open incident for BigQuery
-- `C112` search_logs(job=transform_int_invoices_with_routes, pattern=backendError|internal error|(?:currently |temporarily )(?:unavailable|degraded)|service unavailable|\b503\b|(?:please )?try again|retry(?:ing)? the job|\bUNAVAILABLE\b, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
+- `C160` status_feed(since=2026-12-09T13:00:00Z, until=2026-12-10T04:00:00Z) → 1 rows
+- **E27** (-2.5 for cloud_incident, from C160): The status page shows no open incident for BigQuery
+- `C161` search_logs(job=transform_int_invoices_with_routes, pattern=backendError|internal error|(?:currently |temporarily )(?:unavailable|degraded)|service unavailable|\b503\b|(?:please )?try again|retry(?:ing)? the job|\bUNAVAILABLE\b, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
 - *Hypothesis:* cloud incident: score -2.5 from 0 clues for and 1 against
 - **E28** (-2.5 for bad_source_data, from C017, C021, C022, C023): No unusual empty or duplicate values in int.invoices_with_routes
-- **E29** (-1.5 for bad_source_data, from C096, C107, C098, C099, C100): Something changed on our side just before: commit 9201204
-- **E30** (-1.5 for bad_source_data, from C094): transform_int_invoices_with_routes has unsuccessful runs, while bad data normally loads without errors
-- `C113` search_logs(job=transform_int_invoices_with_routes, pattern=dq_check|not_null|data quality|contains NULL|duplicate values|uniqueness|expectation .{0,20}failed|constraint .{0,30}(?:failed|violat)|failure in test|expect_column|missing_percent|duplicate_count|unique_, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
+- **E29** (-1.5 for bad_source_data, from C145, C156, C147, C148, C149): Something changed on our side just before: commit 9201204
+- **E30** (-1.5 for bad_source_data, from C143): transform_int_invoices_with_routes has unsuccessful runs, while bad data normally loads without errors
+- `C162` search_logs(job=transform_int_invoices_with_routes, pattern=dq_check|not_null|data quality|contains NULL|duplicate values|uniqueness|expectation .{0,20}failed|constraint .{0,30}(?:failed|violat)|failure in test|expect_column|missing_percent|duplicate_count|unique_, since=2026-12-09T18:00:00Z, until=2026-12-10T04:00:00Z) → 0 rows
 - *Hypothesis:* bad source data: score -5.5 from 0 clues for and 3 against
 
 ## 3. Diagnose
 
-- `C114` past_incidents() → 11 rows
+- `C163` past_incidents() → 11 rows
 - *Decision:* ROOT CAUSE: Commit 9201204 "chore: upgrade libraries". As a result, the new code produces wrong or no output, and every table built on it inherits the error. Confidence 97% (HIGH): 5 clues from 4 independent systems (deployments, git, metrics, scheduler).
 - *Thinking:* The next best explanation was job out of resources (0.5%): The error is not about resources: "panic: runtime error: invalid memory address or nil pointer dereference (caller [EMAIL#8c6c])".
 
 ## 4. Recommend
 
-- *Thinking:* Checked 0 assets: 0 normal, 0 not.
 - **E31** (from C024): int.invoices_with_routes recorded 0 rows since 2026-12-09T19:00:00Z instead of about 35,754 (35,754 missing)
 - **E32** (from C007): mart.fct_cost_per_package recorded 0 rows since 2026-12-09T19:00:00Z instead of about 30,104 (30,104 missing)
 - **E33** (from C044, C054): The input of int.invoices_with_routes (stg.invoices, stg.routes) is complete, so nothing is lost for good
-- `C115` commits(since=2026-12-09T18:39:00Z, until=2026-12-10T04:00:00Z) → 1 rows
-- **E34** (from C115): 0 later commits touch the same file, so the commit can be undone cleanly
-- `C116` metric_series(asset=int.invoices_with_routes, metric=row_count, since=2026-12-09T19:00:00Z, until=2026-12-10T04:00:00Z) → 10 rows
-- **E35** (from C116): Check run now: Does int.invoices_with_routes have its rows back? 0 rows, needs to be between 30,391 and 41,117 rows
-- `C117` metric_series(asset=int.invoices_with_routes, metric=freshness_min, since=2026-12-09T19:00:00Z, until=2026-12-10T04:00:00Z) → 10 rows
-- **E36** (from C117): Check run now: Is int.invoices_with_routes up to date again? 619 minutes, needs to be at most 120 minutes
-- `C118` metric_series(asset=mart.fct_cost_per_package, metric=row_count, since=2026-12-09T19:00:00Z, until=2026-12-10T04:00:00Z) → 10 rows
-- **E37** (from C118): Check run now: Does mart.fct_cost_per_package have its rows back? 0 rows, needs to be between 25,588 and 34,620 rows
-- `C119` metric_series(asset=mart.fct_cost_per_package, metric=freshness_min, since=2026-12-09T19:00:00Z, until=2026-12-10T04:00:00Z) → 10 rows
-- **E38** (from C119): Check run now: Is mart.fct_cost_per_package up to date again? 609 minutes, needs to be at most 120 minutes
-- `C120` job_runs(job=transform_int_invoices_with_routes, since=2026-12-10T01:00:00Z, until=2026-12-10T04:00:00Z) → 3 rows
-- **E39** (from C120): Check run now: 0 of 3 runs of transform_int_invoices_with_routes in the last 3 hours succeeded
-- `C121` quota_usage(since=2026-12-09T04:00:00Z, until=2026-12-10T04:00:00Z) → 50 rows
-- **E40** (from C121): Cloud quota: bigquery.slots was at most 40% used over the last 24 hours
+- `C164` commits(since=2026-12-09T18:39:00Z, until=2026-12-10T04:00:00Z) → 1 rows
+- **E34** (from C164): 0 later commits touch the same file, so the commit can be undone cleanly
+- `C165` metric_series(asset=int.invoices_with_routes, metric=row_count, since=2026-12-09T19:00:00Z, until=2026-12-10T04:00:00Z) → 10 rows
+- **E35** (from C165): Check run now: Does int.invoices_with_routes have its rows back? 0 rows, needs to be between 30,391 and 41,117 rows
+- `C166` metric_series(asset=int.invoices_with_routes, metric=freshness_min, since=2026-12-09T19:00:00Z, until=2026-12-10T04:00:00Z) → 10 rows
+- **E36** (from C166): Check run now: Is int.invoices_with_routes up to date again? 619 minutes, needs to be at most 120 minutes
+- `C167` metric_series(asset=mart.fct_cost_per_package, metric=row_count, since=2026-12-09T19:00:00Z, until=2026-12-10T04:00:00Z) → 10 rows
+- **E37** (from C167): Check run now: Does mart.fct_cost_per_package have its rows back? 0 rows, needs to be between 25,588 and 34,620 rows
+- `C168` metric_series(asset=mart.fct_cost_per_package, metric=freshness_min, since=2026-12-09T19:00:00Z, until=2026-12-10T04:00:00Z) → 10 rows
+- **E38** (from C168): Check run now: Is mart.fct_cost_per_package up to date again? 609 minutes, needs to be at most 120 minutes
+- `C169` job_runs(job=transform_int_invoices_with_routes, since=2026-12-10T01:00:00Z, until=2026-12-10T04:00:00Z) → 3 rows
+- **E39** (from C169): Check run now: 0 of 3 runs of transform_int_invoices_with_routes in the last 3 hours succeeded
+- `C170` quota_usage(since=2026-12-09T04:00:00Z, until=2026-12-10T04:00:00Z) → 50 rows
+- **E40** (from C170): Cloud quota: bigquery.slots was at most 40% used over the last 24 hours
 - *Thinking:* Ran the 5 checks for "is it fixed?" now. All of them fail, as they should while the incident is going on.
 - *Decision:* Recommended for F1: Undo commit 9201204. Revert "chore: upgrade libraries", deploy transform_int_invoices_with_routes again, then bring back the affected hours. Data right again in about 45 minutes; can be undone in about 20 minutes, one more revert.
-- `C122` changes(since=2026-12-09T07:00:00Z, until=2026-12-10T04:00:00Z) → 1 rows
-- `C123` commits(since=2026-12-09T07:00:00Z, until=2026-12-10T04:00:00Z) → 5 rows
-- `C124` deployments(since=2026-12-09T07:00:00Z, until=2026-12-10T04:00:00Z) → 4 rows
-- `C125` status_feed(since=2026-12-09T07:00:00Z, until=2026-12-10T04:00:00Z) → 1 rows
+- `C171` changes(since=2026-12-09T07:00:00Z, until=2026-12-10T04:00:00Z) → 1 rows
+- `C172` commits(since=2026-12-09T07:00:00Z, until=2026-12-10T04:00:00Z) → 5 rows
+- `C173` deployments(since=2026-12-09T07:00:00Z, until=2026-12-10T04:00:00Z) → 4 rows
+- `C174` status_feed(since=2026-12-09T07:00:00Z, until=2026-12-10T04:00:00Z) → 1 rows
 
 ## 5. Prepare the approval package
 

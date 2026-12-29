@@ -113,92 +113,142 @@ Every step the agent took, in order. `C###` is a read-only lookup, `E##` is a pi
 - *Thinking:* Checked 13 assets: 11 normal, 2 not. Abnormal: clean.inventory since 20:00, core.fct_revenue since 20:00.
 - `C103` planned_events() → 3 rows
 - *Decision:* This is a REAL INCIDENT. Severity SEV2 (a production pipeline is degraded). First guess at the domain: Missing or extra data.
+- *Thinking:* An alert shows one symptom. Before going on, a look at the rest of the platform, in case something else is broken too.
+- `C104` metric_names(asset=landing.invoices) → 8 rows
+- `C105` metric_series(asset=landing.invoices, metric=duplicate_rate, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C106` metric_series(asset=landing.invoices, metric=error_count, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C107` metric_series(asset=landing.invoices, metric=freshness_min, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C108` metric_series(asset=landing.invoices, metric=job_duration_s, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C109` metric_series(asset=landing.invoices, metric=null_rate.account_id, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C110` metric_series(asset=landing.invoices, metric=null_rate.amount, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C111` metric_series(asset=landing.invoices, metric=null_rate.invoice_id, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C112` metric_series(asset=landing.invoices, metric=row_count, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C113` job_runs(job=etl-invoices-load, since=2026-12-06T18:00:00Z, until=2026-12-08T06:00:00Z) → 36 rows
+- `C114` metric_names(asset=clean.invoices) → 8 rows
+- `C115` metric_series(asset=clean.invoices, metric=duplicate_rate, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C116` metric_series(asset=clean.invoices, metric=error_count, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C117` metric_series(asset=clean.invoices, metric=freshness_min, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C118` metric_series(asset=clean.invoices, metric=job_duration_s, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C119` metric_series(asset=clean.invoices, metric=null_rate.account_id, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C120` metric_series(asset=clean.invoices, metric=null_rate.amount, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C121` metric_series(asset=clean.invoices, metric=null_rate.invoice_id, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C122` metric_series(asset=clean.invoices, metric=row_count, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C123` job_runs(job=etl-invoices-clean, since=2026-12-06T18:00:00Z, until=2026-12-08T06:00:00Z) → 36 rows
+- `C124` metric_names(asset=landing.shipment_events) → 8 rows
+- `C125` metric_series(asset=landing.shipment_events, metric=duplicate_rate, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C126` metric_series(asset=landing.shipment_events, metric=error_count, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C127` metric_series(asset=landing.shipment_events, metric=freshness_min, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C128` metric_series(asset=landing.shipment_events, metric=job_duration_s, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C129` metric_series(asset=landing.shipment_events, metric=null_rate.event_id, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C130` metric_series(asset=landing.shipment_events, metric=null_rate.shipment_id, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C131` metric_series(asset=landing.shipment_events, metric=null_rate.status, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C132` metric_series(asset=landing.shipment_events, metric=row_count, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C133` job_runs(job=etl-shipment_events-load, since=2026-12-06T18:00:00Z, until=2026-12-08T06:00:00Z) → 36 rows
+- `C134` metric_names(asset=clean.shipment_events) → 8 rows
+- `C135` metric_series(asset=clean.shipment_events, metric=duplicate_rate, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C136` metric_series(asset=clean.shipment_events, metric=error_count, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C137` metric_series(asset=clean.shipment_events, metric=freshness_min, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C138` metric_series(asset=clean.shipment_events, metric=job_duration_s, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C139` metric_series(asset=clean.shipment_events, metric=null_rate.event_id, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C140` metric_series(asset=clean.shipment_events, metric=null_rate.shipment_id, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C141` metric_series(asset=clean.shipment_events, metric=null_rate.status, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C142` metric_series(asset=clean.shipment_events, metric=row_count, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C143` job_runs(job=etl-shipment_events-clean, since=2026-12-06T18:00:00Z, until=2026-12-08T06:00:00Z) → 36 rows
+- `C144` metric_names(asset=core.fct_invoice_aging) → 7 rows
+- `C145` metric_series(asset=core.fct_invoice_aging, metric=duplicate_rate, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C146` metric_series(asset=core.fct_invoice_aging, metric=error_count, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C147` metric_series(asset=core.fct_invoice_aging, metric=freshness_min, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C148` metric_series(asset=core.fct_invoice_aging, metric=job_duration_s, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C149` metric_series(asset=core.fct_invoice_aging, metric=null_rate.account_id, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C150` metric_series(asset=core.fct_invoice_aging, metric=null_rate.invoice_id, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C151` metric_series(asset=core.fct_invoice_aging, metric=row_count, since=2026-11-10T06:00:00Z, until=2026-12-08T06:00:00Z) → 672 rows
+- `C152` job_runs(job=etl-fct_invoice_aging, since=2026-12-06T18:00:00Z, until=2026-12-08T06:00:00Z) → 36 rows
+- *Thinking:* Checked 5 assets: 5 normal, 0 not.
 
 ## 2. Investigate
 
-- *Thinking:* core.fct_revenue depends on 12 upstream assets. Checking each of them, and looking for the first one that went wrong.
+- *Thinking:* core.fct_revenue depends on 12 upstream assets. Looking for the first one that went wrong.
 - **E02** (from C044): clean.inventory.row_count is down to 3% of normal since 2026-12-07T20:00:00Z (93.9 now, usually about 2,715; still going on)
 - **E03** (from C007): core.fct_revenue.row_count is down to 10% of normal since 2026-12-07T20:00:00Z (131 now, usually about 1,325; still going on)
 - **E04** (from C009, C010, C011): Trouble starts at clean.inventory at 2026-12-07T20:00:00Z; what feeds it (landing.inventory) is healthy
 - *Thinking:* The first thing to go wrong was clean.inventory, at 2026-12-07T20:00:00Z. Everything else follows from it.
 - *Thinking:* Testing 12 possible explanations for clean.inventory.
-- `C104` job_runs(job=etl-inventory-clean, since=2026-12-07T18:00:00Z, until=2026-12-08T06:00:00Z) → 12 rows
-- **E05** (-2.5 for job_out_of_resources, from C104): All 12 recent runs of etl-inventory-clean finished, so it is not dying
+- `C153` job_runs(job=etl-inventory-clean, since=2026-12-07T18:00:00Z, until=2026-12-08T06:00:00Z) → 12 rows
+- **E05** (-2.5 for job_out_of_resources, from C153): All 12 recent runs of etl-inventory-clean finished, so it is not dying
 - *Hypothesis:* job out of resources: score -2.5 from 0 clues for and 1 against
-- `C105` job_runs(job=etl-inventory-clean, since=2026-12-06T14:00:00Z, until=2026-12-08T06:00:00Z) → 40 rows
-- **E06** (-3.0 for job_not_scheduled, from C105): etl-inventory-clean still starts on schedule (last run 2026-12-08T05:05:00Z)
+- `C154` job_runs(job=etl-inventory-clean, since=2026-12-06T14:00:00Z, until=2026-12-08T06:00:00Z) → 40 rows
+- **E06** (-3.0 for job_not_scheduled, from C154): etl-inventory-clean still starts on schedule (last run 2026-12-08T05:05:00Z)
 - *Hypothesis:* job not scheduled: score -3.0 from 0 clues for and 1 against
-- `C106` schema_history(asset=clean.inventory, until=2026-12-08T06:00:00Z) → 1 rows
-- `C107` schema_history(asset=landing.inventory, until=2026-12-08T06:00:00Z) → 2 rows
-- **E07** (+0.0 for schema_change, from C107): landing.inventory only gained columns ['loaded_by'] at 2026-12-07T18:07:20Z, which is harmless
-- **E08** (-2.5 for schema_change, from C106, C107): No breaking schema change on clean.inventory, landing.inventory between 2026-12-07T08:00:00Z and 2026-12-07T21:00:00Z
-- `C108` search_logs(job=etl-inventory-clean, pattern=(?:column|field|name)\b.{0,60}\bnot found|missing (?:column|field)|no such (?:column|field)|un(?:known|recogni[sz]ed) (?:column|field|name)|(?:column|field) .{0,60}does not exist|invalid identifier|cannot (?:be )?cast|type mismatch|(?:could not|cannot|failed to) (?:be )?(?:cast|convert|parse|resolve)[^/]*(?:column|field|name|type|null)|KeyError|schema (?:change|mismatch)|(?:column|field) .{0,60}cannot be resolved|unresolved[_ ]column|invalid input syntax|bad \w+ value|is not recogni[sz]ed|contract failed|missing in definition|expecting \w+ for field, since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
+- `C155` schema_history(asset=clean.inventory, until=2026-12-08T06:00:00Z) → 1 rows
+- `C156` schema_history(asset=landing.inventory, until=2026-12-08T06:00:00Z) → 2 rows
+- **E07** (+0.0 for schema_change, from C156): landing.inventory only gained columns ['loaded_by'] at 2026-12-07T18:07:20Z, which is harmless
+- **E08** (-2.5 for schema_change, from C155, C156): No breaking schema change on clean.inventory, landing.inventory between 2026-12-07T08:00:00Z and 2026-12-07T21:00:00Z
+- `C157` search_logs(job=etl-inventory-clean, pattern=(?:column|field|name)\b.{0,60}\bnot found|missing (?:column|field)|no such (?:column|field)|un(?:known|recogni[sz]ed) (?:column|field|name)|(?:column|field) .{0,60}does not exist|invalid identifier|cannot (?:be )?cast|type mismatch|(?:could not|cannot|failed to) (?:be )?(?:cast|convert|parse|resolve)[^/]*(?:column|field|name|type|null)|KeyError|schema (?:change|mismatch)|(?:column|field) .{0,60}cannot be resolved|unresolved[_ ]column|invalid input syntax|bad \w+ value|is not recogni[sz]ed|contract failed|missing in definition|expecting \w+ for field, since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
 - *Hypothesis:* schema change: score -2.5 from 0 clues for and 1 against
-- `C109` search_logs(job=etl-inventory-clean, pattern=\b401\b|unauthori[sz]ed|invalid[_ ]grant|authentication (?:failed|error)|(?:invalid|expired|rejected|unknown) (?:credentials?|api key|key|token|password)|(?:credentials?|token|key) (?:was |were |is |are |has |have )?(?:rejected|expired|invalid|revoked|not recogni[sz]ed)|login (?:failed|denied)|expired ?token|signature.{0,40}(?:does ?n[o']t match|mismatch|invalid)|invalid.{0,12}signature|(?:incorrect|wrong|bad) (?:username|user name|password|credentials?)|(?:password|authentication).{0,20}fail|invalid credentials|access[_ ]denied|permission[_ ]denied|does not have .{0,60}(?:permission|access|privilege)|missing required role|not (?:authori[sz]ed|allowed) to|forbidden(?!.*quota)|insufficient (?:privileges?|permissions?|scopes?)|no (?:permission|privileges?) (?:to|on|for), since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
-- `C110` search_logs(job=etl-inventory-clean, pattern=\b401\b|unauthori[sz]ed|invalid[_ ]grant|authentication (?:failed|error)|(?:invalid|expired|rejected|unknown) (?:credentials?|api key|key|token|password)|(?:credentials?|token|key) (?:was |were |is |are |has |have )?(?:rejected|expired|invalid|revoked|not recogni[sz]ed)|login (?:failed|denied)|expired ?token|signature.{0,40}(?:does ?n[o']t match|mismatch|invalid)|invalid.{0,12}signature|(?:incorrect|wrong|bad) (?:username|user name|password|credentials?)|(?:password|authentication).{0,20}fail|invalid credentials|access[_ ]denied|permission[_ ]denied|does not have .{0,60}(?:permission|access|privilege)|missing required role|not (?:authori[sz]ed|allowed) to|forbidden(?!.*quota)|insufficient (?:privileges?|permissions?|scopes?)|no (?:permission|privileges?) (?:to|on|for), until=2026-12-07T19:00:00Z) → 0 rows
-- **E09** (-3.0 for access_denied, from C109): No access errors in the log of etl-inventory-clean
-- `C111` changes(since=2026-12-07T08:00:00Z, until=2026-12-07T21:00:00Z) → 2 rows
+- `C158` search_logs(job=etl-inventory-clean, pattern=\b401\b|unauthori[sz]ed|invalid[_ ]grant|authentication (?:failed|error)|(?:invalid|expired|rejected|unknown) (?:credentials?|api key|key|token|password)|(?:credentials?|token|key) (?:was |were |is |are |has |have )?(?:rejected|expired|invalid|revoked|not recogni[sz]ed)|login (?:failed|denied)|expired ?token|signature.{0,40}(?:does ?n[o']t match|mismatch|invalid)|invalid.{0,12}signature|(?:incorrect|wrong|bad) (?:username|user name|password|credentials?)|(?:password|authentication).{0,20}fail|invalid credentials|access[_ ]denied|permission[_ ]denied|does not have .{0,60}(?:permission|access|privilege)|missing required role|not (?:authori[sz]ed|allowed) to|forbidden(?!.*quota)|insufficient (?:privileges?|permissions?|scopes?)|no (?:permission|privileges?) (?:to|on|for), since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
+- `C159` search_logs(job=etl-inventory-clean, pattern=\b401\b|unauthori[sz]ed|invalid[_ ]grant|authentication (?:failed|error)|(?:invalid|expired|rejected|unknown) (?:credentials?|api key|key|token|password)|(?:credentials?|token|key) (?:was |were |is |are |has |have )?(?:rejected|expired|invalid|revoked|not recogni[sz]ed)|login (?:failed|denied)|expired ?token|signature.{0,40}(?:does ?n[o']t match|mismatch|invalid)|invalid.{0,12}signature|(?:incorrect|wrong|bad) (?:username|user name|password|credentials?)|(?:password|authentication).{0,20}fail|invalid credentials|access[_ ]denied|permission[_ ]denied|does not have .{0,60}(?:permission|access|privilege)|missing required role|not (?:authori[sz]ed|allowed) to|forbidden(?!.*quota)|insufficient (?:privileges?|permissions?|scopes?)|no (?:permission|privileges?) (?:to|on|for), until=2026-12-07T19:00:00Z) → 0 rows
+- **E09** (-3.0 for access_denied, from C158): No access errors in the log of etl-inventory-clean
+- `C160` changes(since=2026-12-07T08:00:00Z, until=2026-12-07T21:00:00Z) → 2 rows
 - *Hypothesis:* access denied: score -3.0 from 0 clues for and 1 against
-- `C112` search_logs(job=etl-inventory-clean, pattern=timed? ?out|connection refused|could not connect|no route to host|unreachable|name or service not known|could not resolve|ECONNREFUSED|ETIMEDOUT|handshake fail|(?:couldn't|cannot|can't|failed to|unable to) (?:connect|reach|resolve)|connect ?timeout|unknown ?host|no such host|max retries exceeded, since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
-- **E10** (-2.5 for no_connection, from C112): No connection errors in the log of etl-inventory-clean
+- `C161` search_logs(job=etl-inventory-clean, pattern=timed? ?out|connection refused|could not connect|no route to host|unreachable|name or service not known|could not resolve|ECONNREFUSED|ETIMEDOUT|handshake fail|(?:couldn't|cannot|can't|failed to|unable to) (?:connect|reach|resolve)|connect ?timeout|unknown ?host|no such host|max retries exceeded, since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
+- **E10** (-2.5 for no_connection, from C161): No connection errors in the log of etl-inventory-clean
 - *Hypothesis:* no connection: score -2.5 from 0 clues for and 1 against
-- `C113` search_logs(job=etl-inventory-clean, pattern=\b429\b|too many requests|rate.?limit|throttl|slow ?down\b|request.?limit|(?:reduce|lower) (?:your )?request rate|(?:calls|requests) per (?:second|minute)|rate exceeded, since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
-- **E11** (-2.5 for api_rate_limit, from C113): No rate-limit replies in the log of etl-inventory-clean
+- `C162` search_logs(job=etl-inventory-clean, pattern=\b429\b|too many requests|rate.?limit|throttl|slow ?down\b|request.?limit|(?:reduce|lower) (?:your )?request rate|(?:calls|requests) per (?:second|minute)|rate exceeded, since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
+- **E11** (-2.5 for api_rate_limit, from C162): No rate-limit replies in the log of etl-inventory-clean
 - *Hypothesis:* api rate limit: score -2.5 from 0 clues for and 1 against
 - **E12** (-3.0 for partner_outage, from C003): clean.inventory does not load from an outside partner
 - *Hypothesis:* partner outage: score -3.0 from 0 clues for and 1 against
-- `C114` deployments(service=etl-inventory-clean, since=2026-12-06T20:00:00Z, until=2026-12-07T21:00:00Z) → 3 rows
-- `C115` commits(since=2026-12-06T20:00:00Z, until=2026-12-07T21:00:00Z) → 5 rows
-- `C116` job_runs(job=etl-inventory-clean, since=2026-12-06T08:00:00Z, until=2026-12-08T06:00:00Z) → 46 rows
-- **E13** (+0.0 for sql_defect, from C115): Commit b872573 "refactor: stricter amount check" touches this job, but it was live for 6 good runs before the trouble began
-- **E14** (+0.0 for sql_defect, from C115): Commit 37ddcd5 "chore: update header" touches this job, but it only changes comments or layout
-- **E15** (+2.5 for sql_defect, from C115): Commit 68a2e65 "perf: limit scan range" changed src/clean/inventory.sql at 2026-12-07T19:41:00Z
-- **E16** (+1.5 for sql_defect, from C115): It changes which rows are kept or matched: WHERE event_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY)  →  WHERE event_date > CURRENT_DATE()
-- **E17** (+1.0 for sql_defect, from C114): It went live on etl-inventory-clean at 2026-12-07T19:48:00Z, just before the trouble began
-- **E18** (+0.8 for sql_defect, from C104): etl-inventory-clean still finishes without errors while its output is wrong, which is typical of a logic mistake
+- `C163` deployments(service=etl-inventory-clean, since=2026-12-06T20:00:00Z, until=2026-12-07T21:00:00Z) → 3 rows
+- `C164` commits(since=2026-12-06T20:00:00Z, until=2026-12-07T21:00:00Z) → 5 rows
+- `C165` job_runs(job=etl-inventory-clean, since=2026-12-06T08:00:00Z, until=2026-12-08T06:00:00Z) → 46 rows
+- **E13** (+0.0 for sql_defect, from C164): Commit b872573 "refactor: stricter amount check" touches this job, but it was live for 6 good runs before the trouble began
+- **E14** (+0.0 for sql_defect, from C164): Commit 37ddcd5 "chore: update header" touches this job, but it only changes comments or layout
+- **E15** (+2.5 for sql_defect, from C164): Commit 68a2e65 "perf: limit scan range" changed src/clean/inventory.sql at 2026-12-07T19:41:00Z
+- **E16** (+1.5 for sql_defect, from C164): It changes which rows are kept or matched: WHERE event_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY)  →  WHERE event_date > CURRENT_DATE()
+- **E17** (+1.0 for sql_defect, from C163): It went live on etl-inventory-clean at 2026-12-07T19:48:00Z, just before the trouble began
+- **E18** (+0.8 for sql_defect, from C153): etl-inventory-clean still finishes without errors while its output is wrong, which is typical of a logic mistake
 - **E19** (+1.0 for sql_defect, from C044): The output fits a logic change: clean.inventory.row_count is down to 3% of normal since 2026-12-07T20:00:00Z (93.9 now, usually about 2,715; still going on)
 - *Hypothesis:* sql defect: score +6.0 from 5 clues for and 0 against
 - **E20** (-3.0 for code_defect, from C003): clean.inventory is built by src/clean/inventory.sql, which is not application code
 - *Hypothesis:* code defect: score -3.0 from 0 clues for and 1 against
-- `C117` quota_usage(since=2026-12-07T18:00:00Z, until=2026-12-08T06:00:00Z) → 26 rows
-- `C118` search_logs(job=etl-inventory-clean, pattern=quota (?:exceeded|exhausted|reached)|exceeded .{0,40}(?:quota|limit)|resource[_ ]?exhausted|out of quota|(?:usage|project|slot|query|account|service|concurrency|capacity|cpu) (?:limit|maximum).{0,30}(?:reached|exceeded), since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
-- **E21** (-2.5 for cloud_quota, from C117): bigquery.load_jobs was used up for a short while at 2026-12-07T19:00:00Z, but has had room since, while the trouble goes on
+- `C166` quota_usage(since=2026-12-07T18:00:00Z, until=2026-12-08T06:00:00Z) → 26 rows
+- `C167` search_logs(job=etl-inventory-clean, pattern=quota (?:exceeded|exhausted|reached)|exceeded .{0,40}(?:quota|limit)|resource[_ ]?exhausted|out of quota|(?:usage|project|slot|query|account|service|concurrency|capacity|cpu) (?:limit|maximum).{0,30}(?:reached|exceeded), since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
+- **E21** (-2.5 for cloud_quota, from C166): bigquery.load_jobs was used up for a short while at 2026-12-07T19:00:00Z, but has had room since, while the trouble goes on
 - *Hypothesis:* cloud quota: score -2.5 from 0 clues for and 1 against
-- `C119` status_feed(since=2026-12-07T14:00:00Z, until=2026-12-08T06:00:00Z) → 1 rows
-- **E22** (-2.5 for cloud_incident, from C119): The status page shows no open incident for BigQuery
-- `C120` search_logs(job=etl-inventory-clean, pattern=backendError|internal error|(?:currently |temporarily )(?:unavailable|degraded)|service unavailable|\b503\b|(?:please )?try again|retry(?:ing)? the job|\bUNAVAILABLE\b, since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
+- `C168` status_feed(since=2026-12-07T14:00:00Z, until=2026-12-08T06:00:00Z) → 1 rows
+- **E22** (-2.5 for cloud_incident, from C168): The status page shows no open incident for BigQuery
+- `C169` search_logs(job=etl-inventory-clean, pattern=backendError|internal error|(?:currently |temporarily )(?:unavailable|degraded)|service unavailable|\b503\b|(?:please )?try again|retry(?:ing)? the job|\bUNAVAILABLE\b, since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
 - *Hypothesis:* cloud incident: score -2.5 from 0 clues for and 1 against
 - **E23** (-2.5 for bad_source_data, from C037, C041, C042, C043): No unusual empty or duplicate values in clean.inventory
-- **E24** (-1.5 for bad_source_data, from C111, C115, C106, C107): Something changed on our side just before: commit 68a2e65
-- `C121` search_logs(job=etl-inventory-clean, pattern=dq_check|not_null|data quality|contains NULL|duplicate values|uniqueness|expectation .{0,20}failed|constraint .{0,30}(?:failed|violat)|failure in test|expect_column|missing_percent|duplicate_count|unique_, since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
+- **E24** (-1.5 for bad_source_data, from C160, C164, C155, C156): Something changed on our side just before: commit 68a2e65
+- `C170` search_logs(job=etl-inventory-clean, pattern=dq_check|not_null|data quality|contains NULL|duplicate values|uniqueness|expectation .{0,20}failed|constraint .{0,30}(?:failed|violat)|failure in test|expect_column|missing_percent|duplicate_count|unique_, since=2026-12-07T19:00:00Z, until=2026-12-08T06:00:00Z) → 0 rows
 - *Hypothesis:* bad source data: score -4.0 from 0 clues for and 2 against
 
 ## 3. Diagnose
 
-- `C122` past_incidents() → 11 rows
+- `C171` past_incidents() → 11 rows
 - *Decision:* ROOT CAUSE: Commit 68a2e65 "perf: limit scan range". As a result, the edited query keeps the wrong rows, and every table built on it inherits the error. Confidence 97% (HIGH): 5 clues from 4 independent systems (deployments, git, metrics, scheduler).
 - *Thinking:* The next best explanation was schema change (0.2%): No breaking schema change on clean.inventory, landing.inventory between 2026-12-07T08:00:00Z and 2026-12-07T21:00:00Z.
 
 ## 4. Recommend
 
-- *Thinking:* Checked 0 assets: 0 normal, 0 not.
 - **E25** (from C044): clean.inventory recorded 983 rows since 2026-12-07T20:00:00Z instead of about 27,157 (26,174 missing)
 - **E26** (from C007): core.fct_revenue recorded 1,302 rows since 2026-12-07T20:00:00Z instead of about 13,029 (11,727 missing)
 - **E27** (from C084): The input of clean.inventory (landing.inventory) is complete, so nothing is lost for good
-- `C123` commits(since=2026-12-07T19:41:00Z, until=2026-12-08T06:00:00Z) → 1 rows
-- **E28** (from C123): 0 later commits touch the same file, so the commit can be undone cleanly
-- `C124` metric_series(asset=clean.inventory, metric=row_count, since=2026-12-07T20:00:00Z, until=2026-12-08T06:00:00Z) → 11 rows
-- **E29** (from C124): Check run now: Does clean.inventory have its rows back? 983 rows, needs to be between 23,083 and 31,231 rows
-- `C125` metric_series(asset=core.fct_revenue, metric=row_count, since=2026-12-07T20:00:00Z, until=2026-12-08T06:00:00Z) → 11 rows
-- **E30** (from C125): Check run now: Does core.fct_revenue have its rows back? 1,302 rows, needs to be between 11,075 and 14,983 rows
-- `C126` quota_usage(since=2026-12-07T06:00:00Z, until=2026-12-08T06:00:00Z) → 50 rows
-- **E31** (from C126): Cloud quota: bigquery.slots was at most 43% used over the last 24 hours
+- `C172` commits(since=2026-12-07T19:41:00Z, until=2026-12-08T06:00:00Z) → 1 rows
+- **E28** (from C172): 0 later commits touch the same file, so the commit can be undone cleanly
+- `C173` metric_series(asset=clean.inventory, metric=row_count, since=2026-12-07T20:00:00Z, until=2026-12-08T06:00:00Z) → 11 rows
+- **E29** (from C173): Check run now: Does clean.inventory have its rows back? 983 rows, needs to be between 23,083 and 31,231 rows
+- `C174` metric_series(asset=core.fct_revenue, metric=row_count, since=2026-12-07T20:00:00Z, until=2026-12-08T06:00:00Z) → 11 rows
+- **E30** (from C174): Check run now: Does core.fct_revenue have its rows back? 1,302 rows, needs to be between 11,075 and 14,983 rows
+- `C175` quota_usage(since=2026-12-07T06:00:00Z, until=2026-12-08T06:00:00Z) → 50 rows
+- **E31** (from C175): Cloud quota: bigquery.slots was at most 43% used over the last 24 hours
 - *Thinking:* Ran the 2 checks for "is it fixed?" now. All of them fail, as they should while the incident is going on.
 - *Decision:* Recommended for F1: Undo commit 68a2e65. Revert "perf: limit scan range", deploy etl-inventory-clean again, then bring back the affected hours. Data right again in about 47 minutes; can be undone in about 20 minutes, one more revert.
-- `C127` changes(since=2026-12-07T08:00:00Z, until=2026-12-08T06:00:00Z) → 2 rows
-- `C128` commits(since=2026-12-07T08:00:00Z, until=2026-12-08T06:00:00Z) → 4 rows
-- `C129` deployments(since=2026-12-07T08:00:00Z, until=2026-12-08T06:00:00Z) → 4 rows
-- `C130` status_feed(since=2026-12-07T08:00:00Z, until=2026-12-08T06:00:00Z) → 1 rows
+- `C176` changes(since=2026-12-07T08:00:00Z, until=2026-12-08T06:00:00Z) → 2 rows
+- `C177` commits(since=2026-12-07T08:00:00Z, until=2026-12-08T06:00:00Z) → 4 rows
+- `C178` deployments(since=2026-12-07T08:00:00Z, until=2026-12-08T06:00:00Z) → 4 rows
+- `C179` status_feed(since=2026-12-07T08:00:00Z, until=2026-12-08T06:00:00Z) → 1 rows
 
 ## 5. Prepare the approval package
 

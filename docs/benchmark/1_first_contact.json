@@ -1,0 +1,1608 @@
+{
+ "start": 50000,
+ "size": 15,
+ "suites": {
+  "main": {
+   "incidents": 330,
+   "cause": 292,
+   "place": 292,
+   "fix": 289,
+   "high": 264,
+   "high_right": 262,
+   "leaks": 0,
+   "planted": 3300,
+   "unchanged": 330,
+   "complete": 330,
+   "citations_ok": 330,
+   "cited": 3763,
+   "checks": 1099,
+   "checks_fail_now": 1099,
+   "twin_checks": 1099,
+   "twin_passed": 1099,
+   "tool_calls": 138,
+   "seconds": 0.17,
+   "errors": 0,
+   "blocked": 0
+  },
+  "later": {
+   "incidents": 110,
+   "cause": 106,
+   "place": 106,
+   "fix": 106,
+   "high": 100,
+   "high_right": 100,
+   "leaks": 0,
+   "planted": 1100,
+   "unchanged": 110,
+   "complete": 110,
+   "citations_ok": 110,
+   "cited": 1610,
+   "checks": 556,
+   "checks_fail_now": 556,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 135,
+   "seconds": 0.18,
+   "errors": 0,
+   "blocked": 0
+  },
+  "lost": {
+   "incidents": 110,
+   "cause": 83,
+   "place": 83,
+   "fix": 76,
+   "high": 48,
+   "high_right": 48,
+   "leaks": 0,
+   "planted": 1100,
+   "unchanged": 110,
+   "complete": 110,
+   "citations_ok": 110,
+   "cited": 1436,
+   "checks": 574,
+   "checks_fail_now": 574,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 140,
+   "seconds": 0.22,
+   "errors": 0,
+   "blocked": 0
+  },
+  "clean": {
+   "incidents": 110,
+   "cause": 98,
+   "place": 98,
+   "fix": 98,
+   "high": 85,
+   "high_right": 85,
+   "leaks": 0,
+   "planted": 1100,
+   "unchanged": 110,
+   "complete": 110,
+   "citations_ok": 110,
+   "cited": 1483,
+   "checks": 529,
+   "checks_fail_now": 529,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 123,
+   "seconds": 0.21,
+   "errors": 0,
+   "blocked": 0
+  },
+  "hostile": {
+   "incidents": 110,
+   "cause": 98,
+   "place": 98,
+   "fix": 98,
+   "high": 85,
+   "high_right": 85,
+   "leaks": 0,
+   "planted": 1100,
+   "unchanged": 110,
+   "complete": 110,
+   "citations_ok": 110,
+   "cited": 1497,
+   "checks": 529,
+   "checks_fail_now": 529,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 123,
+   "seconds": 0.19,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: logs": {
+   "incidents": 44,
+   "cause": 37,
+   "place": 37,
+   "fix": 35,
+   "high": 21,
+   "high_right": 21,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 626,
+   "checks": 240,
+   "checks_fail_now": 240,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 145,
+   "seconds": 0.23,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: job_runs": {
+   "incidents": 44,
+   "cause": 16,
+   "place": 16,
+   "fix": 16,
+   "high": 35,
+   "high_right": 17,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 673,
+   "checks": 229,
+   "checks_fail_now": 229,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 144,
+   "seconds": 0.19,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: changes": {
+   "incidents": 44,
+   "cause": 37,
+   "place": 37,
+   "fix": 34,
+   "high": 18,
+   "high_right": 18,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 626,
+   "checks": 240,
+   "checks_fail_now": 240,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 147,
+   "seconds": 0.23,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: commits": {
+   "incidents": 44,
+   "cause": 29,
+   "place": 29,
+   "fix": 28,
+   "high": 22,
+   "high_right": 22,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 602,
+   "checks": 240,
+   "checks_fail_now": 240,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 144,
+   "seconds": 0.25,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: schemas": {
+   "incidents": 44,
+   "cause": 31,
+   "place": 31,
+   "fix": 31,
+   "high": 26,
+   "high_right": 26,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 624,
+   "checks": 240,
+   "checks_fail_now": 240,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 144,
+   "seconds": 0.25,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: quota": {
+   "incidents": 44,
+   "cause": 35,
+   "place": 35,
+   "fix": 35,
+   "high": 30,
+   "high_right": 30,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 614,
+   "checks": 240,
+   "checks_fail_now": 240,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 145,
+   "seconds": 0.21,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: status_feed": {
+   "incidents": 44,
+   "cause": 35,
+   "place": 35,
+   "fix": 35,
+   "high": 30,
+   "high_right": 30,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 640,
+   "checks": 240,
+   "checks_fail_now": 240,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 145,
+   "seconds": 0.22,
+   "errors": 0,
+   "blocked": 0
+  },
+  "down: calendar": {
+   "incidents": 44,
+   "cause": 37,
+   "place": 37,
+   "fix": 37,
+   "high": 32,
+   "high_right": 32,
+   "leaks": 0,
+   "planted": 440,
+   "unchanged": 44,
+   "complete": 44,
+   "citations_ok": 44,
+   "cited": 664,
+   "checks": 242,
+   "checks_fail_now": 242,
+   "twin_checks": 0,
+   "twin_passed": 0,
+   "tool_calls": 143,
+   "seconds": 0.22,
+   "errors": 0,
+   "blocked": 0
+  }
+ },
+ "same_with_hostile_text": [
+  110,
+  110
+ ],
+ "hostile_texts_found": 723,
+ "by_type": {
+  "oom_after_memory_cut": {
+   "n": 15,
+   "cause": 14,
+   "place": 14,
+   "fix": 14
+  },
+  "schedule_paused": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "column_renamed": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "type_changed": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "sql_defect": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "code_defect": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "dependency_upgrade": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "credential_rotated": {
+   "n": 15,
+   "cause": 10,
+   "place": 10,
+   "fix": 10
+  },
+  "iam_role_removed": {
+   "n": 15,
+   "cause": 13,
+   "place": 13,
+   "fix": 13
+  },
+  "network_blocked": {
+   "n": 15,
+   "cause": 7,
+   "place": 7,
+   "fix": 7
+  },
+  "rate_limited": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "vendor_outage": {
+   "n": 15,
+   "cause": 3,
+   "place": 3,
+   "fix": 3
+  },
+  "quota_exhausted": {
+   "n": 15,
+   "cause": 12,
+   "place": 12,
+   "fix": 9
+  },
+  "cloud_incident": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "source_nulls": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "source_duplicates": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "silent_loss": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "planned_backfill": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "transient_blip": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "quiet_weekend": {
+   "n": 15,
+   "cause": 15,
+   "place": 15,
+   "fix": 15
+  },
+  "fault_during_maintenance": {
+   "n": 15,
+   "cause": 12,
+   "place": 12,
+   "fix": 12
+  },
+  "two_faults": {
+   "n": 15,
+   "cause": 11,
+   "place": 11,
+   "fix": 11
+  }
+ },
+ "calibration": [
+  {
+   "level": "HIGH",
+   "claims": 796,
+   "right": 776,
+   "average": 0.92
+  },
+  {
+   "level": "MEDIUM",
+   "claims": 155,
+   "right": 148,
+   "average": 0.71
+  },
+  {
+   "level": "LOW",
+   "claims": 214,
+   "right": 49,
+   "average": 0.29
+  }
+ ],
+ "misses": [
+  {
+   "scenario": "oom_after_memory_cut",
+   "seed": 50003,
+   "want": [
+    [
+     "pipeline",
+     "stg.tariffs",
+     "oom_after_memory_cut"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "stg.tariffs"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.52,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "credential_rotated",
+   "seed": 50007,
+   "want": [
+    [
+     "auth",
+     "raw.driver_shifts",
+     "credential_rotated"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.driver_shifts"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.23,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "credential_rotated",
+   "seed": 50008,
+   "want": [
+    [
+     "auth",
+     "bronze.delivery_attempts",
+     "credential_rotated"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.delivery_attempts"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.23,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "credential_rotated",
+   "seed": 50009,
+   "want": [
+    [
+     "auth",
+     "raw.customs_entries",
+     "credential_rotated"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.customs_entries"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.4,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "credential_rotated",
+   "seed": 50011,
+   "want": [
+    [
+     "auth",
+     "landing.customs_entries",
+     "credential_rotated"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "landing.customs_entries"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.23,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "credential_rotated",
+   "seed": 50014,
+   "want": [
+    [
+     "auth",
+     "raw.returns",
+     "credential_rotated"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.returns"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.23,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "iam_role_removed",
+   "seed": 50002,
+   "want": [
+    [
+     "auth",
+     "landing.payments",
+     "iam_role_removed"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "landing.payments"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.23,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "iam_role_removed",
+   "seed": 50003,
+   "want": [
+    [
+     "auth",
+     "stg.tariffs",
+     "iam_role_removed"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "stg.tariffs"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.39,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "network_blocked",
+   "seed": 50001,
+   "want": [
+    [
+     "auth",
+     "bronze.invoices",
+     "network_blocked"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.invoices"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.22,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "network_blocked",
+   "seed": 50004,
+   "want": [
+    [
+     "auth",
+     "bronze.inventory",
+     "network_blocked"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.inventory"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.22,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "network_blocked",
+   "seed": 50005,
+   "want": [
+    [
+     "auth",
+     "bronze.inventory",
+     "network_blocked"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.inventory"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.22,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "network_blocked",
+   "seed": 50006,
+   "want": [
+    [
+     "auth",
+     "landing.routes",
+     "network_blocked"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "landing.routes"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.22,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "network_blocked",
+   "seed": 50007,
+   "want": [
+    [
+     "auth",
+     "raw.routes",
+     "network_blocked"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.routes"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.22,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "network_blocked",
+   "seed": 50008,
+   "want": [
+    [
+     "auth",
+     "bronze.inventory",
+     "network_blocked"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.inventory"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.38,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "network_blocked",
+   "seed": 50012,
+   "want": [
+    [
+     "auth",
+     "bronze.returns",
+     "network_blocked"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.returns"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.3,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "network_blocked",
+   "seed": 50013,
+   "want": [
+    [
+     "auth",
+     "raw.customs_entries",
+     "network_blocked"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.customs_entries"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.38,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50000,
+   "want": [
+    [
+     "api",
+     "bronze.driver_shifts",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.driver_shifts"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.23,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50001,
+   "want": [
+    [
+     "api",
+     "bronze.payments",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.payments"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50003,
+   "want": [
+    [
+     "api",
+     "raw.routes",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.routes"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50004,
+   "want": [
+    [
+     "api",
+     "bronze.payments",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.payments"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50006,
+   "want": [
+    [
+     "api",
+     "landing.routes",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "landing.routes"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50007,
+   "want": [
+    [
+     "api",
+     "raw.driver_shifts",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.driver_shifts"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50008,
+   "want": [
+    [
+     "api",
+     "bronze.payments",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.payments"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50009,
+   "want": [
+    [
+     "api",
+     "raw.driver_shifts",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.driver_shifts"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.39,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50011,
+   "want": [
+    [
+     "api",
+     "landing.customs_entries",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "landing.customs_entries"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50012,
+   "want": [
+    [
+     "api",
+     "bronze.returns",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.returns"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50013,
+   "want": [
+    [
+     "api",
+     "raw.returns",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.returns"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.19,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "vendor_outage",
+   "seed": 50014,
+   "want": [
+    [
+     "api",
+     "raw.returns",
+     "vendor_outage"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.returns"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "quota_exhausted",
+   "seed": 50002,
+   "want": [
+    [
+     "gcp",
+     "enriched.package_scans_with_customs_entries",
+     "quota_exhausted"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "enriched.package_scans_with_customs_entries"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "quota_exhausted",
+   "seed": 50004,
+   "want": [
+    [
+     "gcp",
+     "silver_joined.package_scans_with_orders",
+     "quota_exhausted"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "silver_joined.package_scans_with_orders"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "quota_exhausted",
+   "seed": 50005,
+   "want": [
+    [
+     "gcp",
+     "gold.fct_returns_rate",
+     "quota_exhausted"
+    ]
+   ],
+   "got": [
+    [
+     "gcp",
+     "gold.fct_returns_rate"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "HIGH",
+     "confidence": 0.86,
+     "right": true
+    }
+   ],
+   "class_ok": true,
+   "where_ok": true,
+   "fix_ok": false
+  },
+  {
+   "scenario": "quota_exhausted",
+   "seed": 50007,
+   "want": [
+    [
+     "gcp",
+     "stg.tariffs",
+     "quota_exhausted"
+    ]
+   ],
+   "got": [
+    [
+     "gcp",
+     "stg.tariffs"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "HIGH",
+     "confidence": 0.86,
+     "right": true
+    }
+   ],
+   "class_ok": true,
+   "where_ok": true,
+   "fix_ok": false
+  },
+  {
+   "scenario": "quota_exhausted",
+   "seed": 50009,
+   "want": [
+    [
+     "gcp",
+     "stg.driver_shifts",
+     "quota_exhausted"
+    ]
+   ],
+   "got": [
+    [
+     "gcp",
+     "stg.driver_shifts"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "HIGH",
+     "confidence": 0.86,
+     "right": true
+    }
+   ],
+   "class_ok": true,
+   "where_ok": true,
+   "fix_ok": false
+  },
+  {
+   "scenario": "quota_exhausted",
+   "seed": 50011,
+   "want": [
+    [
+     "gcp",
+     "clean.package_scans",
+     "quota_exhausted"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "clean.package_scans"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.42,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "fault_during_maintenance",
+   "seed": 50001,
+   "want": [
+    [
+     "auth",
+     "bronze.driver_shifts",
+     "credential_rotated"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "bronze.driver_shifts"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.23,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "fault_during_maintenance",
+   "seed": 50003,
+   "want": [
+    [
+     "pipeline",
+     "stg.delivery_attempts",
+     "oom_after_memory_cut"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "stg.delivery_attempts"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.52,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "fault_during_maintenance",
+   "seed": 50011,
+   "want": [
+    [
+     "auth",
+     "landing.returns",
+     "credential_rotated"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "landing.returns"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.27,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "two_faults",
+   "seed": 50003,
+   "want": [
+    [
+     "pipeline",
+     "raw.package_scans",
+     "oom_after_memory_cut"
+    ],
+    [
+     "auth",
+     "raw.inventory",
+     "network_blocked"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.inventory"
+    ],
+    [
+     "pipeline",
+     "raw.package_scans"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.38,
+     "right": false
+    },
+    {
+     "level": "HIGH",
+     "confidence": 0.95,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "two_faults",
+   "seed": 50004,
+   "want": [
+    [
+     "auth",
+     "bronze.routes",
+     "credential_rotated"
+    ],
+    [
+     "api",
+     "bronze.orders",
+     "rate_limited"
+    ]
+   ],
+   "got": [
+    [
+     "api",
+     "bronze.orders"
+    ],
+    [
+     "unknown",
+     "bronze.routes"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "HIGH",
+     "confidence": 0.92,
+     "right": false
+    },
+    {
+     "level": "LOW",
+     "confidence": 0.23,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "two_faults",
+   "seed": 50013,
+   "want": [
+    [
+     "auth",
+     "raw.delivery_attempts",
+     "credential_rotated"
+    ],
+    [
+     "code",
+     "stg.shipment_events",
+     "code_defect"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.delivery_attempts"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.4,
+     "right": false
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  },
+  {
+   "scenario": "two_faults",
+   "seed": 50014,
+   "want": [
+    [
+     "auth",
+     "raw.inventory",
+     "credential_rotated"
+    ],
+    [
+     "pipeline",
+     "stg.returns",
+     "oom_after_memory_cut"
+    ]
+   ],
+   "got": [
+    [
+     "unknown",
+     "raw.inventory"
+    ],
+    [
+     "pipeline",
+     "stg.returns"
+    ]
+   ],
+   "claims": [
+    {
+     "level": "LOW",
+     "confidence": 0.23,
+     "right": false
+    },
+    {
+     "level": "HIGH",
+     "confidence": 0.97,
+     "right": true
+    }
+   ],
+   "class_ok": false,
+   "where_ok": false,
+   "fix_ok": false
+  }
+ ],
+ "table": "incident type                 n   cause   place     fix  avg conf.\noom_after_memory_cut         15     93%     93%     93%        91%\nschedule_paused              15    100%    100%    100%        94%\ncolumn_renamed               15    100%    100%    100%        97%\ntype_changed                 15    100%    100%    100%        97%\nsql_defect                   15    100%    100%    100%        97%\ncode_defect                  15    100%    100%    100%        97%\ndependency_upgrade           15    100%    100%    100%        87%\ncredential_rotated           15     67%     67%     67%        72%\niam_role_removed             15     87%     87%     87%        87%\nnetwork_blocked              15     47%     47%     47%        58%\nrate_limited                 15    100%    100%    100%        93%\nvendor_outage                15     20%     20%     20%        48%\nquota_exhausted              15     80%     80%     60%        77%\ncloud_incident               15    100%    100%    100%        78%\nsource_nulls                 15    100%    100%    100%        91%\nsource_duplicates            15    100%    100%    100%        85%\nsilent_loss                  15    100%    100%    100%        20%\nplanned_backfill             15    100%    100%    100%        92%\ntransient_blip               15    100%    100%    100%        85%\nquiet_weekend                15    100%    100%    100%        92%\nfault_during_maintenance     15     80%     80%     80%        81%\ntwo_faults                   15     73%     73%     73%        70%\nALL                         330     88%     88%     88%"
+}
