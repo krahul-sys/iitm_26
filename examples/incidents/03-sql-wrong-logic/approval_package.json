@@ -8,7 +8,7 @@
   "prepared_by": {
     "agent": "Sherlock-RCA",
     "version": "2.0.0",
-    "settings_hash": "75c606facf54",
+    "settings_hash": "b8ffdc88d447",
     "mode": "rules only"
   },
   "headline": "SEV2: SQL or transformation error at clean.inventory",
@@ -1232,8 +1232,8 @@
     "queries_refused": 0,
     "guarded_operations": 15,
     "platform_unchanged": true,
-    "fingerprint_before": "7063de0d68183bab",
-    "fingerprint_after": "7063de0d68183bab",
+    "fingerprint_before": "d219471f64c9f11f",
+    "fingerprint_after": "d219471f64c9f11f",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 6
@@ -1280,6 +1280,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "e7240e3f7fa389fe07ad2bbb38d3e17a4196ad381bf55d652e4655f26545073b"
+    "content_hash": "77bf860479c2f3f6818a7dfef45569f9f3a2de27356c14d2f1a7ef59678e35d2"
   }
 }

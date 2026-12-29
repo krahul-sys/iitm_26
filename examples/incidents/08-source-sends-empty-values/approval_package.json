@@ -8,7 +8,7 @@
   "prepared_by": {
     "agent": "Sherlock-RCA",
     "version": "2.0.0",
-    "settings_hash": "75c606facf54",
+    "settings_hash": "b8ffdc88d447",
     "mode": "rules only"
   },
   "headline": "SEV2: Unexpected source data at bronze.customs_entries",
@@ -1090,8 +1090,8 @@
     "queries_refused": 0,
     "guarded_operations": 16,
     "platform_unchanged": true,
-    "fingerprint_before": "6cf6e687063ff9eb",
-    "fingerprint_after": "6cf6e687063ff9eb",
+    "fingerprint_before": "5385c5a24ad451f7",
+    "fingerprint_after": "5385c5a24ad451f7",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1143,6 +1143,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "c34928d0e0d0d607baf9c9dd12399c9fb64f3140472e0d3164323cafda434a51"
+    "content_hash": "668627db30b152a29e70be3f4524ec304f8b876014b78a23797c0b6e508febfe"
   }
 }

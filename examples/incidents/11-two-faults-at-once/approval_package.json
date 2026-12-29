@@ -8,7 +8,7 @@
   "prepared_by": {
     "agent": "Sherlock-RCA",
     "version": "2.0.0",
-    "settings_hash": "75c606facf54",
+    "settings_hash": "b8ffdc88d447",
     "mode": "rules only"
   },
   "headline": "SEV2: Schema or data-contract change at landing.delivery_attempts",
@@ -2587,8 +2587,8 @@
     "queries_refused": 0,
     "guarded_operations": 23,
     "platform_unchanged": true,
-    "fingerprint_before": "e77e8870f4adf9ca",
-    "fingerprint_after": "e77e8870f4adf9ca",
+    "fingerprint_before": "d8340ebcae8e8546",
+    "fingerprint_after": "d8340ebcae8e8546",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 9
@@ -2640,6 +2640,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "bd1950599826e35249f0d089128eba0a9ee963c7b30f3f8da025144d7f7eb5a3"
+    "content_hash": "c4e63dd4aacfe1ef95853bc19ab054a6c140efcdae77a4b6c8fc0cc0100ef18b"
   }
 }

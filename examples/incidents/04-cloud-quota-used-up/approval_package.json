@@ -8,7 +8,7 @@
   "prepared_by": {
     "agent": "Sherlock-RCA",
     "version": "2.0.0",
-    "settings_hash": "75c606facf54",
+    "settings_hash": "b8ffdc88d447",
     "mode": "rules only"
   },
   "headline": "SEV1: Cloud service limit or outage at mart.dim_customer_daily",
@@ -1097,8 +1097,8 @@
     "queries_refused": 0,
     "guarded_operations": 16,
     "platform_unchanged": true,
-    "fingerprint_before": "f7dcf35ae7189b1b",
-    "fingerprint_after": "f7dcf35ae7189b1b",
+    "fingerprint_before": "74cfdbf7f0146c90",
+    "fingerprint_after": "74cfdbf7f0146c90",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1150,6 +1150,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "92996a9c92a4143113e74bfd9fb0d795ffae8cdf50e453c315f794256e9919b4"
+    "content_hash": "86420ba7421f10b6f6fe4bf978235c325d3bf621cd6e6cd03d231cff12d68ffb"
   }
 }

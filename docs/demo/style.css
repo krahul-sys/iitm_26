@@ -192,6 +192,10 @@ select, input:not([type=checkbox]), textarea { background: #fff; border: 1.5px s
 .answer svg { width: 30px; height: 30px; }
 .faults { display: flex; gap: 8px; margin: 28px 0 0; flex-wrap: wrap; }
 
+.leads { margin-top: 10px; }
+.leads li { border-left: 6px solid var(--lamp); padding: 2px 0 4px 16px; margin-bottom: 18px; max-width: 86ch; }
+.leads .what { font-weight: 600; font-size: 17.5px; }
+.leads .quote { font: 14.5px/1.5 var(--code); background: var(--amber-tint); padding: 7px 12px; margin: 7px 0; overflow-wrap: anywhere; }
 .chain { position: relative; }
 .chain li { display: grid; grid-template-columns: 118px 20px minmax(0, 1fr); gap: 14px; padding-bottom: 15px; position: relative; }
 .chain time { font: 500 15px/1.5 var(--narrow); color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }

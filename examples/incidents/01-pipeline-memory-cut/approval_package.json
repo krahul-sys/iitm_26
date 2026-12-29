@@ -8,7 +8,7 @@
   "prepared_by": {
     "agent": "Sherlock-RCA",
     "version": "2.0.0",
-    "settings_hash": "75c606facf54",
+    "settings_hash": "b8ffdc88d447",
     "mode": "rules only"
   },
   "headline": "SEV1: Data pipeline failure at landing.driver_shifts",
@@ -1401,8 +1401,8 @@
     "queries_refused": 0,
     "guarded_operations": 19,
     "platform_unchanged": true,
-    "fingerprint_before": "08076928d719c275",
-    "fingerprint_after": "08076928d719c275",
+    "fingerprint_before": "6db12e2e98b9efc3",
+    "fingerprint_after": "6db12e2e98b9efc3",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1456,6 +1456,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "1baf22844f8d844009033c0f8260079d14008badef7a9f49bbfd8314b6895eab"
+    "content_hash": "647756c2fe0ff5c4f23759497f87486f689fee7741836870008fe11fada4a92f"
   }
 }

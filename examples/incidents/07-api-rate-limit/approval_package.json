@@ -8,7 +8,7 @@
   "prepared_by": {
     "agent": "Sherlock-RCA",
     "version": "2.0.0",
-    "settings_hash": "75c606facf54",
+    "settings_hash": "b8ffdc88d447",
     "mode": "rules only"
   },
   "headline": "SEV1: API failure, rate limit or dependency at bronze.customs_entries",
@@ -1544,8 +1544,8 @@
     "queries_refused": 0,
     "guarded_operations": 18,
     "platform_unchanged": true,
-    "fingerprint_before": "b478a579fd51251f",
-    "fingerprint_after": "b478a579fd51251f",
+    "fingerprint_before": "e3d6479be34b2527",
+    "fingerprint_after": "e3d6479be34b2527",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 8
@@ -1604,6 +1604,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "2a7af0f2d7a6e3be75f92cf773d941eb68c77ce3b977811a98eb408f83ac467a"
+    "content_hash": "cb35738ca240ac8a95bd9b0c08fcafcadf82edea2715d66e5cd73214543bb59f"
   }
 }

@@ -8,7 +8,7 @@
   "prepared_by": {
     "agent": "Sherlock-RCA",
     "version": "2.0.0",
-    "settings_hash": "75c606facf54",
+    "settings_hash": "b8ffdc88d447",
     "mode": "rules only"
   },
   "headline": "SEV1: Application or framework code defect at int.invoices_with_routes",
@@ -1523,8 +1523,8 @@
     "queries_refused": 0,
     "guarded_operations": 16,
     "platform_unchanged": true,
-    "fingerprint_before": "d6c32f90e2fa3de6",
-    "fingerprint_after": "d6c32f90e2fa3de6",
+    "fingerprint_before": "574ada34382c6902",
+    "fingerprint_after": "574ada34382c6902",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1571,6 +1571,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "75a261b2048f46099e8aa2074deb50328651f4f9c673d30a29f4f531b331b000"
+    "content_hash": "3ea5176bb02bd6d29421a4a061c31a4a145bbd6ae786ff3131d8851badd77a74"
   }
 }

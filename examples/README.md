@@ -18,7 +18,7 @@ The platforms are simulated. Each one also contains harmless changes that look s
 | [09-code-library-upgrade](incidents/09-code-library-upgrade/approval_package.md) | Framework or application code defect | `int.invoices_with_routes`: commit 9201204 upgraded dateutil==3.0 | commit 9201204 "chore: upgrade libraries" | 97% | 174 | [trace](incidents/09-code-library-upgrade/reasoning_trace.md) |
 | [10-false-alarm](incidents/10-false-alarm/approval_package.md) | No incident: planned work | nothing | false alarm | 92% | 158 | [trace](incidents/10-false-alarm/reasoning_trace.md) |
 | [11-two-faults-at-once](incidents/11-two-faults-at-once/approval_package.md) | Two independent causes | `clean.package_scans`: commit a954d7b on src/clean/package_scans.py; `landing.delivery_attempts`: rename of result_code on landing.delivery_attempts | column result_code was replaced by result_code_v2 in landing.delivery_attempts; commit a954d7b "refactor: drop redundant step" | 97%, 97% | 168 | [trace](incidents/11-two-faults-at-once/reasoning_trace.md) |
-| [12-not-explained](incidents/12-not-explained/approval_package.md) | A failure nobody wrote a playbook for | `clean.invoices`: clock skew (no playbook exists) | not explained, needs a person | 20% | 116 | [trace](incidents/12-not-explained/reasoning_trace.md) |
+| [12-not-explained](incidents/12-not-explained/approval_package.md) | A failure nobody wrote a playbook for | `clean.invoices`: clock skew (no playbook exists) | not explained, needs a person | 20% | 120 | [trace](incidents/12-not-explained/reasoning_trace.md) |
 
 Re-create all of them with `python examples/record_runs.py`.
 

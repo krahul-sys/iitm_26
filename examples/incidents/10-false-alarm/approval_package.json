@@ -8,7 +8,7 @@
   "prepared_by": {
     "agent": "Sherlock-RCA",
     "version": "2.0.0",
-    "settings_hash": "75c606facf54",
+    "settings_hash": "b8ffdc88d447",
     "mode": "rules only"
   },
   "headline": "False alarm on core.fct_returns_rate",
@@ -367,8 +367,8 @@
     "queries_refused": 0,
     "guarded_operations": 7,
     "platform_unchanged": true,
-    "fingerprint_before": "bc20f90c6c609a1f",
-    "fingerprint_after": "bc20f90c6c609a1f",
+    "fingerprint_before": "444cecd5396e5a90",
+    "fingerprint_after": "444cecd5396e5a90",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 4
@@ -418,6 +418,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "d2afad94200e986750ad8acdc8cf7588f568faa84b0724296102ff2a9878cd99"
+    "content_hash": "5358cdca6fd88715b09c87656ab560c720344678eff54913255952afe5899d63"
   }
 }

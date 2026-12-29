@@ -532,7 +532,7 @@ addEventListener("resize", () => { tidy(); clearTimeout(resize); resize = setTim
     o = await api.options();
     fill($("scenario"), h("option", { value: "random" }, "Surprise me"), o.own_data && h("option", { value: "own_data" }, "My own data"), h("optgroup", { label: "Pick one" }, o.scenarios.map((x) => h("option", { value: x.id }, x.name))));
     fill($("down"), h("option", { value: "" }, "none"), o.sources.map((x) => h("option", { value: x }, x.replace(/_/g, " "))));
-    if (o.llm) { $("llm-box").hidden = false; $("llm-name").textContent = `Second opinion (${o.llm.model})`; }
+    if (o.llm) { $("llm-box").hidden = false; $("llm-name").textContent = `Language model (${o.llm.model})`; }
     if (o.recorded) {
       ["seed-box", "down-box", "decoys-box", "hostile-box"].forEach((id) => { $(id).hidden = true; });
       $("team").textContent = "Team NightWatch. Recorded runs of the real agent";

@@ -31,7 +31,7 @@ Prefer the terminal? `python -m rca_agent demo` does the same there. No Python a
 
 1. **Detect.** Is the alert real? It compares the value with the same hour on the same kind of day, checks planned work, and looks at the rest of the platform too.
 2. **Investigate.** It walks the lineage upstream to the first table that went wrong, then tests 12 kinds of explanation there. Every clue is tied to the lookup it came from.
-3. **Diagnose.** It ranks the explanations and says how sure it is, what speaks against it, and what it could not find out. "I do not know" is a valid answer.
+3. **Diagnose.** It ranks the explanations and says how sure it is, what speaks against it, and what it could not find out. "I do not know" is a valid answer. Then it shows leads: lines in the log that were never there before.
 4. **Recommend.** Two or three options, each with the exact change, risks, impact, validation and rollback.
 5. **Stop.** It seals the package and waits for a person. No code in this project can carry out a recommendation.
 
@@ -76,6 +76,7 @@ agent had never seen. Details and weak spots are in [`docs/BENCHMARK.md`](docs/B
 | Same answer with hostile text in the data | 110 of 110 |
 | Planted secrets that got out | 0 of 3,300 |
 | Right cause when nobody recorded the change | 69 of 110 |
+| Failure without a playbook: says "not explained" and points to the right line in the log | 120 of 120 |
 | Lookups and time per incident | about 186, 0.28 s |
 
 Try it yourself: `python -m rca_agent benchmark --size 3` (66 incidents, about half a minute), or press **Stress test** in the console.
@@ -87,17 +88,22 @@ Try it yourself: `python -m rca_agent benchmark --size 3` (66 incidents, about h
 - **Hourly data.** A fault that is minutes old may show only one odd value. The agent waits for the next one before it decides.
 - **Two changes to the same job within minutes** cannot be told apart. It blames the later one and lists the other as an open question.
 
-## Optional: a second opinion from a language model
+## Optional: a language model
 
-The agent works without one. If you switch it on, a model checks each diagnosis with the same read-only lookups. It can
-lower the confidence, never raise it, and its claims must cite evidence. A free key from [Google AI Studio](https://aistudio.google.com/apikey) or [Groq](https://console.groq.com/keys) is enough.
+The agent works without one. If you switch it on, a model gets two jobs, with the same read-only lookups:
+
+- **It checks every diagnosis.** It can lower the confidence, never raise it. Reasons without a real citation are deleted.
+- **It searches for leads when no playbook fits.** Every lead needs an exact quote, and the quote is checked against the data. The diagnosis stays "not explained" until a person has confirmed the lead.
+
+It has not been measured with a real model yet. `python -m rca_agent llm-trial` does that.
+A free key from [Google AI Studio](https://aistudio.google.com/apikey) or [Groq](https://console.groq.com/keys) is enough.
 
 ```
 # Windows PowerShell                     # Linux and macOS
 $env:GEMINI_API_KEY = "your key"         export GEMINI_API_KEY="your key"
 
 python -m rca_agent llm-check
-python -m rca_agent demo --llm
+python -m rca_agent demo --scenario unknown_with_hint --llm
 ```
 
 `GROQ_API_KEY` and `ANTHROPIC_API_KEY` work the same way. For other services see [`rca_agent/llm.py`](rca_agent/llm.py). Never commit a key.
@@ -119,7 +125,8 @@ does this for a wrong server clock: without the class the agent says "not explai
 | `python -m rca_agent check-data FOLDER` | is this data ready for the agent? |
 | `python -m rca_agent benchmark` | score it on random incidents |
 | `python -m rca_agent usage runs` | lookups, models and tokens over saved runs |
-| `python -m pytest` | run the 174 tests (first `pip install -r requirements-dev.txt`) |
+| `python -m rca_agent llm-trial` | measure the optional language model; asks for the key and does not save it |
+| `python -m pytest` | run the 192 tests (first `pip install -r requirements-dev.txt`) |
 
 ## What is where
 
@@ -134,9 +141,10 @@ rca_agent/
   masking.py      hides secrets and personal data      untrusted.py  hostile text
   tools.py        the only way to look at the platform  connectors.py your data or ours
   evidence.py     evidence ledger                      trace.py      reasoning trace
-  llm.py          optional second opinion              console/      the live demo
+  llm.py          optional language model               trial.py      measures that model
+  leads.py        what is new in the log               console/      the live demo
   simulator/      random broken platforms              benchmark.py  scoring
 docs/             design document, slides, benchmark, usage declaration, own data, recorded demo
 examples/         12 packages with traces, own-data example, how to extend it
-tests/            174 tests, run on Linux and Windows for every push
+tests/            192 tests, run on Linux and Windows for every push
 ```

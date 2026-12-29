@@ -101,7 +101,7 @@ What run 1 taught us: with the run history switched off, the agent was sure and 
 - **Lost change records** are the biggest one (69 of 110). Without a record, a wrong query and a wrong clock look the same from outside.
 - **A partner outage nobody admits**, with an error message we do not recognise, usually ends as "not explained".
 - **Two changes to the same job within minutes** cannot be told apart. The agent blames the later one and lists the other as an open question.
-- The optional language model was **not** used in any of these runs and has not been benchmarked.
+- The optional language model was **not** used in any of these runs. It is measured separately, see below.
 
 ## Run it yourself
 
@@ -110,3 +110,19 @@ python -m rca_agent benchmark --size 3                                 # 66 inci
 python -m rca_agent benchmark --size 3 --start 123456                  # your own seeds
 python -m rca_agent benchmark --official --size 15 --start 9000000     # this page, 5 to 10 minutes
 ```
+
+## Failures nobody wrote a playbook for
+
+Eight more kinds of failure exist only for this test: a wrong server clock, a job that reads from the test system, a debug
+switch, a bookmark that jumped ahead, a second copy of a job, a licence that ran out, files in another format, and an
+outdated lookup table. No rule knows them. The job writes one odd line per run, nothing fails, and no change is recorded.
+
+| 15 incidents of each kind, seeds from 9,800,000, no language model | |
+|---|---|
+| Says "not explained", at the right place | 120 of 120 |
+| Shows the right line of the log as its first lead | 120 of 120 |
+| Leads shown when the log holds no hint (15 other incidents) | 0 |
+
+These kinds were written on the same day as the log comparison, by the same people, so this shows that the idea works, not how it does on logs that are full of new lines every day.
+
+`python -m rca_agent llm-trial` repeats this test with a language model, and adds right and wrong diagnoses for it to check. It has not been run with a real model yet.

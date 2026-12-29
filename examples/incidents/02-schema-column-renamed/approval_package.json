@@ -8,7 +8,7 @@
   "prepared_by": {
     "agent": "Sherlock-RCA",
     "version": "2.0.0",
-    "settings_hash": "75c606facf54",
+    "settings_hash": "b8ffdc88d447",
     "mode": "rules only"
   },
   "headline": "SEV1: Schema or data-contract change at raw.shipment_events",
@@ -1101,8 +1101,8 @@
     "queries_refused": 0,
     "guarded_operations": 15,
     "platform_unchanged": true,
-    "fingerprint_before": "3f89a1f3e0923fed",
-    "fingerprint_after": "3f89a1f3e0923fed",
+    "fingerprint_before": "d450815ca10b3005",
+    "fingerprint_after": "d450815ca10b3005",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1154,6 +1154,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "232f4f84924523c6c5518879392a5f4f4ae8dad0efaa7142f7037b840b592f3c"
+    "content_hash": "7624d39cd8e3ab47a28163c1ad8a3794cf429a572d75932ce550dba3df92c569"
   }
 }

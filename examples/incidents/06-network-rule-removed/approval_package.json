@@ -8,7 +8,7 @@
   "prepared_by": {
     "agent": "Sherlock-RCA",
     "version": "2.0.0",
-    "settings_hash": "75c606facf54",
+    "settings_hash": "b8ffdc88d447",
     "mode": "rules only"
   },
   "headline": "SEV2: Authentication, permissions or connectivity at bronze.inventory",
@@ -1663,8 +1663,8 @@
     "queries_refused": 0,
     "guarded_operations": 18,
     "platform_unchanged": true,
-    "fingerprint_before": "eb565f253addb36e",
-    "fingerprint_after": "eb565f253addb36e",
+    "fingerprint_before": "e84db1eb1b2ef51b",
+    "fingerprint_after": "e84db1eb1b2ef51b",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 9
@@ -1722,6 +1722,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "d49472a00c737a844244ddd775f76a84aa55253f3766bf0530792d6dccc01eaa"
+    "content_hash": "e041a9c360480f734bae105606b8dba376d6d9af106785fdded51f695b0211b3"
   }
 }
