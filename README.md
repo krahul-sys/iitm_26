@@ -47,6 +47,7 @@ Prefer the terminal? `python -m rca_agent demo` does the same there. No Python a
 | Read-only against every system | [`rca_agent/readonly.py`](rca_agent/readonly.py), [`tests/test_safety.py`](tests/test_safety.py) |
 | Live demo | `python -m rca_agent`, or the [recorded version](docs/demo) |
 | Design document | [`docs/DESIGN.pdf`](docs/DESIGN.pdf) |
+| Slides | [`docs/SLIDES.pdf`](docs/SLIDES.pdf) |
 | Usage declaration | [`docs/USAGE_DECLARATION.md`](docs/USAGE_DECLARATION.md) |
 | Hidden incidents | `python -m rca_agent benchmark`, or [your own data](docs/BRING_YOUR_OWN_DATA.md) |
 
@@ -135,7 +136,7 @@ rca_agent/
   evidence.py     evidence ledger                      trace.py      reasoning trace
   llm.py          optional second opinion              console/      the live demo
   simulator/      random broken platforms              benchmark.py  scoring
-docs/             design document, benchmark, usage declaration, own data, recorded demo
+docs/             design document, slides, benchmark, usage declaration, own data, recorded demo
 examples/         12 packages with traces, own-data example, how to extend it
 tests/            174 tests, run on Linux and Windows for every push
 ```
