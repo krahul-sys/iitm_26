@@ -34,13 +34,14 @@ def build(agent, case, triage, faults, timeline, elsewhere, proof) -> dict:
     cited += [r["evidence"] for f in faults for o in f["recommendation"]["options"] for r in o["risks"] if r.get("evidence")]
     cited += [c["evidence"] for f in faults for o in f["recommendation"]["options"] for c in o["validation"] if c.get("evidence")]
     cited += [i for f in faults for o in f["recommendation"]["options"] for i in o["evidence"]] + triage["evidence"]
+    cited += [i for f in faults for x in f["diagnosis"].get("leads", []) for i in x["cites"] if i in agent.ledger.items]
     cited += [t["evidence"] for f in faults for t in f["impact"]["tables"] if t.get("evidence")] + [f["impact"]["recoverable"].get("evidence") for f in faults]
     cited = sorted({i for i in cited if i})
     package = {
         "schema_version": "1.0",
         "package_id": f"PKG-{a['alert_id']}-r{number}", "revision": number, "supersedes": rework["previous"]["package_id"] if rework else None,
         "status": "AWAITING_APPROVAL", "changes_applied": False,
-        "prepared_by": {"agent": "Sherlock-RCA", "version": config.VERSION, "settings_hash": config.fingerprint(), "mode": "rules only" if not agent.reviewer else "rules + language model review" if review["verdicts"] else "rules only (the language model gave no usable answer)"},
+        "prepared_by": {"agent": "Sherlock-RCA", "version": config.VERSION, "settings_hash": config.fingerprint(), "mode": "rules only" if not agent.reviewer else "rules + language model" if review["verdicts"] or review["leads"] else "rules only (the language model gave no usable answer)"},
         "headline": "", "summary": [],
         "incident": {"alert": a, "verdict": triage["verdict"], "verdict_reason": triage["reason"], "alert_is_false": triage["alert_is_false"], "severity": triage["severity"], "severity_reason": triage["severity_reason"],
                      "domain": triage["domain"], "signal": triage["signal"], "data_as_of": case.as_of, "waited_hours": triage["waited_hours"], "evidence": triage["evidence"]},
@@ -91,6 +92,8 @@ def _words(p) -> tuple[str, list[str]]:
     boards = f", and {', '.join(harm['dashboards'])} {'shows' if len(harm['dashboards']) == 1 else 'show'} wrong numbers" if harm["dashboards"] else ""
     if d["failure_class"] == "unknown":
         cause = f"The trouble starts at {d['location']}, but the evidence does not say why."
+        if d.get("leads"):
+            cause += f" There {'is 1 lead' if len(d['leads']) == 1 else 'are ' + str(len(d['leads'])) + ' leads'} to follow, not confirmed yet."
     elif len(behind) > 1 or (several and not behind):
         some = behind or apart
         cause = f"There are {len(some)} independent causes: " + "; ".join(map(name, some)) + f". {'Both' if len(some) == 2 else 'All'} have to be fixed."
@@ -223,6 +226,9 @@ def markdown(p: dict) -> str:
             L += _table(["Evidence", "Lookup", "Source", "Weight", "What it shows"], [[e, ", ".join(led[e]["calls"]), led[e]["system"], f"{led[e]['weight']:+.1f}" if led[e]["weight"] else "", led[e]["text"]] for e in d["evidence"]])
         if d["contradicting_evidence"]:
             L += ["", "**Speaks against it:** " + "; ".join(f"{e} {led[e]['text']}" for e in d["contradicting_evidence"])]
+        if d.get("leads"):
+            L += ["", "### Leads to follow (not confirmed)", "", "Nothing we know explains this. These places are worth a look first.", ""]
+            L += [f"{n}. {x['what']} In `{x['where']}`: \"{x['quote']}\" ({', '.join(x['cites'])}). **To confirm:** {x['check']} *Found by: {x['found_by']}.*" for n, x in enumerate(d["leads"], 1)]
         L += ["", "### What we do not know", ""] + ([f"- {m}" for m in d["missing_evidence"]] or ["- We found no gap that would change this recommendation."])
         if d.get("second_opinion"):
             L += ["", "### Second opinion (language model)", "", d["second_opinion"]["text"]]

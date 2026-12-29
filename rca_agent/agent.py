@@ -10,7 +10,7 @@ import math
 import re
 from collections import Counter
 
-from . import approval, detect, impact, remedies
+from . import approval, detect, impact, leads, remedies
 from .case import Case, Fault, Lineage
 from .config import DIAGNOSE
 from .connectors import Connector, connect
@@ -311,7 +311,15 @@ class Agent:
         self.trace.add("decision", "diagnose", f"{'NOT EXPLAINED' if unexplained else 'ROOT CAUSE'}: {cause} Confidence {conf:.0%} ({level}): {why}.",
                        fault=fid, confidence=round(conf, 2), level=level, where=where, since=fault.onset, trigger=diagnosis["trigger"],
                        ranking=[{"name": h.playbook, "p": round(h.probability, 3)} for h in found[:5]] + [{"name": "unexplained", "p": round(p_unknown, 3)}])
-        if not unexplained:
+        if unexplained:
+            self._think(f"No playbook explains this, so a look at what is new in the log of {fault.job or fault.table}.", fault=fid)
+            try:
+                diagnosis["leads"] = leads.from_log(case, fault)
+            except BudgetExceeded:
+                diagnosis["leads"] = []
+            if not diagnosis["leads"]:
+                self._think("Nothing new there either.", fault=fid)
+        else:
             self._think(f"The next best explanation was {runner_up.playbook.replace('_', ' ')} ({runner_up.probability:.1%}): "
                         f"{runner_up.against[0].text if runner_up.against else 'fewer clues'}.")
         return diagnosis, None if unexplained else best

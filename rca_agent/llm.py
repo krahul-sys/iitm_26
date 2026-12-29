@@ -1,11 +1,13 @@
-"""Optional second opinion from a language model.
+"""Optional language model, with two jobs.
 
 The agent works without it, and every number in docs/BENCHMARK.md was produced without it. When switched on, the model
 
-* sees what the agent saw: masked evidence, fenced off as data (see untrusted.py),
-* can make up to 6 lookups of its own, with the same read-only tools,
-* can lower the confidence. It cannot raise it, change the diagnosis or touch the recommendation,
-* has to cite. Reasons that cite something that does not exist are deleted before anyone reads them.
+* checks every diagnosis. It can lower the confidence. It cannot raise it, change the diagnosis or touch the recommendation;
+* searches for leads when no playbook explains the failure. A lead stays a lead: the diagnosis remains "not explained".
+
+In both jobs it sees what the agent saw: masked evidence, fenced off as data (see untrusted.py). It can make a few lookups
+of its own with the same read-only tools. And it has to prove what it says: reasons that cite something that does not
+exist, and leads whose quote is not in the data they cite, are deleted before anyone reads them.
 
 It speaks to the Anthropic API and to every service with an OpenAI-style chat endpoint (Gemini, Groq, OpenAI,
 Ollama, vLLM...). Standard library only. The key is read from the environment and never stored or printed.
@@ -22,23 +24,28 @@ import urllib.request
 
 from .config import DIAGNOSE, REVIEWER
 from .tools import BudgetExceeded, Toolbox
-from .untrusted import new_marker, wrap
+from .untrusted import looks_like_instruction, new_marker, wrap
 
 # name -> (base URL, default model, where to look for the key besides RCA_LLM_API_KEY)
+# The default for Gemini is the model with the most free requests a day (about 500 at the end of 2026; about 20 for gemini-3.8-flash).
 PROVIDERS = {
-    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.8-flash", "GEMINI_API_KEY"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.5-flash-lite", "GEMINI_API_KEY"),
     "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b", "GROQ_API_KEY"),
     "anthropic": ("https://api.anthropic.com", "claude-sonnet-5-6", "ANTHROPIC_API_KEY"),
     "openai": ("https://api.openai.com/v1", None, "OPENAI_API_KEY"),
     "ollama": ("http://localhost:11434/v1", None, None),
     "custom": (None, None, None),
 }
-PROMPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompts", "reviewer.md")
+PROMPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompts")
 ANSWER_NOW = "No more lookups. Give your answer now, as the JSON object described above and nothing else."
 
 
 class LLMError(RuntimeError):
     """The model could not be used. The message is safe to show: it never contains the key."""
+
+
+class UsedUp(LLMError):
+    """The daily limit of the service is reached. Waiting a minute does not help."""
 
 
 class Client:
@@ -59,6 +66,9 @@ class Client:
         self.optional = {"temperature": REVIEWER["temperature"], "seed": REVIEWER["seed"]}
         if provider == "anthropic":
             self.optional.pop("seed")                                      # not offered there
+        if provider == "gemini":
+            self.optional = {"seed": REVIEWER["seed"], "reasoning_effort": "low"}      # Google advises against changing the temperature of these models
+        self.pause, self._last = 0.0, 0.0                                  # seconds between two requests, for services with a limit per minute
         self.limit_name = "max_tokens"
         self.calls = self.input_tokens = self.output_tokens = 0
 
@@ -77,7 +87,9 @@ class Client:
             headers.update({"x-api-key": self._key, "anthropic-version": "2023-06-01"})
         elif self._key:
             headers["authorization"] = f"Bearer {self._key}"
-        for attempt in range(6):
+        for attempt in range(8):
+            time.sleep(max(0.0, self._last + self.pause - time.monotonic()) if self.pause else 0.0)
+            self._last = time.monotonic()
             sent = {**body, self.limit_name: REVIEWER["max_output_tokens"], **self.optional}
             request = urllib.request.Request(self.base + path, json.dumps(sent).encode("utf-8"), headers)
             try:
@@ -85,12 +97,14 @@ class Client:
                     self.calls += 1
                     return json.loads(r.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
-                text = e.read().decode("utf-8", "replace")[:2000]
+                text = e.read().decode("utf-8", "replace")[:8000]
                 if e.code == 400 and self._drop_what_it_rejects(text):
                     continue                                               # some models do not accept every setting
-                if e.code in (429, 500, 502, 503, 529) and attempt < 3:
-                    wait = e.headers.get("retry-after") or ""
-                    time.sleep(min(float(wait) if re.fullmatch(r"\d+(?:\.\d+)?", wait) else 2.0 ** attempt, REVIEWER["max_wait_s"]))
+                if e.code == 429 and re.search(r"per.?day|daily", text, re.I):
+                    raise UsedUp(f"the daily limit of {self.model} is used up; go on tomorrow, or choose another model with RCA_LLM_MODEL") from None
+                if e.code in (429, 500, 502, 503, 529) and attempt < 5:
+                    asked = re.search(r'retry-?_?(?:delay|after)"?\s*:?\s*"?(\d+(?:\.\d+)?)', f"retry-after: {e.headers.get('retry-after') or ''}\n{text}", re.I)
+                    time.sleep(min(float(asked[1]) + (0.5 if float(asked[1]) else 0) if asked else 2.0 ** attempt, REVIEWER["max_wait_s"]))
                     continue
                 raise LLMError(f"{self.provider} answered HTTP {e.code}: {self._clean(text)[:200]}") from None
             except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
@@ -128,7 +142,7 @@ class Client:
             return "".join(b.get("text", "") for b in blocks if b.get("type") == "text"), [(b["id"], b["name"], b.get("input") or {}) for b in blocks if b.get("type") == "tool_use"]
         body = {"model": self.model, "messages": self.messages}
         if tools:
-            body["tools"] = [{"type": "function", "function": {"name": n, "description": d, "parameters": _schema(a)}} for n, (d, a) in tools.items()]
+            body["tools"] = [{"type": "function", "function": {"name": n, "description": d, **({"parameters": _schema(a)} if a else {})}} for n, (d, a) in tools.items()]
         reply = self._post("/chat/completions", body)
         self._count(reply, "prompt_tokens", "completion_tokens")
         message = (reply.get("choices") or [{}])[0].get("message") or {}
@@ -164,48 +178,63 @@ def _schema(args: dict) -> dict:
     return {"type": "object", "properties": {k: {"type": "string"} for k in args}, "required": [k for k, required in args.items() if required]}
 
 
+class Source(list):
+    """Points the evidence ledger to a lookup the model made."""
+
+    def __init__(self, call_id, system):
+        super().__init__()
+        self.call_id, self.system = call_id, system
+
+
 class Reviewer:
-    """Asks the model for a second opinion on one diagnosis and applies the few things it is allowed to change."""
+    """Gives the model its two jobs and applies the few things it is allowed to add."""
 
     def __init__(self, client: Client | None = None):
         self.client = client or Client.from_env()
-        self.lookups, self.errors, self.verdicts = 0, [], []
-        with open(PROMPT, encoding="utf-8") as f:
-            self.prompt = f.read()
+        self.lookups, self.errors, self.verdicts, self.leads = 0, [], [], []
+        self.prompts = {}
+        for name in ("reviewer", "detective"):
+            with open(os.path.join(PROMPTS, name + ".md"), encoding="utf-8") as f:
+                self.prompts[name] = f.read()
 
     def usage(self) -> dict:
         c = self.client
         return {"provider": c.provider, "model": c.model, "calls": c.calls, "input_tokens": c.input_tokens, "output_tokens": c.output_tokens, "lookups_by_model": self.lookups,
-                "settings": {c.limit_name: REVIEWER["max_output_tokens"], **c.optional}, "prompt": f"prompts/reviewer.md sha256 {hashlib.sha256(self.prompt.encode()).hexdigest()[:12]}",
-                "verdicts": self.verdicts, "errors": self.errors}
+                "settings": {c.limit_name: REVIEWER["max_output_tokens"], **c.optional},
+                "prompt": "; ".join(f"prompts/{n}.md sha256 {hashlib.sha256(p.encode()).hexdigest()[:12]}" for n, p in self.prompts.items()),
+                "verdicts": self.verdicts, "leads": self.leads, "errors": self.errors}
 
     # -- called by the agent after each diagnosis
     def review(self, agent, case, fault, diagnosis, found, fid):
-        agent._think(f"Asking {self.client.model} for a second opinion. It can lower the confidence, but not raise it.", fault=fid)
+        searching = diagnosis["failure_class"] == "unknown"
+        agent._think(f"Asking {self.client.model} to search for leads. Whatever it finds, the diagnosis stays \"not explained\"." if searching else
+                     f"Asking {self.client.model} for a second opinion. It can lower the confidence, but not raise it.", fault=fid)
         try:
-            answer = self._conversation(agent, case, fault, diagnosis, found)
+            if searching:
+                self._add_leads(agent, fault, diagnosis, self._conversation(agent, "detective", _search_brief(agent, case, fault, diagnosis, found), _parse_leads), fid)
+            else:
+                self._apply(agent, diagnosis, self._conversation(agent, "reviewer", _brief(agent, case, fault, diagnosis, found), _parse), fid)
         except LLMError as e:
             self.errors.append(str(e))
-            agent._think(f"No second opinion: {e}. Carrying on without it.", fault=fid)
-            return
-        self._apply(agent, diagnosis, answer, fid)
+            agent._think(f"No answer from the model: {e}. Carrying on without it.", fault=fid)
 
-    def _conversation(self, agent, case, fault, diagnosis, found) -> dict:
+    def _conversation(self, agent, job, brief, parse) -> dict:
+        limit = REVIEWER["max_tool_calls_leads" if job == "detective" else "max_tool_calls"]
         marker = new_marker()
-        self.client.start(self.prompt.replace("{max_lookups}", str(REVIEWER["max_tool_calls"])).replace("…", marker), wrap(_brief(agent, case, fault, diagnosis, found), marker))
+        self.client.start(self.prompts[job].replace("{max_lookups}", str(limit)).replace("…", marker), wrap(brief, marker))
         used = 0
-        for _ in range(REVIEWER["max_tool_calls"] + 3):
-            left = REVIEWER["max_tool_calls"] - used
+        for _ in range(limit + 3):
+            left = limit - used
             with agent.guard.network():                                    # the only moment the network is open
                 text, calls = self.client.ask(Toolbox.SPECS if left > 0 else {})
             if not calls or left <= 0:
-                answer = _parse(text)
+                answer = parse(text)
                 if answer:
                     return answer
                 if left <= 0 and calls:
                     raise LLMError("the model kept asking for lookups instead of answering")
                 self.client.say(ANSWER_NOW)
-                used = REVIEWER["max_tool_calls"]
+                used = limit
                 continue
             results = []
             for i, (cid, name, args) in enumerate(calls):
@@ -215,7 +244,7 @@ class Reviewer:
                 used += 1
                 self.lookups += 1
                 results.append((cid, self._lookup(agent, name, args, marker)))
-            self.client.tool_results(results, ANSWER_NOW if used >= REVIEWER["max_tool_calls"] else "")
+            self.client.tool_results(results, ANSWER_NOW if used >= limit else "")
         raise LLMError("the model gave no usable answer")
 
     def _lookup(self, agent, name, args, marker) -> str:
@@ -232,15 +261,9 @@ class Reviewer:
         text = "\n".join(r if isinstance(r, str) else json.dumps(r, ensure_ascii=False, default=str) for r in (rows if len(rows) <= 30 else [*rows[:15], f"... {len(rows) - 30} more ...", *rows[-15:]]))
         return f"{rows.call_id}: {len(rows)} rows\n" + wrap(text[:REVIEWER["max_lookup_chars"]] or (rows.unavailable or "nothing found"), marker)
 
+    # -- job 1: check a diagnosis
     def _apply(self, agent, diagnosis, answer, fid):
-        known = set(agent.ledger.items) | set(agent.tools.audit.results)
-        reasons, dropped = [], 0
-        for r in answer["reasons"][:4]:
-            cites = [str(c).strip("[] ") for c in r.get("cites") or []]
-            if r.get("text") and cites and all(c in known for c in cites):
-                reasons.append(f"{agent.tools.masker.text(str(r['text']).strip()[:300])} [{', '.join(cites)}]")
-            else:
-                dropped += 1
+        reasons, dropped = self._proven(agent, answer)
         verdict = answer["verdict"]
         if verdict == "disagree" and not reasons:                          # disagreeing without proof counts for nothing
             verdict = "unsure"
@@ -260,6 +283,64 @@ class Reviewer:
         self.verdicts.append({"fault": fid, "verdict": verdict})
         agent.trace.add("decision", "diagnose", f"SECOND OPINION: {self.client.model} {words}{note}. {' '.join(reasons)}"
                         + (f" Confidence lowered from {before:.0%} to {diagnosis['confidence']:.0%}." if diagnosis["confidence"] < before else ""), fault=fid, verdict=verdict)
+
+    def _proven(self, agent, answer) -> tuple[list[str], int]:
+        """The reasons whose citations exist, and how many were deleted."""
+        known, reasons, dropped = set(agent.ledger.items) | set(agent.tools.audit.results), [], 0
+        for r in answer["reasons"][:4]:
+            cites = _ids(r.get("cites"))
+            if r.get("text") and cites and all(c in known for c in cites):
+                reasons.append(f"{agent.tools.masker.text(str(r['text']).strip()[:300])} [{', '.join(cites)}]")
+            else:
+                dropped += 1
+        return reasons, dropped
+
+    # -- job 2: search for leads
+    def _add_leads(self, agent, fault, diagnosis, answer, fid):
+        kept, dropped, mask = [], 0, agent.tools.masker.text
+        for lead in answer["leads"][:3]:
+            quote, cites = " ".join(str(lead.get("quote") or "").split()).strip("\"\u201c\u201d\u2018\u2019.\u2026 ")[:200], _ids(lead.get("cites"))
+            if lead.get("what") and self._is_in_the_data(agent, quote, cites) and not looks_like_instruction(f"{lead.get('what')} {lead.get('check')}"):
+                calls = [Source(c, next(x["system"] for x in agent.tools.audit.calls if x["id"] == c)) for c in dict.fromkeys(c for i in cites for c in ([i] if i in agent.tools.audit.results else agent.ledger.items[i].calls))]
+                clue = agent.ledger.add("diagnose", calls, f"Lead from {self.client.model}, not confirmed: \"{quote}\"", quotes=[] if set(quote) & set('"\\') else [quote])
+                cites = [clue.id, *(c for c in cites if c != clue.id)]
+                kept.append({"what": mask(str(lead["what"]).strip()[:400]), "where": mask(str(lead.get("where") or fault.job or fault.table).strip()[:120]), "quote": quote, "cites": cites,
+                             "check": mask(str(lead.get("check") or "Ask the owner of the job.").strip()[:300]), "found_by": self.client.model})
+            else:
+                dropped += 1
+        diagnosis["leads"] = kept + diagnosis.get("leads", [])
+        self.leads.append({"fault": fid, "kept": len(kept), "deleted": dropped})
+        note = f" {dropped} more {'were' if dropped != 1 else 'was'} deleted, because the quote is not in the data." if dropped else ""
+        agent.trace.add("decision", "diagnose", (f"LEAD{'S' if len(kept) > 1 else ''} from {self.client.model}, not confirmed: " + " ".join(f"{x['what']} [{', '.join(x['cites'][:3])}]" for x in kept) if kept else
+                                                 f"{self.client.model} found no lead that it could prove.") + note, fault=fid, verdict="leads")
+
+    @staticmethod
+    def _is_in_the_data(agent, quote, cites) -> bool:
+        """A lead counts only if its quote really is in one of the lookups it cites."""
+        audit, items = agent.tools.audit.results, agent.ledger.items
+        if len(quote) < 8 or not cites or not all(c in audit or c in items for c in cites):
+            return False
+        squeeze = lambda s: re.sub(r"\s+", " ", s)                                                                 # noqa: E731
+        calls = {c for i in cites for c in ([i] if i in audit else items[i].calls)}
+        needles = {squeeze(quote), squeeze(json.dumps(quote, ensure_ascii=False)[1:-1])}          # inside a record, and inside a line of text
+        return any(n in squeeze(audit[c]) for c in calls for n in needles)
+
+
+def _ids(value) -> list[str]:
+    return [str(c).strip("[] ") for c in value if str(c).strip("[] ")] if isinstance(value, list) else []
+
+
+def _search_brief(agent, case, fault, diagnosis, found) -> str:
+    """What the model gets when it is asked for leads: where the trouble starts, what is wrong, and what has been ruled out."""
+    a, items, line = case.alert, agent.ledger.items, case.lineage
+    odd = [f"{n}: {found_there.describe()}" for n in [fault.table, *line.parents(fault.table), *line.children(fault.table)] for found_there in case.anomalies.get(n, [])[:2]]
+    near = [f"{n} (job {line.meta(n).get('job') or 'none'}, {'abnormal' if n in case.anomalies else 'normal'})" for n in [*line.parents(fault.table), *line.children(fault.table)]]
+    out = [f"ALERT {a['alert_id']} at {a['ts']}: {a['asset']}.{a['metric']} {a['condition']}", f"DATA UP TO {case.as_of}",
+           f"TROUBLE STARTS at {fault.table} (job {fault.job}{', source ' + fault.source if fault.source else ''}) at {fault.onset}", "",
+           "WHAT IS ABNORMAL:", *(odd[:6] or ["see the alert"]), "", f"NEXT TO IT: {'; '.join(near[:8]) or 'nothing'}", "", "NEW IN THE LOG, not understood:"]
+    out += [f"{x['cites'][0]}, {x['cites'][1]}: \"{x['quote']}\"" for x in diagnosis.get("leads", [])] or ["nothing"]
+    out += ["", "TESTED, DOES NOT FIT:"] + [f"{h.playbook.replace('_', ' ')}: {(h.against[0].text if h.against else 'no clue for it')[:140]}" for h in found]
+    return "\n".join(out)
 
 
 def _brief(agent, case, fault, diagnosis, found) -> str:
@@ -290,9 +371,21 @@ def _parse(text: str) -> dict | None:
     return None
 
 
-def check() -> str:
+def _parse_leads(text: str) -> dict | None:
+    """The first JSON object with a list of leads in it. An empty list is an answer."""
+    for start in (m.start() for m in re.finditer(r"\{", text or "")):
+        try:
+            data, _ = json.JSONDecoder().raw_decode(text[start:])
+        except ValueError:
+            continue
+        if isinstance(data, dict) and isinstance(data.get("leads"), list):
+            return {"leads": [x for x in data["leads"] if isinstance(x, dict)]}
+    return None
+
+
+def check(client: Client | None = None) -> str:
     """One tiny request, to see that the key and the model work."""
-    c = Client.from_env()
+    c = client or Client.from_env()
     c.start("Answer with one word.", "Reply with the word ready.")
     text, _ = c.ask({})
-    return f"{c.provider} / {c.model} answered \"{text.strip()[:40]}\" ({c.input_tokens} tokens in, {c.output_tokens} out). Add --llm to a run to get a second opinion."
+    return f"{c.provider} / {c.model} answered \"{text.strip()[:40]}\" ({c.input_tokens} tokens in, {c.output_tokens} out). Add --llm to a run to use it."

@@ -313,7 +313,8 @@ class LookFirst(Remedy):
 
     def options(self):
         f, h = self.fault, self.harm
-        steps = [f"Compare {f.table} with its input row by row for {f.onset}: which records are missing or extra, and do they have something in common?",
+        steps = [f"Find out what this new line in the log of {x['where']} means: \"{x['quote'][:120]}\"" for x in self.diagnosis.get("leads", []) if x["found_by"] == "log comparison"]
+        steps += [f"Compare {f.table} with its input row by row for {f.onset}: which records are missing or extra, and do they have something in common?",
                  f"Check clocks, time zones and partition dates of {f.job or f.table} around {f.onset}.",
                  f"Ask the owners ({', '.join(h['owners']) or self.owner}) about manual changes that were not recorded."]
         steps += [f"Restore access to {s} ({why})." for s, why in self.tools.unavailable.items()]

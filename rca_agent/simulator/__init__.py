@@ -6,11 +6,11 @@ import os
 import random
 from datetime import datetime, timedelta
 
-from .faults import ALIASES, FALSE_ALARMS, FAULTS, SCENARIOS, inject
+from .faults import ALIASES, FALSE_ALARMS, FAULTS, NOVEL, SCENARIOS, inject
 from .platform import HOURS, Platform
 from .topology import classic, random_layout
 
-__all__ = ["generate", "SCENARIOS", "FAULTS", "FALSE_ALARMS", "ALIASES", "HOURS"]
+__all__ = ["generate", "SCENARIOS", "FAULTS", "NOVEL", "FALSE_ALARMS", "ALIASES", "HOURS"]
 
 
 def generate(out: str, scenario: str = "random", seed: int | None = None, layout: str = "random", words: str = "mixed",
@@ -29,6 +29,8 @@ def generate(out: str, scenario: str = "random", seed: int | None = None, layout
     scenario = ALIASES.get(scenario, scenario)
     if scenario == "random":
         scenario = dice.choice(SCENARIOS)
+    elif scenario == "unknown_with_hint":
+        scenario = dice.choice(list(NOVEL))
     now = datetime(2026, 12, 28, dice.randint(0, 23)) - timedelta(days=dice.randint(0, 20))
     if scenario == "quiet_weekend":                                   # needs a Saturday just behind us
         now += timedelta(days=(5 - now.weekday()) % 7)

@@ -415,6 +415,51 @@
                     "type": "string"
                   }
                 }
+              },
+              "leads": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "what",
+                    "where",
+                    "quote",
+                    "cites",
+                    "check",
+                    "found_by"
+                  ],
+                  "properties": {
+                    "what": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "where": {
+                      "type": "string"
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 8,
+                      "description": "Exact words from the data"
+                    },
+                    "cites": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[CE]\\d+$"
+                      },
+                      "minItems": 1
+                    },
+                    "check": {
+                      "type": "string",
+                      "description": "How a person can confirm it"
+                    },
+                    "found_by": {
+                      "type": "string",
+                      "description": "The log comparison, or the name of a language model"
+                    }
+                  }
+                },
+                "description": "Only if the failure is not explained: places worth a look, not confirmed"
               }
             }
           },

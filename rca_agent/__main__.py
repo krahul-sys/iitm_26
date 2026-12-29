@@ -10,6 +10,7 @@
   python -m rca_agent benchmark             score the agent on fresh random incidents
   python -m rca_agent usage RUNS            models, tokens and lookups used, added up over saved runs
   python -m rca_agent llm-check             test the optional language model with one tiny request
+  python -m rca_agent llm-trial             measure the optional language model on simulated incidents
 
 Add -h to any command for its options.
 """
@@ -26,7 +27,7 @@ import time
 from . import approval, benchmark, config
 from .agent import Agent
 from .connectors import OutageConnector, SourceUnavailable, connect, readiness
-from .simulator import ALIASES, SCENARIOS, generate
+from .simulator import ALIASES, NOVEL, SCENARIOS, generate
 
 
 def investigate(data: str, out: str, as_of=None, down=(), llm=False, echo=True, rework=None) -> tuple[dict, str]:
@@ -50,6 +51,7 @@ def brief(package: dict, folder: str) -> str:
     for f in package["faults"]:
         d = f["diagnosis"]
         out.append(f"{f['fault_id']}  {d['label']} at {d['location']}   confidence {d['confidence']:.0%} ({d['confidence_level']})")
+        out += [f"    ? Lead, not confirmed ({x['found_by']}): {x['what']} \"{x['quote']}\"" for x in d.get("leads", [])]
         for o in f["recommendation"]["options"]:
             out.append(f"    {'>' if o['recommended'] else ' '} {o['id']}. {o['title']}" + (f"   (about {o['minutes']} min, undo: {o['undo']})" if o["minutes"] else ""))
     s = package["safety"]
@@ -173,6 +175,11 @@ def cmd_llm_check(a):
     print(check())
 
 
+def cmd_llm_trial(a):
+    from . import trial
+    trial.run(a.out, a.provider, a.model, a.rounds, a.start)
+
+
 def cmd_serve(a):
     from .console.server import serve
     serve(a.host, a.port, a.out, a.data, open_browser=not a.no_browser)
@@ -196,7 +203,7 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("--llm", action="store_true", help="ask a language model for a second opinion (needs an API key, see README)")
 
     def sim_options(p):
-        p.add_argument("--scenario", default="random", choices=["random", *SCENARIOS, *ALIASES], metavar="NAME", help=f"random or one of: {', '.join(SCENARIOS)}")
+        p.add_argument("--scenario", default="random", choices=["random", *SCENARIOS, "unknown_with_hint", *NOVEL, *ALIASES], metavar="NAME", help=f"random or one of: {', '.join(SCENARIOS)}, unknown_with_hint")
         p.add_argument("--seed", type=int, help="repeat a certain random platform")
         p.add_argument("--layout", default="random", choices=["random", "classic"])
         p.add_argument("--hostile", action="store_true", help="plant text that tries to give the agent instructions")
@@ -240,6 +247,12 @@ def parser() -> argparse.ArgumentParser:
     p = add("usage", cmd_usage, "models, tokens and lookups over saved runs")
     p.add_argument("runs", nargs="?", default="runs")
     add("llm-check", cmd_llm_check, "test the optional language model")
+    p = add("llm-trial", cmd_llm_trial, "measure how good the optional language model is; asks for the key, sends simulated data only")
+    p.add_argument("--provider", default="gemini", choices=["gemini", "groq", "anthropic", "openai", "ollama", "custom"])
+    p.add_argument("--model", help="default: the one with the most free requests a day")
+    p.add_argument("--rounds", type=int, default=2, help="how many incidents of each of the 8 unknown kinds (default: 2)")
+    p.add_argument("--start", type=int, default=9_700_000, help="first seed")
+    p.add_argument("--out", default="runs")
     return ap
 
 

@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from ..timeutil import fmt
 from .platform import HOURS, Platform
-from .wording import CODE_DEFECTS, SQL_DEFECTS
+from .wording import CODE_DEFECTS, SQL_DEFECTS, UNKNOWN
 
 RENAMES = {"customer_id": "cust_id", "order_id": "order_ref", "amount": "amount_cents", "shipment_id": "shipment_no", "hub_id": "hub_code",
            "account_id": "acct_id", "status": "status_code", "vehicle_id": "vehicle_ref", "driver_id": "driver_ref", "zone_id": "zone_code"}
@@ -230,6 +230,20 @@ def silent_loss(p, node, start):
     return "unknown", "clock skew (no playbook exists)", {"kind": "none"}
 
 
+def unknown_with_hint(kind):
+    """Like silent_loss, but the job mentions something odd in passing. No error, no failed run, no change record, and no playbook knows the words."""
+    def fault(p, node, start):
+        what, meaning, lines = UNKNOWN[kind]
+        level, text = p.r.choice(lines)
+        source = (p.layout.source_of(node) or node).split(".")[-1]
+        text = text.format(n=p.r.randint(2, 9) * 1000 + p.r.randint(1, 999), s=p.r.randint(3000, 4200), k=p.r.choice([3, 4, 5]), pid=p.r.randint(2000, 9999), h=p.r.randint(2, 19), d=p.r.randint(12, 60),
+                           table=node.split(".")[-1], source=source.replace("_", "-"), later=fmt(p.hours[start] + timedelta(days=p.r.randint(20, 300))), day=fmt(p.hours[start])[:10])
+        p.scale(node, start, p.r.uniform(0.15, 0.45))
+        p.errors(p.nodes[node]["job"], start, text, 1, level)
+        return "unknown", f"{what} (no playbook exists)", {"kind": "none"}, {"clue": text, "meaning": meaning}
+    return fault
+
+
 def _shares_a_column(y):
     """Ingestion tables with a non-id column that a table downstream also uses, so a schema change has an effect."""
     return [n for n in y.ingestion() if any(c in y.nodes[d].get("key_columns", []) for d in y.children(n) for c in y.nodes[n]["key_columns"][1:])]
@@ -255,6 +269,7 @@ FAULTS = {
     "source_duplicates": (source_duplicates, lambda y: y.ingestion()),
     "silent_loss": (silent_loss, lambda y: y.transforms()),
 }
+NOVEL = {f"unknown_{kind}": (unknown_with_hint(kind), lambda y: y.tables()) for kind in UNKNOWN}      # not part of the benchmark; see trial.py and the console
 FALSE_ALARMS = ["planned_backfill", "transient_blip", "quiet_weekend"]
 SPECIAL = ["fault_during_maintenance", "two_faults"]
 SCENARIOS = [*FAULTS, *FALSE_ALARMS, *SPECIAL]
@@ -290,15 +305,15 @@ def _alert(p, i, asset, metric, value, condition):
 def inject(p: Platform, scenario: str) -> dict:
     r, y = p.r, p.layout
     start = HOURS - r.randint(6, 30)
-    truth = {"scenario": scenario, "faults": []}
+    truth, known = {"scenario": scenario, "faults": []}, {**FAULTS, **NOVEL}
 
     def run(name, node, at):
-        klass, trigger, fix = FAULTS[name][0](p, node, at)
-        truth["faults"].append({"fault": name, "class": klass, "where": node, "start": fmt(p.hours[at]), "trigger": trigger, "fix": fix})
+        klass, trigger, fix, *extra = known[name][0](p, node, at)
+        truth["faults"].append({"fault": name, "class": klass, "where": node, "start": fmt(p.hours[at]), "trigger": trigger, "fix": fix, **(extra[0] if extra else {})})
         return node
 
-    if scenario in FAULTS:
-        node = run(scenario, r.choice(FAULTS[scenario][1](y)), start)
+    if scenario in known:
+        node = run(scenario, r.choice(known[scenario][1](y)), start)
         watch = [n for n in y.reports() if n == node or n in y.descendants(node)] or [node]
     elif scenario == "fault_during_maintenance":            # a real fault that a planned event could be mistaken for
         name = r.choice(["credential_rotated", "oom_after_memory_cut", "sql_defect", "rate_limited"])

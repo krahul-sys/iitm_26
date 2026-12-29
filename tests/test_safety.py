@@ -72,8 +72,8 @@ def test_the_guard_covers_only_its_own_thread(tmp_path):
 
 
 def test_no_code_path_can_write_to_the_platform():
-    """Files are opened for writing in five known places, none of which the agent's own modules use while they investigate."""
-    allowed = {"approval.py", "__main__.py", "simulator/platform.py", "simulator/__init__.py"}
+    """Files are opened for writing in a few known places, none of which the agent's own modules use while they investigate."""
+    allowed = {"approval.py", "__main__.py", "trial.py", "simulator/platform.py", "simulator/__init__.py"}
     found = set()
     for folder, _, files in os.walk(ROOT):
         for name in files:

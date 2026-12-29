@@ -120,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
         if parts[0] != "api":
             return self._file(os.path.join(WEB, *(parts if parts != [""] else ["index.html"])))
         if parts[1:] == ["options"]:
-            return self._json({"scenarios": [{"id": s, "name": NAMES[s]} for s in SCENARIOS], "sources": SOURCES, "llm": _model(), "version": config.VERSION, "settings": config.fingerprint(),
+            return self._json({"scenarios": [{"id": s, "name": NAMES[s]} for s in (*SCENARIOS, "unknown_with_hint")], "sources": SOURCES, "llm": _model(), "version": config.VERSION, "settings": config.fingerprint(),
                                "own_data": bool(self.app.data)})
         if parts[1:] == ["stress"]:
             return self._stream(("row" if "scenario" in r else "total", r) for r in stress_test(int(query.get("start") or 0)))

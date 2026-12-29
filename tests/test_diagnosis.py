@@ -7,7 +7,7 @@ import pytest
 
 from rca_agent.benchmark import SOURCES, one
 from rca_agent.playbooks.base import cosmetic
-from rca_agent.simulator import SCENARIOS
+from rca_agent.simulator import NOVEL, SCENARIOS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -125,3 +125,20 @@ def test_rework_leaves_out_what_the_engineer_ruled_out(solved, investigate):
     again, _ = investigate(folder, rework=approval.rework_request(package, record, ["access_denied"], 48))
     assert again["revision"] == 2 and again["supersedes"] == package["package_id"] and again["rework"]["what_changed"]
     assert again["faults"][0]["diagnosis"]["playbook"] != "access_denied"
+
+
+@pytest.mark.parametrize("kind", NOVEL)
+def test_a_failure_without_a_playbook_gets_a_lead_and_no_invented_cause(platform, investigate, kind):
+    folder, truth = platform(kind, 21, hostile=True, decoys=True)
+    package, agent = investigate(folder)
+    d, fault = package["faults"][0]["diagnosis"], truth["faults"][0]
+    assert (d["failure_class"], d["location"], d["confidence_level"]) == ("unknown", fault["where"], "LOW")
+    assert d["leads"][0]["quote"] in fault["clue"] and d["leads"][0]["found_by"] == "log comparison"
+    first_check = package["faults"][0]["recommendation"]["options"][0]["validation"][0]["question"]
+    assert d["leads"][0]["quote"][:60] in first_check and not package["citation_check"]["problems"]
+
+
+def test_no_lead_is_made_up_when_the_log_is_silent(platform, investigate):
+    for seed in (3, 4, 5):
+        package, _ = investigate(platform("silent_loss", seed, f"p{seed}", hostile=True, decoys=True)[0])
+        assert package["faults"][0]["diagnosis"]["leads"] == []

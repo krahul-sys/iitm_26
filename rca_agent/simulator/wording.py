@@ -189,3 +189,25 @@ def private_values(r: random.Random) -> list[tuple[str, str]]:
         (f"db url postgres://etl:{pw}@10.2.{r.randint(1, 200)}.{r.randint(1, 200)}/prod", pw), (f"request header Authorization: Bearer {bearer}", bearer),
         (f"kyc document {pan}", pan), (f"config password={pw}x", pw + "x"),
     ]
+
+
+# --------------------------------------------------------------------- failures nobody wrote a playbook for
+# kind -> (what happened, words that show a reader has understood it, [(level, what the job writes in every run)])
+UNKNOWN = {
+    "clock": ("server clock is wrong", r"clock|time server|ntp|time (?:offset|difference|drift|skew)|ahead of|out of sync", [
+        ("WARN", "ntp: system time is {s} s ahead of the time server"), ("INFO", "local time differs from broker time by {s} s")]),
+    "test_system": ("job reads from the test system", r"staging|\buat\b|test (?:system|environment|data|bucket|instance)|wrong environment|non-?production|not production", [
+        ("INFO", "reading gs://landing-staging/{table}/ (env=staging)"), ("INFO", "connected to {source}-uat, profile=uat")]),
+    "sampling": ("a debug switch keeps only a sample", r"sampl|debug|flag|switch|one (?:in|of|out)|1 (?:in|of|out)|fraction|subset", [
+        ("INFO", "flag input_sampling=on, keeping 1 of {k} records"), ("INFO", "debug switch fast_path is active, every {k}th record is read")]),
+    "watermark": ("the bookmark for new records jumped ahead", r"watermark|offset|bookmark|checkpoint|already (?:been )?(?:loaded|processed)|in the future|too (?:far )?(?:late|ahead)", [
+        ("INFO", "high watermark {later} is later than the newest record, {n} records counted as loaded"), ("INFO", "resuming from saved offset of {later}, {n} records passed over")]),
+    "second_run": ("a second copy of the job runs at the same time", r"lock|another (?:run|instance|copy|process)|second|other (?:run|instance|process)|two |duplicate|concurrent|parallel|at the same time|simultaneous", [
+        ("WARN", "partition lock is held by pid {pid} on batch-{h}, partition left to the other run"), ("INFO", "2 active runs seen, this one writes the odd partitions only")]),
+    "licence": ("a licence ran out", r"licen[cs]e|trial|evaluation|demo|expired", [
+        ("WARN", "parser licence ended on {day}, demo mode reads the first {n} rows of each file"), ("WARN", "evaluation period is over, output is cut to {n} rows per file")]),
+    "encoding": ("the files arrive in another format", r"encod|utf|decod|separator|delimiter|semicolon|format", [
+        ("WARN", "{n} lines are not valid utf-8 (first byte 0xff) and were left out"), ("WARN", "separator ';' found where ',' was expected, {n} lines left out")]),
+    "old_reference": ("an outdated lookup table drops rows", r"reference|lookup|outdated|stale|old\b|cache|not (?:been )?(?:updated|refreshed)|exchange rate", [
+        ("INFO", "reference table zones is {d} days old, {n} rows without a match were left out"), ("INFO", "using exchange rates cached {d} days ago, {n} rows in newer currencies left out")]),
+}

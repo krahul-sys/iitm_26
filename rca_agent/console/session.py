@@ -14,7 +14,8 @@ from ..benchmark import SOURCES, one, summary
 from ..config import DETECT
 from ..connectors import OutageConnector, connect
 from ..detect import Baseline
-from ..simulator import SCENARIOS, generate
+from ..simulator import NOVEL, SCENARIOS, generate
+from ..simulator.wording import UNKNOWN
 
 NAMES = {
     "oom_after_memory_cut": "Job killed after its memory was cut", "schedule_paused": "Job quietly taken off its schedule", "column_renamed": "Source renames a column",
@@ -24,6 +25,7 @@ NAMES = {
     "source_duplicates": "Source sends records twice", "silent_loss": "Something nobody wrote a playbook for", "planned_backfill": "False alarm: planned backfill",
     "transient_blip": "False alarm: one bad hour", "quiet_weekend": "False alarm: quiet weekend", "fault_during_maintenance": "Real fault hidden by planned work", "two_faults": "Two faults at once",
 }
+NAMES.update({"unknown_with_hint": "Something new, with a hint in the log", **{s: f"Something new: {UNKNOWN[s.removeprefix('unknown_')][0]}" for s in NOVEL}})
 CHART_HOURS = 72
 
 

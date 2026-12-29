@@ -48,13 +48,22 @@ BUDGET = {
     "max_log_lines": 200,
 }
 
-REVIEWER = {
-    "max_tool_calls": 6,
-    "max_output_tokens": 1500,
-    "temperature": 0,
-    "seed": 7,                   # sent to providers that support it
-    "timeout_s": 60,
-    "max_wait_s": 30,            # longest pause when the service asks us to slow down
+LEADS = {                        # what an engineer gets when nothing explains the failure (see leads.py)
+    "days_before": 14,           # a line is new if it was never there in this time
+    "share_of_hours": 0.3,       # ... and is there in at least this share of the hours since
+    "look_closer_at": 6,
+    "min_words_length": 8,
+    "max": 3,
+}
+
+REVIEWER = {                     # the optional language model
+    "max_tool_calls": 6,         # lookups while it checks a diagnosis
+    "max_tool_calls_leads": 8,   # lookups while it searches for leads
+    "max_output_tokens": 4000,   # includes what the model thinks before it answers
+    "temperature": 0,            # sent to providers that support it and do not advise against it
+    "seed": 7,
+    "timeout_s": 90,
+    "max_wait_s": 65,            # longest pause when the service asks us to slow down
     "max_lookup_chars": 2500,    # how much of one lookup the model gets to see
 }
 
@@ -72,7 +81,7 @@ REMEDY = {                       # planning assumptions, shown as estimates in t
 
 
 def snapshot() -> dict:
-    return {"version": VERSION, "detect": DETECT, "diagnose": DIAGNOSE, "remedy": REMEDY, "budget": BUDGET, "reviewer": REVIEWER}
+    return {"version": VERSION, "detect": DETECT, "diagnose": DIAGNOSE, "remedy": REMEDY, "budget": BUDGET, "leads": LEADS, "reviewer": REVIEWER}
 
 
 def fingerprint() -> str:
