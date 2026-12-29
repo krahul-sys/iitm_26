@@ -12,7 +12,12 @@ from .base import KINDS, Option, Remedy, handles, setting_patch  # noqa: F401
 def recommend(case, fault, diagnosis, hypothesis, harm, fid) -> dict:
     kind = "unknown" if hypothesis is None or not hypothesis.trigger_ref else hypothesis.trigger_ref.get("kind", "unknown")
     remedy = KINDS.get(kind, KINDS["unknown"])(case, fault, diagnosis, hypothesis, harm)
-    options = remedy.options()
+    try:
+        options = remedy.options()
+    except Exception as e:                                       # a broken remedy must not cost us the diagnosis
+        case.trace.add("thought", "recommend", f"The remedy for {kind} failed ({type(e).__name__}: {e}). Recommending a closer look instead.", fault=fid)
+        remedy = KINDS["unknown"](case, fault, diagnosis, hypothesis, harm)
+        options = remedy.options()
     for letter, o in zip("ABCDE", options):
         o.id = letter
     best = options[0]

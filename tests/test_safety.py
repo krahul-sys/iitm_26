@@ -12,7 +12,7 @@ import pytest
 import rca_agent
 from rca_agent import approval
 from rca_agent.masking import Masker
-from rca_agent.readonly import ReadOnlyDB, ReadOnlyViolation, RuntimeGuard, assert_read_only_sql, fingerprint
+from rca_agent.readonly import ReadOnlyDB, ReadOnlyViolation, RuntimeGuard, _is_git_read, assert_read_only_sql, fingerprint
 from rca_agent.tools import Toolbox
 from rca_agent.untrusted import looks_like_instruction, new_marker, wrap
 
@@ -53,6 +53,13 @@ def test_the_guard_blocks_writes_programs_and_the_network(tmp_path):
         assert open(target, encoding="utf-8").read() == "keep"
     assert len(guard.blocked) == len(attempts) and target.read_text(encoding="utf-8") == "keep"
     open(target, "a", encoding="utf-8").close()                                       # outside the guard nothing is restricted
+
+
+@pytest.mark.parametrize("command, fine", [
+    (["git", "-C", "/x y", "log", "-p"], True), ('git --no-optional-locks -C "C:\\Users\\Rahul K\\repo" log --max-count=400', True), ("C:\\Git\\bin\\git.exe -C repo show HEAD", True),
+    (["git", "commit", "-m", "log"], False), ('git -C "C:\\log" push', False), ("git log --output=x", False), ("cmd /c git log", False), ('git "unclosed', False), ([], False), ("", False)])
+def test_only_reading_git_commands_may_run(command, fine):
+    assert _is_git_read(command) == fine
 
 
 def test_the_guard_covers_only_its_own_thread(tmp_path):

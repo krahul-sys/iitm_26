@@ -319,7 +319,7 @@ class LookFirst(Remedy):
         steps += [f"Restore access to {s} ({why})." for s, why in self.tools.unavailable.items()]
         look = Option(
             "Investigate before changing anything", "investigate", "The evidence does not support a fix. Do these checks first, then send the package back so the agent can look again.",
-            changes=[], impact=["Changes: none.", f"Users: {', '.join(h['dashboards']) or 'reports'} stay wrong while we look, so take option B at the same time.", f"Teams to ask: {', '.join(h['owners']) or self.owner}."],
+            changes=[], impact=["Changes: none.", f"Users: {', '.join(h['dashboards']) or 'reports'} {'stays' if len(h['dashboards']) == 1 else 'stay'} wrong while we look, so take option B at the same time.", f"Teams to ask: {', '.join(h['owners']) or self.owner}."],
             recovery=["Not planned yet: it depends on the cause."], risks=[self.risk("The incident goes on while we look", "high", "medium", f"Take option B in the meantime. {h['if_nothing_is_done']}")],
             validation=[self.check("before", s, "answered") for s in steps] + self.checks_after(), rollback={"when": ["Nothing is changed"], "how": ["Nothing to undo"], "minutes": 0}, minutes=0, undo="nothing to undo",
             approver="On-call data engineer", evidence=[t["evidence"] for t in h["tables"] if t.get("evidence")][:3], target={"kind": "none"})

@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import shlex
 import sqlite3
 import sys
 import threading
@@ -170,8 +171,13 @@ class RuntimeGuard:
 
 
 def _is_git_read(argv) -> bool:
+    if isinstance(argv, str):                                 # Windows reports the whole command line as one string
+        try:
+            argv = [a.strip('"') for a in shlex.split(argv, posix=False)]
+        except ValueError:
+            return False
     argv = list(argv) if isinstance(argv, (list, tuple)) else []
-    if not argv or os.path.basename(str(argv[0])).lower() not in ("git", "git.exe"):
+    if not argv or re.split(r"[\\/]", str(argv[0]))[-1].lower() not in ("git", "git.exe"):
         return False
     rest = [a for i, a in enumerate(argv[1:], 1) if not str(a).startswith("-") and argv[i - 1] not in ("-C", "-c")]
     return bool(rest) and rest[0] in _GIT_READS and not any(str(a).startswith(("--output", "--ext-diff")) for a in argv)

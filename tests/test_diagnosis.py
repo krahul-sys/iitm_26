@@ -1,9 +1,15 @@
 """Does it find the right cause, and does it know when it does not?"""
+import os
+import subprocess
+import sys
+
 import pytest
 
 from rca_agent.benchmark import SOURCES, one
 from rca_agent.playbooks.base import cosmetic
 from rca_agent.simulator import SCENARIOS
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS)
@@ -58,6 +64,37 @@ def test_early_alert_waits_for_more_data(platform, investigate):
     s.close()
     package, _ = investigate(folder, as_of=at)
     assert package["incident"]["verdict"] == "false_alarm" and package["incident"]["waited_hours"] >= 1
+
+
+def test_a_new_failure_class_needs_one_file():
+    """examples/add_a_failure_class.py: unexplained without it, explained with it, and nothing inside the package is touched."""
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "examples", "add_a_failure_class.py")], capture_output=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    before, _, after = r.stdout.decode("utf-8").partition("With it:")
+    assert "Not explained yet" in before and "The server clock was wrong" in after and "HIGH" in after, r.stderr.decode()[-800:]
+
+
+def test_a_broken_extension_does_not_stop_the_agent(platform, investigate, monkeypatch):
+    from rca_agent.playbooks import REGISTRY
+    from rca_agent.playbooks.base import Playbook
+    from rca_agent.remedies.base import KINDS, Remedy
+
+    class Broken(Playbook):
+        name = "broken"
+
+        def run(self):
+            raise RuntimeError("bug in a new playbook")
+
+    class BrokenRemedy(Remedy):
+        def options(self):
+            raise RuntimeError("bug in a new remedy")
+    monkeypatch.setitem(KINDS, "commit", BrokenRemedy)
+    REGISTRY.append(Broken)
+    try:
+        package, agent = investigate(platform("sql_defect", 3)[0])
+    finally:
+        REGISTRY.remove(Broken)
+    f = package["faults"][0]
+    assert agent.errors and f["diagnosis"]["failure_class"] == "sql" and f["recommendation"]["options"][0]["strategy"] == "investigate"
 
 
 def test_comment_only_commits_are_harmless():
