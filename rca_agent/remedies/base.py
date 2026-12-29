@@ -180,7 +180,8 @@ class Remedy:
         for t in self.harm["tables"][:4]:
             n = t["asset"]
             if t.get("rows_expected"):
-                since, tol = self.case.anomaly(n, "row_count").onset, REMEDY["rows_tolerance"]
+                since = self.case.anomaly(n, "row_count").onset
+                tol = REMEDY["rows_tolerance" if hours_between(since, end) >= 3 else "one_hour_tolerance"]         # single hours vary more than sums
                 out.append(self.measure(f"Does {n} have its rows back?", n, "row_count", "sum", since, end, t["rows_expected"] * (1 - tol), t["rows_expected"] * (1 + tol)))
             for a in self.case.anomalies.get(n, []):
                 if a.metric.startswith(("null_rate.", "duplicate_rate")) and a.direction == "up":

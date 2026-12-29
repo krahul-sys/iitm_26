@@ -63,7 +63,7 @@ REMEDY = {                       # planning assumptions, shown as estimates in t
     "minutes": {"config": 10, "credential": 30, "permission": 15, "commit": 20, "schema": 30, "quota": 30, "quarantine": 45, "contain": 10, "alert_rule": 10},
     "parallel_reruns": 4,        # hours re-run side by side during a reload
     "rows_tolerance": 0.15,      # a reloaded table must be within 15% of its normal total
-    "one_hour_tolerance": 0.25,  # the single-hour trial run may vary a little more
+    "one_hour_tolerance": 0.25,  # a trial run of one hour, or a gap of up to three hours, may vary a little more
     "bad_value_limit": 0.01,     # at most 1% empty or duplicate values after the fix
     "freshness_limit_min": 120,
     "api_error_limit": 0.03,
