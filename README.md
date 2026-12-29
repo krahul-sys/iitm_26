@@ -47,7 +47,7 @@ Prefer the terminal? `python -m rca_agent demo` does the same there. No Python a
 | Read-only against every system | [`rca_agent/readonly.py`](rca_agent/readonly.py), [`tests/test_safety.py`](tests/test_safety.py) |
 | Live demo | `python -m rca_agent`, or the [recorded version](docs/demo) |
 | Design document | [`docs/DESIGN.pdf`](docs/DESIGN.pdf) |
-| Slides | [`docs/SLIDES.pdf`](docs/SLIDES.pdf) |
+| Slides | [`docs/SLIDES.pdf`](docs/SLIDES.pdf), [PowerPoint](docs/SLIDES.pptx) |
 | Usage declaration | [`docs/USAGE_DECLARATION.md`](docs/USAGE_DECLARATION.md) |
 | Hidden incidents | `python -m rca_agent benchmark`, or [your own data](docs/BRING_YOUR_OWN_DATA.md) |
 
