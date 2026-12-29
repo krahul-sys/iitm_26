@@ -149,7 +149,7 @@
             "rows": 983,
             "rows_expected": 27157,
             "hours": 11,
-            "share": 0.036,
+            "share": 0.0362,
             "evidence": "E25"
           },
           {
@@ -160,7 +160,7 @@
             "rows": 1302,
             "rows_expected": 13029,
             "hours": 11,
-            "share": 0.1,
+            "share": 0.0999,
             "evidence": "E26"
           }
         ],
@@ -171,7 +171,7 @@
           "team-inventory",
           "team-revenue"
         ],
-        "if_nothing_is_done": "In the next 24 hours about 78,303 more rows will be missing from clean.inventory.",
+        "if_nothing_is_done": "In the next 24 hours about 78,287 more rows will be missing from clean.inventory.",
         "recoverable": {
           "how": "rebuild",
           "text": "Nothing is lost for good: landing.inventory is complete, so clean.inventory can be rebuilt from it.",
@@ -469,7 +469,7 @@
                 "risk": "The incident goes on and the gap grows",
                 "likelihood": "high",
                 "impact": "medium",
-                "mitigation": "In the next 24 hours about 78,303 more rows will be missing from clean.inventory.",
+                "mitigation": "In the next 24 hours about 78,287 more rows will be missing from clean.inventory.",
                 "evidence": null
               }
             ],
@@ -1232,8 +1232,8 @@
     "queries_refused": 0,
     "guarded_operations": 15,
     "platform_unchanged": true,
-    "fingerprint_before": "47f3d8ba1ac8834b",
-    "fingerprint_after": "47f3d8ba1ac8834b",
+    "fingerprint_before": "7063de0d68183bab",
+    "fingerprint_after": "7063de0d68183bab",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 6
@@ -1280,6 +1280,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "c0aa99d89db431a00890faf2a1398433c60969e18c1cb280059979eac921c343"
+    "content_hash": "e7240e3f7fa389fe07ad2bbb38d3e17a4196ad381bf55d652e4655f26545073b"
   }
 }

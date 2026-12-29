@@ -21,7 +21,7 @@ def assess(case, fault, diagnosis) -> dict:
         entry = {"asset": n, "tier": line.meta(n).get("tier"), "owner": line.meta(n).get("owner"), "since": case.onsets.get(n, fault.onset)}
         if a and rows:
             actual, expected, hours = expected_total(a, rows)
-            entry.update(rows=round(actual), rows_expected=round(expected), hours=hours, share=round(actual / expected, 3) if expected else None)
+            entry.update(rows=round(actual), rows_expected=round(expected), hours=hours, share=round(actual / expected, 4) if expected else None)
             word = "missing" if actual < expected else "too many"
             entry["evidence"] = ledger.add("recommend", rows, f"{n} recorded {actual:,.0f} rows since {a.onset} instead of about {expected:,.0f} ({abs(expected - actual):,.0f} {word})",
                                            ts=a.onset, quotes=[a.onset]).id

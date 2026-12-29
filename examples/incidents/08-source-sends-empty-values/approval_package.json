@@ -160,7 +160,7 @@
             "rows": 33810,
             "rows_expected": 113163,
             "hours": 12,
-            "share": 0.299,
+            "share": 0.2988,
             "evidence": "E24"
           },
           {
@@ -171,7 +171,7 @@
             "rows": 33368,
             "rows_expected": 94577,
             "hours": 12,
-            "share": 0.353,
+            "share": 0.3528,
             "evidence": "E25"
           }
         ],
@@ -182,7 +182,7 @@
           "team-daily",
           "team-entries"
         ],
-        "if_nothing_is_done": "In the next 24 hours about 175,249 more rows will be missing from silver.customs_entries.",
+        "if_nothing_is_done": "In the next 24 hours about 175,299 more rows will be missing from silver.customs_entries.",
         "recoverable": {
           "how": "resend",
           "text": "The records arrived damaged. src.customs_entries has to send them again; everything built from them can then be rebuilt."
@@ -393,7 +393,7 @@
                 "risk": "The incident goes on and the gap grows",
                 "likelihood": "high",
                 "impact": "medium",
-                "mitigation": "In the next 24 hours about 175,249 more rows will be missing from silver.customs_entries.",
+                "mitigation": "In the next 24 hours about 175,299 more rows will be missing from silver.customs_entries.",
                 "evidence": null
               }
             ],
@@ -1090,8 +1090,8 @@
     "queries_refused": 0,
     "guarded_operations": 16,
     "platform_unchanged": true,
-    "fingerprint_before": "fe69cad5e004e8b3",
-    "fingerprint_after": "fe69cad5e004e8b3",
+    "fingerprint_before": "6cf6e687063ff9eb",
+    "fingerprint_after": "6cf6e687063ff9eb",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1143,6 +1143,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "cbabf299373ad5989a91f44da01c3579b377cfa1433c34e362e07ef350b2f970"
+    "content_hash": "c34928d0e0d0d607baf9c9dd12399c9fb64f3140472e0d3164323cafda434a51"
   }
 }

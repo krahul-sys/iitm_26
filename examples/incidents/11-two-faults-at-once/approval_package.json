@@ -159,7 +159,7 @@
             "rows": 6773,
             "rows_expected": 79181,
             "hours": 17,
-            "share": 0.086,
+            "share": 0.0855,
             "evidence": "E47"
           },
           {
@@ -170,7 +170,7 @@
             "rows": 69836,
             "rows_expected": 239004,
             "hours": 17,
-            "share": 0.292,
+            "share": 0.2922,
             "evidence": "E48"
           }
         ],
@@ -183,7 +183,7 @@
           "team-delivery",
           "team-revenue"
         ],
-        "if_nothing_is_done": "In the next 24 hours about 167,373 more rows will be missing from core.fct_revenue.",
+        "if_nothing_is_done": "In the next 24 hours about 167,464 more rows will be missing from core.fct_revenue.",
         "recoverable": {
           "how": "rebuild",
           "text": "Nothing is lost for good: landing.delivery_attempts is complete, so clean.delivery_attempts can be rebuilt from it.",
@@ -529,7 +529,7 @@
                 "risk": "The incident goes on and the gap grows",
                 "likelihood": "high",
                 "impact": "medium",
-                "mitigation": "In the next 24 hours about 167,373 more rows will be missing from core.fct_revenue.",
+                "mitigation": "In the next 24 hours about 167,464 more rows will be missing from core.fct_revenue.",
                 "evidence": null
               }
             ],
@@ -682,7 +682,7 @@
             "rows": 1410509,
             "rows_expected": 596277,
             "hours": 17,
-            "share": 2.366,
+            "share": 2.3655,
             "evidence": "E56"
           },
           {
@@ -693,7 +693,7 @@
             "rows": 496833,
             "rows_expected": 222625,
             "hours": 16,
-            "share": 2.232,
+            "share": 2.2317,
             "evidence": "E57"
           },
           {
@@ -704,7 +704,7 @@
             "rows": 69836,
             "rows_expected": 239004,
             "hours": 17,
-            "share": 0.292,
+            "share": 0.2922,
             "evidence": "E48"
           }
         ],
@@ -717,7 +717,7 @@
           "team-rate",
           "team-scans"
         ],
-        "if_nothing_is_done": "In the next 24 hours about 1,411,589 more rows will be wrongly added to clean.package_scans.",
+        "if_nothing_is_done": "In the next 24 hours about 1,411,072 more rows will be wrongly added to clean.package_scans.",
         "recoverable": {
           "how": "rebuild",
           "text": "Nothing is lost for good: landing.package_scans is complete, so clean.package_scans can be rebuilt from it.",
@@ -1173,7 +1173,7 @@
                 "risk": "The incident goes on and the gap grows",
                 "likelihood": "high",
                 "impact": "medium",
-                "mitigation": "In the next 24 hours about 1,411,589 more rows will be wrongly added to clean.package_scans.",
+                "mitigation": "In the next 24 hours about 1,411,072 more rows will be wrongly added to clean.package_scans.",
                 "evidence": null
               }
             ],
@@ -2587,8 +2587,8 @@
     "queries_refused": 0,
     "guarded_operations": 23,
     "platform_unchanged": true,
-    "fingerprint_before": "45c28139dc8ca69a",
-    "fingerprint_after": "45c28139dc8ca69a",
+    "fingerprint_before": "e77e8870f4adf9ca",
+    "fingerprint_after": "e77e8870f4adf9ca",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 9
@@ -2640,6 +2640,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "6f9ce97e5a9b21726e86f3102cc0a32bbd035428c8987e4134b8351ff167e32b"
+    "content_hash": "bd1950599826e35249f0d089128eba0a9ee963c7b30f3f8da025144d7f7eb5a3"
   }
 }

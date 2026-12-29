@@ -223,7 +223,7 @@ function drawMap() {
   const stations = run.map.nodes.map((n) => {
     const { x, y } = xy(n.id), [layer, ...rest] = n.id.split("."), name = rest.join(".") || layer, long = n.id.length * 6.9 > pitch - 8 && rest.length && rowH > 44;
     const label = long ? [s("text", { class: "name", x: x - 8, y: y - 30 }, s("tspan", { class: "layer" }, layer)), s("text", { class: "name", x: x - 8, y: y - 15 }, name)]
-      : s("text", { class: "name", x: x - 8, y: y - 15 }, rest.length ? [s("tspan", { class: "layer" }, `${layer}.`), name] : name);
+      : s("text", { class: `name ${rowH < 34 ? "small" : ""}`, x: x - 8, y: y - (rowH < 34 ? 11 : 15) }, rest.length ? [s("tspan", { class: "layer" }, `${layer}.`), name] : name);
     const el = s("g", { class: "station", tabindex: 0, role: "button", "aria-label": `${n.id}, ${n.type}`, onclick: () => showSeries(n.id), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSeries(n.id); } } },
       s("title", {}, [n.id, n.job && `built by ${n.job}`, n.owner && `owner ${n.owner}`, n.host].filter(Boolean).join("\n")),
       s("circle", { class: "look", cx: x, cy: y, r: 15 }), n.type === "dashboard" ? s("rect", { class: "stop", x: x - 8, y: y - 8, width: 16, height: 16 }) : s("circle", { class: "stop", cx: x, cy: y, r: 8.5 }),
@@ -233,7 +233,7 @@ function drawMap() {
     return el;
   });
   const flags = s("g");
-  run.view = { at, job, edges, flags };
+  run.view = { at, job, edges, flags, tight: rowH < 52 };                  // little room between the rows: flags go beside a stop, not under it
   fill(box, s("svg", { viewBox: `0 0 ${W} ${H}`, role: "group" }, edges.map((e) => e.el), stations, flags));
   $("map-title").textContent = `Platform map: ${plural(run.map.nodes.length, "asset")}, from sources to dashboards`;
   const dot = (cls, d) => s("svg", { viewBox: "-9 -9 18 18", "aria-hidden": "true" }, s("g", { class: `station ${cls}` }, cls === "looking" && s("circle", { class: "look", r: 7 }), s("circle", { class: "stop", r: cls === "looking" ? 3.5 : 7 }), d && s("path", { class: "mark", d })));
@@ -258,12 +258,12 @@ function mark(e) {
 }
 function drawFlags() {
   const a = run.map.alert, out = [], causes = Object.fromEntries(run.faults.map((f) => [f.where, f]));
-  const flag = (n, text, cls) => { const w = text.length * 6.6 + 12; out.push(s("g", { class: `flag ${cls}`, transform: `translate(${n.x - 8} ${n.y + 12})` }, s("rect", { width: w, height: 18 }), s("text", { x: 7, y: 14 }, text))); };
+  const tight = run.view.tight, flag = (n, text, cls) => { const w = text.length * 6.6 + 12; out.push(s("g", { class: `flag ${cls}`, transform: tight ? `translate(${n.x + 14} ${n.y - 9})` : `translate(${n.x - 8} ${n.y + 12})` }, s("rect", { width: w, height: 18 }), s("text", { x: 7, y: 14 }, text))); };
   Object.entries(run.view.at).forEach(([id, n]) => {
     const st = run.states[id], f = causes[id];
     if (f) flag(n, `${f.level === "LOW" ? "Starts here" : "Cause"}${run.faults.length > 1 ? ` ${f.fault}` : ""}, since ${clock(f.since)}`, "");
     else if (id === a.asset) flag(n, `Alert ${clock(a.ts)}`, "alert");
-    else if (st?.bad) out.push(s("text", { class: "since", x: n.x - 8, y: n.y + 26 }, `since ${clock(st.since)}`));
+    else if (st?.bad) out.push(s("text", { class: "since", x: n.x + (tight ? 14 : -8), y: n.y + (tight ? 4.5 : 26) }, `since ${clock(st.since)}`));
   });
   fill(run.view.flags, out);
 }
@@ -346,15 +346,16 @@ function decided(e) {
   drawRank(); drawFlags();
 }
 function drawRank() {
-  const f = run.faultTab, scores = run.scores[f] || {}, chance = run.chance[f], best = run.faults.find((x) => x.fault === f)?.best, faults = Object.keys(run.scores);
+  const f = run.faultTab, scores = run.scores[f] || {}, chance = run.chance[f], told = run.faults.find((x) => x.fault === f), best = told?.best, faults = Object.keys(run.scores);
   const known = Object.keys(EXPLAIN).filter((n) => n !== "unexplained"), names = [...known, ...Object.keys(scores).filter((n) => !known.includes(n))];
   if (chance) names.sort((a, b) => (scores[b] ?? -99) - (scores[a] ?? -99));
   $("rank-title").textContent = chance ? "Explanations, best first" : `${names.length} explanations, each one tested`;
   fill($("rank-tabs"), faults.length > 1 && faults.map((x) => h("button", { type: "button", "aria-pressed": String(x === f), onclick: () => { run.faultTab = x; drawRank(); } }, x)));
+  const odds = (n) => n === best && n !== "unexplained" ? Math.min(chance[n], told.confidence) : chance[n] || 0;          // never more than the agent stands behind
   const row = (n) => {
     const v = scores[n], w = Math.min(10, Math.abs(v || 0)) * 10;
     return h("div", { class: `hyp ${n === best ? "best" : ""} ${v === undefined && n !== "unexplained" ? "waiting" : ""}`, title: v === undefined ? "" : `${explain(n)}: clues add up to ${signed(v)}` }, h("span", {}, explain(n)),
-      h("span", { class: "axis-line" }, v !== undefined && h("i", { style: v >= 0 ? `left:0;width:${w}%` : `left:-${w}%;width:${w}%` })), h("span", { class: "num" }, chance ? (chance[n] === undefined ? "<1%" : chance[n] < 0.01 ? "<1%" : pct(chance[n])) : ""));
+      h("span", { class: "axis-line" }, v !== undefined && h("i", { style: v >= 0 ? `left:0;width:${w}%` : `left:-${w}%;width:${w}%` })), h("span", { class: "num" }, chance ? (odds(n) < 0.01 ? "<1%" : pct(odds(n))) : ""));
   };
   fill($("rank"), [...names, "unexplained"].map(row), h("div", { class: "rank-foot" }, h("span"), h("span", {}, "clues against | clues for"), h("span", { style: "text-align:right" }, chance ? "chance" : "")));
 }
@@ -518,8 +519,9 @@ const setup = () => ({ scenario: $("scenario").value, seed: $("seed").value, dec
 $("setup").onsubmit = (e) => { e.preventDefault(); begin(() => api.start(setup())); };
 const measure = () => document.documentElement.style.setProperty("--head", `${document.querySelector(".top").offsetHeight}px`);
 new ResizeObserver(measure).observe(document.querySelector(".top"));
+const tidy = () => { $("team").hidden = false; $("team").hidden = innerWidth > 760 && document.querySelector(".top").offsetHeight > 60; };       // one line for the header if that is possible
 let resize = 0;
-addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(() => { if (run) { drawMap(); if (run.shown) drawChart(); } }, 120); });
+addEventListener("resize", () => { tidy(); clearTimeout(resize); resize = setTimeout(() => { if (run) { drawMap(); if (run.shown) drawChart(); } }, 120); });
 
 (async () => {
   drawGate();
@@ -534,6 +536,7 @@ addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(() 
       $("team").textContent = "Team NightWatch. Recorded runs of the real agent";
     }
   } catch (e) { tell(e.message); }
+  tidy();
   fill($("map"), h("div", { class: "empty" }, h("h2", {}, "A data platform is about to break. The agent will not be told how."), h("p", {}, "The console builds a platform with tables, jobs, logs and commits, plants a fault in it, and raises an alert. The agent gets the alert and read-only access. It finds the cause, proposes a fix, and stops for your decision."),
     o.recorded && h("p", {}, "This page replays runs that were recorded on our computer, so it works without installing anything. To see the agent work live on incidents nobody has seen, start it from the repository with one command: ", h("strong", {}, "python -m rca_agent")),
     h("div", { class: "row" }, h("button", { class: "go", type: "button", onclick: () => $("setup").requestSubmit() }, "Break something"), h("button", { type: "button", onclick: () => showView("stress") }, "Test it on 22 incidents"))));

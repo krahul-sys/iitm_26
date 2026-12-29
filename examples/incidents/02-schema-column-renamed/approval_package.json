@@ -163,7 +163,7 @@
             "rows": 11826,
             "rows_expected": 90089,
             "hours": 19,
-            "share": 0.131,
+            "share": 0.1313,
             "evidence": "E22"
           },
           {
@@ -174,7 +174,7 @@
             "rows": 13514,
             "rows_expected": 87641,
             "hours": 19,
-            "share": 0.154,
+            "share": 0.1542,
             "evidence": "E23"
           }
         ],
@@ -185,7 +185,7 @@
           "team-events",
           "team-throughput"
         ],
-        "if_nothing_is_done": "In the next 24 hours about 146,952 more rows will be missing from mart.fct_hub_throughput.",
+        "if_nothing_is_done": "In the next 24 hours about 146,918 more rows will be missing from mart.fct_hub_throughput.",
         "recoverable": {
           "how": "rebuild",
           "text": "Nothing is lost for good: raw.shipment_events is complete, so stg.shipment_events can be rebuilt from it.",
@@ -486,7 +486,7 @@
                 "risk": "The incident goes on and the gap grows",
                 "likelihood": "high",
                 "impact": "medium",
-                "mitigation": "In the next 24 hours about 146,952 more rows will be missing from mart.fct_hub_throughput.",
+                "mitigation": "In the next 24 hours about 146,918 more rows will be missing from mart.fct_hub_throughput.",
                 "evidence": null
               }
             ],
@@ -1101,8 +1101,8 @@
     "queries_refused": 0,
     "guarded_operations": 15,
     "platform_unchanged": true,
-    "fingerprint_before": "0ada92a8d5f6e47d",
-    "fingerprint_after": "0ada92a8d5f6e47d",
+    "fingerprint_before": "3f89a1f3e0923fed",
+    "fingerprint_after": "3f89a1f3e0923fed",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1154,6 +1154,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "518d6062a918bb454308d5779e81640a5d417651dac473df426d709db12da73c"
+    "content_hash": "232f4f84924523c6c5518879392a5f4f4ae8dad0efaa7142f7037b840b592f3c"
   }
 }

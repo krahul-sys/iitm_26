@@ -150,7 +150,7 @@
             "rows": 54890,
             "rows_expected": 158391,
             "hours": 29,
-            "share": 0.347,
+            "share": 0.3465,
             "evidence": "E35"
           },
           {
@@ -161,7 +161,7 @@
             "rows": 457449,
             "rows_expected": 1188815,
             "hours": 29,
-            "share": 0.385,
+            "share": 0.3848,
             "evidence": "E36"
           },
           {
@@ -185,7 +185,7 @@
           "team-entries",
           "team-throughput"
         ],
-        "if_nothing_is_done": "In the next 24 hours about 580,881 more rows will be missing from gold.dim_customer_daily.",
+        "if_nothing_is_done": "In the next 24 hours about 581,070 more rows will be missing from gold.dim_customer_daily.",
         "recoverable": {
           "how": "reload",
           "text": "The missing hours never reached bronze.customs_entries. They have to be loaded again from src.customs_entries, as long as the source still keeps them."
@@ -602,7 +602,7 @@
                 "risk": "The incident goes on and the gap grows",
                 "likelihood": "high",
                 "impact": "medium",
-                "mitigation": "In the next 24 hours about 580,881 more rows will be missing from gold.dim_customer_daily.",
+                "mitigation": "In the next 24 hours about 581,070 more rows will be missing from gold.dim_customer_daily.",
                 "evidence": null
               }
             ],
@@ -1544,8 +1544,8 @@
     "queries_refused": 0,
     "guarded_operations": 18,
     "platform_unchanged": true,
-    "fingerprint_before": "a9b606736f290acc",
-    "fingerprint_after": "a9b606736f290acc",
+    "fingerprint_before": "b478a579fd51251f",
+    "fingerprint_after": "b478a579fd51251f",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 8
@@ -1604,6 +1604,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "4a5315d03bc69fe98540a7c4b01f825a219e9597831524534d76806a4759e55a"
+    "content_hash": "2a7af0f2d7a6e3be75f92cf773d941eb68c77ce3b977811a98eb408f83ac467a"
   }
 }

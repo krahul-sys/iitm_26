@@ -22,6 +22,8 @@ builds a random data platform, plants a fault in it and raises an alert. The age
 nothing else. Watch it work, read the package, then approve it, reject it or send it back. At the end you can
 reveal what was really broken.
 
+To replay the run from our demo video, choose *Too many requests to a partner*, type seed `107`, and tick *Decoys* and *Hostile text*.
+
 Prefer the terminal? `python -m rca_agent demo` does the same there. No Python at hand? Open
 [`docs/demo/index.html`](docs/demo) in a browser: it replays recorded runs.
 

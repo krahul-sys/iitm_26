@@ -145,7 +145,7 @@
             "rows": 10758,
             "rows_expected": 35493,
             "hours": 6,
-            "share": 0.303,
+            "share": 0.3031,
             "evidence": "E23"
           },
           {
@@ -167,7 +167,7 @@
             "rows": 2686,
             "rows_expected": 8562,
             "hours": 6,
-            "share": 0.314,
+            "share": 0.3137,
             "evidence": "E25"
           }
         ],
@@ -180,7 +180,7 @@
           "team-rate",
           "team-revenue"
         ],
-        "if_nothing_is_done": "In the next 24 hours about 21,106 more rows will be missing from core.fct_revenue.",
+        "if_nothing_is_done": "In the next 24 hours about 21,116 more rows will be missing from core.fct_revenue.",
         "recoverable": {
           "how": "rebuild",
           "text": "Nothing is lost for good: landing.invoices is complete, so clean.invoices can be rebuilt from it.",
@@ -209,7 +209,7 @@
                 "risk": "The incident goes on while we look",
                 "likelihood": "high",
                 "impact": "medium",
-                "mitigation": "Take option B in the meantime. In the next 24 hours about 21,106 more rows will be missing from core.fct_revenue.",
+                "mitigation": "Take option B in the meantime. In the next 24 hours about 21,116 more rows will be missing from core.fct_revenue.",
                 "evidence": null
               }
             ],
@@ -346,7 +346,7 @@
                 "risk": "The incident goes on and the gap grows",
                 "likelihood": "high",
                 "impact": "medium",
-                "mitigation": "In the next 24 hours about 21,106 more rows will be missing from core.fct_revenue.",
+                "mitigation": "In the next 24 hours about 21,116 more rows will be missing from core.fct_revenue.",
                 "evidence": null
               }
             ],
@@ -995,8 +995,8 @@
     "queries_refused": 0,
     "guarded_operations": 15,
     "platform_unchanged": true,
-    "fingerprint_before": "0fd43b504c853808",
-    "fingerprint_after": "0fd43b504c853808",
+    "fingerprint_before": "4b9e35c682a3e470",
+    "fingerprint_after": "4b9e35c682a3e470",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1048,6 +1048,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "2cd981ca81506df565c7547a5f0b2665fa929963721f64d4865a19cf9df56bde"
+    "content_hash": "54bc84dd394bc4ccf5e8306c1eb80ab390d955d994896bb08c61614e11beac3a"
   }
 }

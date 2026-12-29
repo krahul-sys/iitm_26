@@ -1523,8 +1523,8 @@
     "queries_refused": 0,
     "guarded_operations": 16,
     "platform_unchanged": true,
-    "fingerprint_before": "c86974156e9ccbab",
-    "fingerprint_after": "c86974156e9ccbab",
+    "fingerprint_before": "d6c32f90e2fa3de6",
+    "fingerprint_after": "d6c32f90e2fa3de6",
     "masked_values": {
       "EMAIL": 1,
       "PERSON": 7
@@ -1571,6 +1571,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "content_hash": "eba00154c41b13b11206f9715b29aeb566cef1a7b5f1a173a12169b8cdae4f49"
+    "content_hash": "75a261b2048f46099e8aa2074deb50328651f4f9c673d30a29f4f531b331b000"
   }
 }

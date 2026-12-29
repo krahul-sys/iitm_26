@@ -82,6 +82,7 @@ select, input:not([type=checkbox]), textarea { background: #fff; border: 1.5px s
 .station.looking .look { opacity: 1; }
 .station:not(.looking) .look { transition: opacity .5s; }
 .name { font: 500 14px var(--narrow); fill: var(--ink); paint-order: stroke; stroke: var(--board); stroke-width: 5px; stroke-linejoin: round; }
+.name.small { font-size: 12.5px; stroke-width: 3px; }
 .name .layer { fill: var(--soft); }
 .since { font: 600 13.5px var(--narrow); fill: var(--red); paint-order: stroke; stroke: var(--board); stroke-width: 5px; stroke-linejoin: round; }
 .flag rect { fill: var(--red); }
@@ -116,7 +117,7 @@ select, input:not([type=checkbox]), textarea { background: #fff; border: 1.5px s
 #rank { overflow: auto; }
 .tabs { display: flex; gap: 4px; }
 .tabs button { padding: 1px 9px; font: 600 14px/1.5 var(--narrow); }
-.hyp { display: grid; grid-template-columns: 158px minmax(0, 1fr) 54px; align-items: center; gap: 10px; height: calc((100% - 22px) / 12); min-height: 17px; font: 500 14.5px/1 var(--narrow); }
+.hyp { display: grid; grid-template-columns: 158px minmax(0, 1fr) 54px; align-items: center; gap: 10px; height: calc((100% - 22px) / 13); min-height: 15px; font: 500 14.5px/1 var(--narrow); }
 .hyp .axis-line { position: relative; height: 100%; border-left: 1.5px solid var(--track); margin-left: 40%; }
 .hyp .axis-line i { position: absolute; top: 50%; height: 9px; margin-top: -4.5px; background: var(--track); transition: width .3s, left .3s; }
 .hyp .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
@@ -272,5 +273,13 @@ dialog .hash { font: 400 13.5px/1.4 var(--code); color: var(--soft); overflow-wr
   .package { padding: 28px 16px 48px; } .package .head { grid-template-columns: minmax(0, 1fr); } .package h2.title { font-size: 27px; }
   .chain li { grid-template-columns: 20px minmax(0, 1fr); } .chain time { grid-column: 2; grid-row: 1; text-align: left; } .chain i { grid-column: 1; grid-row: 1; } .chain li > div { grid-column: 2; } .chain li::before { left: 8px; }
   .options { grid-template-columns: minmax(0, 1fr); } .options button { border-right: 0; border-bottom: 1.5px solid var(--ink); }
+}
+/* ---------------------------------------------------------------- laptop windows are not tall: everything above the barrier still has to be in view */
+@media (max-height: 820px) and (min-width: 1081px) {
+  :root { --gate: 98px; }
+  .board { min-height: 440px; grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .board > section { padding: 9px 20px 6px; } .bar { margin-bottom: 2px; } .log .bar { padding: 9px 18px 0; } .foot { padding: 5px 18px; }
+  .hyp { font-size: 13.5px; } .hyp .axis-line i { height: 8px; margin-top: -4px; } .rank-foot { font-size: 13px; }
+  .gate { padding-top: 16px; } .line { height: 80px; } .gate-actions button { padding: 7px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
